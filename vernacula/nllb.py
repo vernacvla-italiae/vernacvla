@@ -1,0 +1,151 @@
+"""NLLB-200 + LoRA fine-tuning and translation, from SicilianNMT, for any variety of Italy.
+
+The only change from SicilianNMT is `load_base`, which adds the language tokens that NLLB-200
+does not have (see `varieties.py`). GPU-oriented but CPU-safe.
+
+Typical use:
+    from nllb_pipeline import load_base, attach_lora, build_dataset, finetune, translate, score
+    model, tok = load_base()
+    ft = attach_lora(model)
+    ds = build_dataset(tok, [(train_lij, train_it, 'lij', 'it'),
+                             (train_it, train_lij, 'it', 'lij')])   # bidirectional
+    finetune(ft, tok, ds, out_dir='adapter-bidir', epochs=2)
+    hyp = translate(ft, tok, test_lij, 'lij', 'it')
+    bleu, chrf = score(hyp, test_it)
+"""
+from __future__ import annotations
+import gc
+import os
+
+import torch
+
+from .varieties import LANG, NEW
+DEFAULT_MODEL = "facebook/nllb-200-1.3B"
+
+
+def _free():
+    gc.collect()
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
+
+
+def add_languages(model, tok):
+    """Add the language tokens NLLB-200 lacks, each initialised from its seed language."""
+    new = [t for t in NEW if t not in tok.get_vocab()]
+    if not new:
+        return
+    tok.add_tokens(new, special_tokens=True)
+    model.resize_token_embeddings(len(tok))
+    emb = model.get_input_embeddings().weight
+    with torch.no_grad():
+        for t in new:
+            emb[tok.convert_tokens_to_ids(t)] = emb[tok.convert_tokens_to_ids(NEW[t])]
+
+
+def load_base(model_id: str = DEFAULT_MODEL, adapter: str | None = None):
+    """Load NLLB (fp16 on GPU, OOM-safe), add the missing language tokens, and optionally
+    merge a trained LoRA adapter."""
+    os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
+    from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
+    _free()
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    dtype = torch.float16 if device == "cuda" else torch.float32
+    tok = AutoTokenizer.from_pretrained(model_id)
+    # eager attention: with SDPA, recent torch can pick a different kernel when gradient
+    # checkpointing recomputes a layer, and the non-reentrant checkpoint then fails
+    # ("a different number of tensors was saved"); eager computes the same in one way
+    model = AutoModelForSeq2SeqLM.from_pretrained(model_id, torch_dtype=dtype, low_cpu_mem_usage=True,
+                                                  attn_implementation="eager")
+    add_languages(model, tok)
+    if adapter:
+        from peft import PeftModel
+        model = PeftModel.from_pretrained(model, adapter).merge_and_unload()
+    return model.to(device).eval(), tok
+
+
+ATTN = ("q_proj", "k_proj", "v_proj", "out_proj")
+ATTN_FFN = ATTN + ("fc1", "fc2")
+
+
+def attach_lora(model, r: int = 32, alpha: int = 64, dropout: float = 0.05,
+                targets=ATTN, adapter: str | None = None):
+    """Wrap with a LoRA adapter (on the attention projections by default; ATTN_FFN adds the
+    feed-forward layers), or reopen a saved `adapter` for further training. The adapter
+    parameters are kept in fp32."""
+    from peft import LoraConfig, PeftModel, get_peft_model
+    if adapter:
+        ft = PeftModel.from_pretrained(model, adapter, is_trainable=True)
+    else:
+        ft = get_peft_model(model, LoraConfig(
+            r=r, lora_alpha=alpha, lora_dropout=dropout, bias="none",
+            target_modules=list(targets), task_type="SEQ_2_SEQ_LM"))
+    for p in ft.parameters():
+        if p.requires_grad:
+            p.data = p.data.float()
+    ft.config.use_cache = False
+    ft.enable_input_require_grads()
+    ft.print_trainable_parameters()
+    return ft
+
+
+def build_dataset(tok, directions, max_len: int = 128, seed: int = 13):
+    """directions: list of (src_lines, tgt_lines, src_code, tgt_code). Concatenated+shuffled."""
+    from datasets import Dataset, concatenate_datasets
+    parts = []
+    for src, tgt, sc, tc in directions:
+        tok.src_lang, tok.tgt_lang = LANG[sc], LANG[tc]
+        parts.append(Dataset.from_dict({"src": src, "tgt": tgt}).map(
+            lambda b: tok(b["src"], text_target=b["tgt"], max_length=max_len, truncation=True),
+            batched=True, remove_columns=["src", "tgt"]))
+    return concatenate_datasets(parts).shuffle(seed=seed)
+
+
+def finetune(ft, tok, dataset, out_dir: str, epochs: int = 2, lr: float = 2e-4,
+             batch_size: int = 4, grad_accum: int = 4, save: str = "no", save_steps: int = 2000):
+    """LoRA fine-tune (fp16, gradient checkpointing). Saves the adapter to out_dir.
+
+    save="steps" writes a checkpoint every `save_steps` steps (the last two are kept) and
+    save="epoch" one per epoch (all kept, for choosing the epoch on validation); in both
+    cases a run cut short (e.g. a Colab disconnection) resumes from its last checkpoint."""
+    from transformers import DataCollatorForSeq2Seq, Seq2SeqTrainer, Seq2SeqTrainingArguments
+    from transformers.trainer_utils import get_last_checkpoint
+    _free()
+    import accelerate, transformers
+    print(f"torch {torch.__version__}, transformers {transformers.__version__}, accelerate {accelerate.__version__}")
+    trainer_dir = f"{out_dir}-trainer"
+    args = Seq2SeqTrainingArguments(
+        output_dir=trainer_dir, num_train_epochs=epochs,
+        per_device_train_batch_size=batch_size, gradient_accumulation_steps=grad_accum,
+        gradient_checkpointing=True, gradient_checkpointing_kwargs={"use_reentrant": False},
+        learning_rate=lr, fp16=torch.cuda.is_available(), logging_steps=100,
+        save_strategy=save, save_steps=save_steps,
+        save_total_limit=2 if save == "steps" else None, report_to=[])
+    last = get_last_checkpoint(trainer_dir) if save != "no" and os.path.isdir(trainer_dir) else None
+    Seq2SeqTrainer(model=ft, args=args, train_dataset=dataset,
+                   data_collator=DataCollatorForSeq2Seq(tok, model=ft)).train(resume_from_checkpoint=last)
+    ft.save_pretrained(out_dir)
+    ft.eval()
+    ft.config.use_cache = True
+    return ft
+
+
+@torch.no_grad()
+def translate(model, tok, texts, src: str, tgt: str, bs: int = 8, max_len: int = 160, beams: int = 5):
+    tok.src_lang = LANG[src]
+    tgt_id = tok.convert_tokens_to_ids(LANG[tgt])
+    device = next(model.parameters()).device
+    out = []
+    for i in range(0, len(texts), bs):
+        enc = tok(texts[i:i+bs], return_tensors="pt", padding=True, truncation=True,
+                  max_length=max_len).to(device)
+        gen = model.generate(**enc, forced_bos_token_id=tgt_id, max_length=max_len, num_beams=beams)
+        out += tok.batch_decode(gen, skip_special_tokens=True)
+    _free()
+    return out
+
+
+def score(hyp, ref):
+    """Return (BLEU, chrF) with sacreBLEU (tok:13a)."""
+    from sacrebleu.metrics import BLEU, CHRF
+    return (round(BLEU().corpus_score(hyp, [ref]).score, 2),
+            round(CHRF().corpus_score(hyp, [ref]).score, 2))

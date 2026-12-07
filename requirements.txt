@@ -1,0 +1,9 @@
+torch
+transformers
+peft
+accelerate
+datasets
+sacrebleu
+sentencepiece
+pandas
+pyarrow
