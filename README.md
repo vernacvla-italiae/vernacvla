@@ -1,4 +1,6 @@
-# Vernacula Italiae: translation for the regional languages and dialects of Italy
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/vernacula-italiae/vernacula/blob/main/colab.ipynb)
+
+# Vernacula Italiæ: translation for the regional languages and dialects of Italy
 
 The pipeline of [SicilianNMT](https://github.com/dmeoli/SicilianNMT) (NLLB-200 adapted with
 LoRA), extended to the other varieties of Italy for which parallel text exists.
@@ -11,8 +13,10 @@ the closest covered one (`vernacula/varieties.py`).
 
 ```
 python build.py lij --data <data folder> --out corpus
-python train.py lij --corpus corpus --out runs
+python train.py lij --corpus corpus --out runs --flores <FLORES-200 devtest> --zero-shot
 ```
+
+`colab.ipynb` runs both steps on Colab for the first varieties.
 
 | variety | sources | pairs |
 |---|---|---|
