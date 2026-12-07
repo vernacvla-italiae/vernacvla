@@ -13,7 +13,7 @@ import csv
 import json
 from pathlib import Path
 
-from vernacula.nllb import LANG, DEFAULT_MODEL, attach_lora, build_dataset, finetune, load_base, score, translate
+from vernacvla.nllb import LANG, DEFAULT_MODEL, attach_lora, build_dataset, finetune, load_base, score, translate
 
 
 def read(path):

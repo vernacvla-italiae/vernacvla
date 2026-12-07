@@ -11,7 +11,7 @@ import csv
 import random
 from pathlib import Path
 
-from vernacula.sources import SOURCES
+from vernacvla.sources import SOURCES
 
 
 def main():
