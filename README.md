@@ -2,7 +2,7 @@
 
 # Vernacula Italiæ: translation for the regional languages and dialects of Italy
 
-The pipeline of [SicilianNMT](https://github.com/dmeoli/SicilianNMT) (NLLB-200 adapted with
+The pipeline of [SicilianNMT](https://github.com/vernacula-italiae/SicilianNMT) (NLLB-200 adapted with
 LoRA), extended to the other varieties of Italy for which parallel text exists.
 
 `build.py` collects the parallel sources of one variety (`vernacula/sources.py`, one reader per
