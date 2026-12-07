@@ -1,6 +1,6 @@
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/vernacula-italiae/vernacula/blob/main/colab.ipynb)
 
-# Vernacula Italiæ: translation for the regional languages and dialects of Italy
+# Vernacvla Italiæ: translation for the regional languages and dialects of Italy
 
 The pipeline of [SicilianNMT](https://github.com/vernacula-italiae/SicilianNMT) (NLLB-200 adapted with
 LoRA), extended to the other varieties of Italy for which parallel text exists.
