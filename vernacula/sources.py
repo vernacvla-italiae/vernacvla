@@ -80,15 +80,6 @@ def wikimatrix(data: Path, lang: str, folder: str):
             yield Pair(lang, t.strip(), pivot, r.strip(), "wikimatrix", "CC BY-SA 4.0", clean=False)
 
 
-def altamurano_vocabolario(data: Path):
-    """Examples and proverbs of the Vocabolario del dialetto altamurano (internal use only:
-    the authors' permission has been asked)."""
-    with open(data / "altamurano/esempi.tsv", encoding="utf-8") as f:
-        for r in csv.DictReader(f, delimiter="\t"):
-            yield Pair("alt", r["altamurano"], "it", r["italiano"], "vocabolario-altamurano",
-                       "all rights reserved")
-
-
 SOURCES = {
     "lij": [zenamt, lambda d: oldi_seed(d, "lij")],
     "lmo": [lambda d: oldi_seed(d, "lmo"), lambda d: wikimatrix(d, "lmo", "lombardo")],
@@ -97,5 +88,4 @@ SOURCES = {
     "srd": [lambda d: oldi_seed(d, "srd")],
     "lld": [micura],
     "pms": [pms_wiki],
-    "alt": [altamurano_vocabolario],
 }
