@@ -27,3 +27,4 @@ A100).
 | Ladin (lld) | Micurá de Rü dictionaries | 37,247 |
 | Lombard (lmo) | OLDI Seed, WikiMatrix | 34,411 |
 | Piedmontese (pms) | Wikipedia mined | 4,714 |
+| Sicilian (scn) | OLDI Seed (for the joint model; the Sicilian translator is SicilianNMT) | 6,193 |
