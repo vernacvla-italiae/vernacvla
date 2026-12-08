@@ -1,4 +1,4 @@
-[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/vernacvla-italiae/vernacvla/blob/main/colab.ipynb)
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/vernacvla-italiae/vernacvla/blob/main/one_model_per_variety.ipynb)
 
 # Vernacvla Italiæ: translation for the regional languages and dialects of Italy
 
@@ -16,9 +16,9 @@ python build.py lij --data <data folder> --out corpus
 python train.py lij --corpus corpus --out runs --flores <FLORES-200 devtest> --zero-shot
 ```
 
-`colab.ipynb` runs both steps on Colab for the first varieties. `train_joint.py` trains instead
+`one_model_per_variety.ipynb` runs both steps on Colab for the first varieties. `train_joint.py` trains instead
 one adapter on several varieties together, with the direct pairs between varieties of the OLDI
-Seed, so that one model translates between any two of them (`joint.ipynb`, NLLB-200 3.3B on an
+Seed, so that one model translates between any two of them (`one_model_all_varieties.ipynb`, NLLB-200 3.3B on an
 A100).
 
 | variety | sources | pairs |
