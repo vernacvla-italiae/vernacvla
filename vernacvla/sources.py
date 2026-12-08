@@ -83,6 +83,7 @@ def wikimatrix(data: Path, lang: str, folder: str):
 SOURCES = {
     "lij": [zenamt, lambda d: oldi_seed(d, "lij")],
     "lmo": [lambda d: oldi_seed(d, "lmo"), lambda d: wikimatrix(d, "lmo", "lombardo")],
+    "scn": [lambda d: oldi_seed(d, "scn")],
     "vec": [lambda d: oldi_seed(d, "vec")],
     "fur": [lambda d: oldi_seed(d, "fur")],
     "srd": [lambda d: oldi_seed(d, "srd")],

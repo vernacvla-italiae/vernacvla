@@ -16,7 +16,10 @@ python build.py lij --data <data folder> --out corpus
 python train.py lij --corpus corpus --out runs --flores <FLORES-200 devtest> --zero-shot
 ```
 
-`colab.ipynb` runs both steps on Colab for the first varieties.
+`colab.ipynb` runs both steps on Colab for the first varieties. `train_joint.py` trains instead
+one adapter on several varieties together, with the direct pairs between varieties of the OLDI
+Seed, so that one model translates between any two of them (`joint.ipynb`, NLLB-200 3.3B on an
+A100).
 
 | variety | sources | pairs |
 |---|---|---|
