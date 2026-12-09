@@ -23,9 +23,14 @@ A100).
 
 | variety | sources | pairs |
 |---|---|---|
-| Ligurian (lij) | ZenaMT, OLDI Seed | 77,936 |
-| Ladin (lld) | Micurá de Rü dictionaries | 37,247 |
-| Lombard (lmo) | OLDI Seed, WikiMatrix | 34,411 |
-| Piedmontese (pms) | Wikipedia mined | 4,714 |
+| Ligurian (lij) | ZenaMT, OLDI Seed, OPUS (translatewiki, wikimedia, Tatoeba) | 93,662 |
+| Lombard (lmo) | OLDI Seed, WikiMatrix, OPUS (translatewiki, wikimedia) | 46,470 |
+| Ladin (lld) | Micurá de Rü dictionaries, OPUS (translatewiki, wikimedia, Tatoeba) | 39,003 |
+| Sardinian (srd) | OLDI Seed, OPUS (translatewiki, wikimedia, sardware) | 37,475 |
+| Friulian (fur) | OLDI Seed, OPUS (GNOME, translatewiki, wikimedia) | 29,506 |
+| Piedmontese (pms) | Wikipedia mined, OPUS (translatewiki, wikimedia, Tatoeba) | 27,889 |
+| Sicilian (scn) | OLDI Seed, OPUS (translatewiki, wikimedia, Tatoeba); the Sicilian translator is SicilianNMT | 27,516 |
+| Venetian (vec) | OLDI Seed, OPUS (translatewiki, wikimedia, Tatoeba) | 24,896 |
+| Neapolitan (nap) | OPUS (translatewiki, wikimedia) | 10,430 |
 | Altamurano (alt) | proverbs of Altamura Ieri, by Vito and Giuseppe Ciccimarra, and of Vito Barone (with their permission) | 1,505 |
-| Sicilian (scn) | OLDI Seed (for the joint model; the Sicilian translator is SicilianNMT) | 6,193 |
+| Emilian-Romagnol (eml) | OPUS (wikimedia, translatewiki) | 851 |
