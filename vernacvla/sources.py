@@ -80,6 +80,14 @@ def wikimatrix(data: Path, lang: str, folder: str):
             yield Pair(lang, t.strip(), pivot, r.strip(), "wikimatrix", "CC BY-SA 4.0", clean=False)
 
 
+def altamura_ieri(data: Path):
+    """Proverbs of Altamura by Vito and Giuseppe Ciccimarra (altamuraieri.it), with their permission."""
+    with open(data / "altamurano/altamura-ieri/proverbi.tsv", encoding="utf-8") as f:
+        for r in csv.DictReader(f, delimiter="\t"):
+            yield Pair("alt", r["altamurano"], "it", r["italiano"], "altamura-ieri",
+                       "permission of the authors")
+
+
 SOURCES = {
     "lij": [zenamt, lambda d: oldi_seed(d, "lij")],
     "lmo": [lambda d: oldi_seed(d, "lmo"), lambda d: wikimatrix(d, "lmo", "lombardo")],
@@ -89,4 +97,5 @@ SOURCES = {
     "srd": [lambda d: oldi_seed(d, "srd")],
     "lld": [micura],
     "pms": [pms_wiki],
+    "alt": [altamura_ieri],
 }
