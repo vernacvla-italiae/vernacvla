@@ -7,6 +7,7 @@ from __future__ import annotations
 import ast
 import csv
 import json
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -96,14 +97,53 @@ def vito_barone(data: Path):
                        "permission of the author")
 
 
+OPUS_CODE = {"srd": "sc"}
+OPUS_LICENSE = {"translatewiki": "CC BY 3.0", "wikimedia": "CC BY-SA 3.0", "Tatoeba": "CC BY 2.0 FR",
+                "GNOME": "GPL", "sardware": "GPL"}
+_NOISE = re.compile(r"\[\d+\]|</?[a-zA-Z][^>]*>|_(?=\w)")
+_SLOT = re.compile(r"\$\d+|%\w|\{\w+\}|\{\{[^}]*\}\}")
+
+
+def _tidy(t: str) -> str:
+    return re.sub(r"\s+", " ", _NOISE.sub("", t)).strip()
+
+
+def opus(data: Path, lang: str, corpus: str, pivot: str):
+    """An OPUS corpus (moses files): interface strings (translatewiki, GNOME, sardware), sentences
+    translated on Wikipedia (wikimedia) or Tatoeba. Pairs that are equal, made only of placeholders,
+    or of very different lengths are dropped; only Tatoeba and wikimedia go to validation and test."""
+    code = OPUS_CODE.get(lang, lang)
+    a, b = sorted([code, pivot])
+    d = data / "comuni/opus" / corpus / f"{a}-{b}"
+    if not d.exists():
+        return
+    stem = f"{corpus}.{a}-{b}"
+    for t, r in zip(open(d / f"{stem}.{code}", encoding="utf-8"), open(d / f"{stem}.{pivot}", encoding="utf-8")):
+        t, r = _tidy(t), _tidy(r)
+        bare = _SLOT.sub("", t)
+        if t == r or sum(c.isalpha() for c in bare) < 3:
+            continue
+        if not 1 / 3 <= (len(t) + 5) / (len(r) + 5) <= 3:
+            continue
+        yield Pair(lang, t, pivot, r, f"opus-{corpus}", OPUS_LICENSE.get(corpus, ""),
+                   clean=corpus in ("Tatoeba", "wikimedia"))
+
+
+def _opus_all(lang):
+    return [lambda d, c=c, p=p: opus(d, lang, c, p)
+            for c in ("translatewiki", "wikimedia", "Tatoeba", "GNOME", "sardware") for p in ("it", "en")]
+
+
 SOURCES = {
-    "lij": [zenamt, lambda d: oldi_seed(d, "lij")],
-    "lmo": [lambda d: oldi_seed(d, "lmo"), lambda d: wikimatrix(d, "lmo", "lombardo")],
-    "scn": [lambda d: oldi_seed(d, "scn")],
-    "vec": [lambda d: oldi_seed(d, "vec")],
-    "fur": [lambda d: oldi_seed(d, "fur")],
-    "srd": [lambda d: oldi_seed(d, "srd")],
-    "lld": [micura],
-    "pms": [pms_wiki],
+    "lij": [zenamt, lambda d: oldi_seed(d, "lij")] + _opus_all("lij"),
+    "lmo": [lambda d: oldi_seed(d, "lmo"), lambda d: wikimatrix(d, "lmo", "lombardo")] + _opus_all("lmo"),
+    "scn": [lambda d: oldi_seed(d, "scn")] + _opus_all("scn"),
+    "vec": [lambda d: oldi_seed(d, "vec")] + _opus_all("vec"),
+    "fur": [lambda d: oldi_seed(d, "fur")] + _opus_all("fur"),
+    "srd": [lambda d: oldi_seed(d, "srd")] + _opus_all("srd"),
+    "lld": [micura] + _opus_all("lld"),
+    "pms": [pms_wiki] + _opus_all("pms"),
+    "nap": _opus_all("nap"),
+    "eml": _opus_all("eml"),
     "alt": [altamura_ieri, vito_barone],
 }
