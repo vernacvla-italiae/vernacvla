@@ -27,5 +27,5 @@ A100).
 | Ladin (lld) | Micurá de Rü dictionaries | 37,247 |
 | Lombard (lmo) | OLDI Seed, WikiMatrix | 34,411 |
 | Piedmontese (pms) | Wikipedia mined | 4,714 |
-| Altamurano (alt) | proverbs of Altamura Ieri, by Vito and Giuseppe Ciccimarra (with their permission) | 1,459 |
+| Altamurano (alt) | proverbs of Altamura Ieri, by Vito and Giuseppe Ciccimarra, and of Vito Barone (with their permission) | 1,505 |
 | Sicilian (scn) | OLDI Seed (for the joint model; the Sicilian translator is SicilianNMT) | 6,193 |

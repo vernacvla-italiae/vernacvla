@@ -88,6 +88,14 @@ def altamura_ieri(data: Path):
                        "permission of the authors")
 
 
+def vito_barone(data: Path):
+    """Proverbs of Altamura published by Vito Barone (vitobarone.it), with his permission."""
+    with open(data / "altamurano/vito-barone/proverbi.tsv", encoding="utf-8") as f:
+        for r in csv.DictReader(f, delimiter="\t"):
+            yield Pair("alt", r["altamurano"], "it", r["italiano"], "vito-barone",
+                       "permission of the author")
+
+
 SOURCES = {
     "lij": [zenamt, lambda d: oldi_seed(d, "lij")],
     "lmo": [lambda d: oldi_seed(d, "lmo"), lambda d: wikimatrix(d, "lmo", "lombardo")],
@@ -97,5 +105,5 @@ SOURCES = {
     "srd": [lambda d: oldi_seed(d, "srd")],
     "lld": [micura],
     "pms": [pms_wiki],
-    "alt": [altamura_ieri],
+    "alt": [altamura_ieri, vito_barone],
 }
