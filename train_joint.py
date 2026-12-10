@@ -96,12 +96,12 @@ def main():
     # FLORES+ variants: (name, language token, file); Italian and English from the same folder
     plus = {}
     if a.flores_plus:
-        read = lambda c: [json.loads(x)["text"] for x in open(a.flores_plus / f"{c}.jsonl", encoding="utf-8")]
+        jsonl = lambda c: [json.loads(x)["text"] for x in open(a.flores_plus / f"{c}.jsonl", encoding="utf-8")]
         for name, l, code in (("lmo_east", "lmo", "lmo_Latn_east2276"), ("lld_gard", "lld", "lld_Latn_gard1241")):
             if l in a.langs and (a.flores_plus / f"{code}.jsonl").exists():
-                plus[name] = (l, read(code))
+                plus[name] = (l, jsonl(code))
         if plus:
-            plus_ref = {"it": read("ita_Latn"), "en": read("eng_Latn")}
+            plus_ref = {"it": jsonl("ita_Latn"), "en": jsonl("eng_Latn")}
 
     def put(k, hyp, ref, n):
         bleu, chrf = score(hyp, ref)
