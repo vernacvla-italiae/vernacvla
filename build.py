@@ -74,8 +74,8 @@ def main():
     for p in free:
         if p.clean:
             p.split = held.get(unit(p), "train")
-    texts = {p.text for p in pairs if p.split != "train"}
-    pairs = [p for p in pairs if p.split != "train" or p.text not in texts]
+    texts = {norm(p.text) for p in pairs if p.split != "train"}   # case and punctuation ignored, as for FLORES+
+    pairs = [p for p in pairs if p.split != "train" or norm(p.text) not in texts]
 
     out = a.out / a.lang
     out.mkdir(parents=True, exist_ok=True)
