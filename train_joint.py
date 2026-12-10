@@ -104,6 +104,10 @@ def main():
             plus_ref = {"it": jsonl("ita_Latn"), "en": jsonl("eng_Latn")}
 
     def put(k, hyp, ref, n):
+        # the translations are kept too, so that the scores can be recomputed per source (e.g. on an official test set)
+        hdir = out / "hyp"
+        hdir.mkdir(exist_ok=True)
+        (hdir / (k.replace(" ", "_").replace(">", "") + ".txt")).write_text("\n".join(h.replace("\n", " ") for h in hyp) + "\n", encoding="utf-8")
         bleu, chrf = score(hyp, ref)
         results[k] = {"n": n, "bleu": bleu, "chrf": chrf, "chrf++": chrfpp(hyp, ref)}
         path.write_text(json.dumps(results, indent=1))
