@@ -6,7 +6,8 @@ The pipeline of [SicilianNMT](https://github.com/vernacvla-italiae/SicilianNMT) 
 LoRA), extended to the other varieties of Italy for which parallel text exists.
 
 `build.py` collects the parallel sources of one variety (`vernacvla/sources.py`, one reader per
-source, with its license) into `train`, `valid` and `test` TSV files, and `train.py` fine-tunes
+source, with its license; the scripts in `fetch/` download and convert the others into `pairs.tsv`
+files) into `train`, `valid` and `test` TSV files, and `train.py` fine-tunes
 NLLB-200 on them in both directions with Italian and English, then scores each direction with
 BLEU and chrF. Varieties that NLLB-200 does not cover get a new language token initialised from
 the closest covered one (`vernacvla/varieties.py`).
@@ -23,14 +24,24 @@ A100).
 
 | variety | sources | pairs |
 |---|---|---|
-| Ligurian (lij) | ZenaMT, OLDI Seed, OPUS (translatewiki, wikimedia, Tatoeba) | 93,662 |
-| Lombard (lmo) | OLDI Seed, WikiMatrix, OPUS (translatewiki, wikimedia) | 46,470 |
-| Ladin (lld) | Micurá de Rü dictionaries, OPUS (translatewiki, wikimedia, Tatoeba) | 39,003 |
-| Sardinian (srd) | OLDI Seed, OPUS (translatewiki, wikimedia, sardware) | 37,475 |
-| Friulian (fur) | OLDI Seed, OPUS (GNOME, translatewiki, wikimedia) | 29,506 |
-| Piedmontese (pms) | Wikipedia mined, OPUS (translatewiki, wikimedia, Tatoeba) | 27,889 |
-| Sicilian (scn) | OLDI Seed, OPUS (translatewiki, wikimedia, Tatoeba); the Sicilian translator is SicilianNMT | 27,516 |
-| Venetian (vec) | OLDI Seed, OPUS (translatewiki, wikimedia, Tatoeba) | 24,896 |
-| Neapolitan (nap) | OPUS (translatewiki, wikimedia) | 10,430 |
-| Altamurano (alt) | proverbs of Altamura Ieri, by Vito and Giuseppe Ciccimarra, and of Vito Barone (with their permission) | 1,505 |
-| Emilian-Romagnol (eml) | OPUS (wikimedia, translatewiki) | 851 |
+| Ligurian (lij) | ZenaMT, OLDI Seed, Pontoon, SMOL, Wikipedia Content Translation, CoDET (ASIt atlas), Inferno of Gazzo, OPUS | 116,865 |
+| Sardinian (srd) | OLDI Seed, SardegnaCultura, Weblate, Wikipedia Content Translation, CoDET (ASIt atlas), OPUS | 98,644 |
+| Ladin (lld) | Micurá de Rü dictionaries, Frontull's texts (Pinocchio, statute of autonomy, ...), Fassan Ladin of Valer, Motorola, CoDET (ASIt atlas), Wikipedia Content Translation, OPUS | 72,391 |
+| Friulian (fur) | OLDI Seed, Pontoon, Statute of FVG and LR 29/2007, Divine Comedy of Culos, SMOL, Wikipedia Content Translation, CoDET (ASIt atlas), Weblate, OPUS | 67,946 |
+| Piedmontese (pms) | Bible (pms.wikisource) with the Riveduta 1927, Wikipedia mined, CoDET (ASIt atlas), Wikipedia Content Translation, Weblate, OPUS | 62,510 |
+| Lombard (lmo) | OLDI Seed, Piötòst, PacìMT, SMOL, Wikipedia Content Translation, CoDET (ASIt atlas), OPUS | 44,524 |
+| Venetian (vec) | OLDI Seed, CoDET (ASIt atlas), SMOL, Wikipedia Content Translation, Pontoon, Weblate, OPUS | 44,359 |
+| Sicilian (scn) | OLDI Seed, SMOL, UD Sicilian-STB, CoDET (ASIt atlas), Wikipedia Content Translation, Pontoon, OPUS; the Sicilian translator is SicilianNMT | 40,504 |
+| Neapolitan (nap) | Neapolitan songs, Basile's Cunto with Croce's translation, Inferno of Jaccarino, CoDET (ASIt atlas), Wikipedia Content Translation, OPUS | 30,622 |
+| Griko (grk) | Griko tales of grikoresource | 9,936 |
+| Corsican (cos) | Weblate, Wikipedia Content Translation | 9,255 |
+| Emilian-Romagnol (eml) | CoDET (ASIt atlas), Wikipedia Content Translation, OPUS | 4,602 |
+| Salentino (sal) | CoDET (ASIt atlas) | 2,641 |
+| Apulian (apu) | CoDET (ASIt atlas) | 2,407 |
+| Central Italian (cit) | CoDET (ASIt atlas) | 1,595 |
+| Altamurano (alt) | proverbs of Altamura Ieri, by Vito and Giuseppe Ciccimarra, and of Vito Barone | 1,505 |
+| Calabrian (cal) | CoDET (ASIt atlas) | 1,280 |
+| Abruzzese (abr) | CoDET (ASIt atlas) | 1,254 |
+| Occitan (oci) | CoDET (ASIt atlas) | 756 |
+| Lucanian (luc) | CoDET (ASIt atlas) | 314 |
+| Molisan (mol) | CoDET (ASIt atlas) | 227 |

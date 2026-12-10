@@ -22,6 +22,20 @@ class Pair:
     license: str
     split: str = "train"
     clean: bool = True  # False for mined pairs, which never go to validation or test
+    group: str = ""     # pairs of one group (a comune, a chapter) go to the same split
+
+
+def table(data: Path, rel: str, lang: str, source: str, license: str):
+    """A pairs.tsv written by one of the scripts in fetch/ (columns lang, text, pivot, ref, split, clean, group)."""
+    split = {"validation": "valid", "dev": "valid"}
+    if not (data / rel / "pairs.tsv").exists():
+        return
+    with open(data / rel / "pairs.tsv", encoding="utf-8", newline="") as f:
+        for r in csv.DictReader(f, delimiter="\t", quoting=csv.QUOTE_NONE):
+            if r["lang"] == lang:
+                yield Pair(lang, r["text"], r["pivot"], r["ref"], source, license,
+                           split.get(r["split"], r["split"]) or "train", r["clean"] == "1",
+                           f"{source}:{r['group']}" if r.get("group") else "")
 
 
 def _parquet(path):
@@ -66,19 +80,6 @@ def pms_wiki(data: Path):
         for r in csv.DictReader(f):
             yield Pair("pms", r["target"], "it", r["source"], "pms-wiki-mined", "CC BY-SA 4.0",
                        clean=False)
-
-
-def wikimatrix(data: Path, lang: str, folder: str):
-    """WikiMatrix pairs mined from Wikipedia (OPUS moses files): noisy, training only."""
-    d = data / folder / "wikimatrix"
-    for pivot in ("it", "en"):
-        a, b = sorted([pivot, lang])
-        stem = f"WikiMatrix.{a}-{b}"
-        if not (d / f"{stem}.{lang}").exists():
-            continue
-        for t, r in zip(open(d / f"{stem}.{lang}", encoding="utf-8"),
-                        open(d / f"{stem}.{pivot}", encoding="utf-8")):
-            yield Pair(lang, t.strip(), pivot, r.strip(), "wikimatrix", "CC BY-SA 4.0", clean=False)
 
 
 def altamura_ieri(data: Path):
@@ -134,9 +135,51 @@ def _opus_all(lang):
             for c in ("translatewiki", "wikimedia", "Tatoeba", "GNOME", "sardware") for p in ("it", "en")]
 
 
+# (folder, source, license) of the pairs.tsv files written by fetch/; each holds one or more varieties
+NC = "research use only, not redistributed"
+TABLES = [
+    ("comuni/codet", "codet-asit", "CC BY-NC-SA 3.0"),
+    ("comuni/contenttranslation", "wikipedia-cx", "CC BY-SA 4.0"),
+    ("comuni/smol", "google-smol", "CC BY 4.0"),
+    ("ligure/pontoon", "pontoon", "MPL 2.0"),
+    ("ligure/inferno-gazzo", "inferno-gazzo", "public domain"),
+    ("lombardo/piotost", "piotost", NC),
+    ("lombardo/pacimt", "pacimt", "CC BY-SA 4.0"),
+    ("piemontese/bibbia", "bibia-pms", "CC BY-SA 4.0"),
+    ("piemontese/weblate", "weblate", "free software licenses"),
+    ("veneto/pontoon", "pontoon", "MPL 2.0"),
+    ("veneto/weblate", "weblate", "free software licenses"),
+    ("friulano/pontoon", "pontoon", "MPL 2.0"),
+    ("friulano/weblate", "weblate", "free software licenses"),
+    ("friulano/atti", "atti-fvg", "public domain (art. 5 L. 633/1941)"),
+    ("friulano/commedia-culos", "commedia-culos", "public domain"),
+    ("friulano/bibie", "bibie-furlane", NC),
+    ("ladino/pinocchio-lld_valbadia-ita", "pinocchio-lld", NC),
+    ("ladino/autonomia-lld_valbadia-ita", "autonomia-lld", NC),
+    ("ladino/stiftungsparkasse-lld_valbadia-ita", "stiftungsparkasse-lld", NC),
+    ("ladino/fassano-valer", "fassano-valer", "MIT"),
+    ("ladino/motorola", "motorola-lld", NC),
+    ("ladino/trento-fassano", "trento-fassano", NC),
+    ("sardo/weblate", "weblate", "free software licenses"),
+    ("sardo/sardegnacultura", "sardegnacultura", NC),
+    ("corso/weblate", "weblate", "free software licenses"),
+    ("siciliano/weblate", "weblate", "free software licenses"),
+    ("siciliano/ud-stb", "ud-sicilian-stb", "CC BY-SA 4.0"),
+    ("napoletano/weblate", "weblate", "free software licenses"),
+    ("napoletano/basile-croce", "basile-croce", "public domain"),
+    ("napoletano/inferno-jaccarino", "inferno-jaccarino", "public domain"),
+    ("napoletano/canzoni", "canzoni-napoletane", NC),
+    ("griko/grikoresource", "grikoresource", "CC BY-NC-SA 4.0"),
+]
+
+
+def _tables(lang):
+    return [lambda d, r=r, s=s, l=l: table(d, r, lang, s, l) for r, s, l in TABLES]
+
+
 SOURCES = {
     "lij": [zenamt, lambda d: oldi_seed(d, "lij")] + _opus_all("lij"),
-    "lmo": [lambda d: oldi_seed(d, "lmo"), lambda d: wikimatrix(d, "lmo", "lombardo")] + _opus_all("lmo"),
+    "lmo": [lambda d: oldi_seed(d, "lmo")] + _opus_all("lmo"),
     "scn": [lambda d: oldi_seed(d, "scn")] + _opus_all("scn"),
     "vec": [lambda d: oldi_seed(d, "vec")] + _opus_all("vec"),
     "fur": [lambda d: oldi_seed(d, "fur")] + _opus_all("fur"),
@@ -145,5 +188,10 @@ SOURCES = {
     "pms": [pms_wiki] + _opus_all("pms"),
     "nap": _opus_all("nap"),
     "eml": _opus_all("eml"),
+    "cos": [],
     "alt": [altamura_ieri, vito_barone],
 }
+for _l in ("apu", "sal", "cal", "luc", "abr", "mol", "cit", "grk", "oci"):
+    SOURCES[_l] = []
+for _l in SOURCES:
+    SOURCES[_l] += _tables(_l)

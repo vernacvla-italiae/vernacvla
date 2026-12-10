@@ -3,8 +3,8 @@
     python build.py lij --data ~/GDrive/traduttori-dialetti/data --out corpus
 
 Duplicates are dropped, mined pairs (WikiMatrix and the like) stay in training, and every pair whose variety side is in the test or validation set is
-kept out of training. Sources without their own splits give 10% of the sentences (at most 500) to
-validation and 15% (at most 1,000) to test, drawn by a fixed seed; these are replaced by the FLORES+ devtest when it is available.
+kept out of training. Official splits are kept, and clean pairs without one top up validation to 10% of the sentences (at most
+500) and test to 15% (at most 1,000), drawn by a fixed seed and keeping each group (e.g. a comune) whole; these are replaced by the FLORES+ devtest when it is available.
 """
 import argparse
 import csv
@@ -31,16 +31,35 @@ def main():
                 seen.add(k)
                 pairs.append(p)
 
-    if not any(p.split != "train" for p in pairs):
-        texts = sorted({p.text for p in pairs if p.clean} or {p.text for p in pairs})
-        random.Random(13).shuffle(texts)
-        nv, nt = min(a.valid, len(texts) // 10), min(a.test, len(texts) * 3 // 20)
-        held = {t: "valid" for t in texts[:nv]} | {t: "test" for t in texts[nv:nv + nt]}
-        for p in pairs:
-            p.split = held.get(p.text, "train")
-    else:
-        held = {p.text for p in pairs if p.split != "train"}
-        pairs = [p for p in pairs if p.split != "train" or p.text not in held]
+    # official splits are kept; a draw by fixed seed among the clean pairs without one tops up
+    # validation and test to their size, holding out a whole group (a comune, a chapter) or a sentence
+    have = {sp: len({p.text for p in pairs if p.split == sp}) for sp in ("valid", "test")}
+    taken = {p.text for p in pairs if p.split != "train"}
+    free = [p for p in pairs if p.split == "train" and p.text not in taken]
+    # with fewer than 20 groups a whole group is too large a share: hold out sentences instead
+    grouped = len({p.group for p in free if p.clean and p.group}) >= 20
+    unit = lambda p: "g:" + p.group if p.group and grouped else "t:" + p.text
+    size = {}
+    for p in free:
+        if p.clean:
+            size.setdefault(unit(p), set()).add(p.text)
+    size = {u: len(t) for u, t in size.items()}
+    n = sum(size.values()) + sum(have.values())
+    nv = max(0, min(a.valid, n // 10) - have["valid"])
+    nt = max(0, min(a.test, n * 3 // 20) - have["test"])
+    units = sorted(size)
+    random.Random(13).shuffle(units)
+    held, got = {}, 0
+    for u in units:
+        if got >= nv + nt:
+            break
+        held[u] = "valid" if got < nv else "test"
+        got += size[u]
+    for p in free:
+        if p.clean:
+            p.split = held.get(unit(p), "train")
+    texts = {p.text for p in pairs if p.split != "train"}
+    pairs = [p for p in pairs if p.split != "train" or p.text not in texts]
 
     out = a.out / a.lang
     out.mkdir(parents=True, exist_ok=True)
