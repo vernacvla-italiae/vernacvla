@@ -4,11 +4,14 @@
 
 Duplicates are dropped, mined pairs (WikiMatrix and the like) stay in training, and every pair whose variety side is in the test or validation set is
 kept out of training. Official splits are kept, and clean pairs without one top up validation to 10% of the sentences (at most
-500) and test to 15% (at most 1,000), drawn by a fixed seed and keeping each group (e.g. a comune) whole; these are replaced by the FLORES+ devtest when it is available.
+500) and test to 15% (at most 1,000), drawn by a fixed seed and keeping each group (e.g. a comune) whole; these are replaced by the FLORES+ devtest when it is available. Pairs
+with a side in FLORES+ dev or devtest are dropped.
 """
 import argparse
 import csv
+import json
 import random
+import re
 from pathlib import Path
 
 from vernacvla.sources import SOURCES
@@ -30,6 +33,14 @@ def main():
             if p.text.strip() and p.ref.strip() and k not in seen:
                 seen.add(k)
                 pairs.append(p)
+
+    # FLORES+ dev and devtest (every variety, Italian and English) never enter the data: they are the benchmark
+    norm = lambda s: re.sub(r"\W+", " ", s.lower()).strip()
+    flores = {norm(json.loads(x)["text"]) for f in (a.data / "comuni" / "flores_plus").glob("*/*.jsonl") for x in open(f, encoding="utf-8")}
+    n = len(pairs)
+    pairs = [p for p in pairs if norm(p.text) not in flores and norm(p.ref) not in flores]
+    if n > len(pairs):
+        print(f"{a.lang}: {n - len(pairs)} pairs dropped, in FLORES+")
 
     # official splits are kept; a draw by fixed seed among the clean pairs without one tops up
     # validation and test to their size, holding out a whole group (a comune, a chapter) or a sentence

@@ -24,14 +24,14 @@ A100).
 
 | variety | sources | pairs |
 |---|---|---|
-| Lombard (lmo) | OLDI Seed, Piötòst and PacìMT of Edoardo Signoroni (with its Kimi translations), SMOL, Wikipedia Content Translation, CoDET (ASIt atlas), Minecraft, OPUS | 155,923 |
-| Ligurian (lij) | ZenaMT, OLDI Seed, Pontoon, SMOL, Wikipedia Content Translation, CoDET (ASIt atlas), Inferno of Gazzo, OPUS | 116,865 |
+| Lombard (lmo) | OLDI Seed, Piötòst and PacìMT of Edoardo Signoroni (with its Kimi translations), SMOL, Wikipedia Content Translation, CoDET (ASIt atlas), Minecraft, OPUS | 155,857 |
+| Ligurian (lij) | BOUQuET of Meta, ZenaMT, OLDI Seed, Pontoon, SMOL, Wikipedia Content Translation, CoDET (ASIt atlas), Inferno of Gazzo, OPUS | 120,205 |
 | Friulian (fur) | OLDI Seed, Pontoon, Statute of FVG and LR 29/2007, Divine Comedy of Culos, Friulian Bible of the Istitût Pio Paschini, NLLB-MD of Meta, Minecraft, SMOL, Wikipedia Content Translation, CoDET (ASIt atlas), Weblate, OPUS | 113,744 |
-| Sardinian (srd) | OLDI Seed, SardegnaCultura, Weblate, Wikipedia Content Translation, CoDET (ASIt atlas), OPUS | 98,644 |
-| Ladin (lld) | Micurá de Rü dictionaries, Frontull's texts (Pinocchio, statute of autonomy, ...), Fassan Ladin of Valer, Motorola, CoDET (ASIt atlas), Wikipedia Content Translation, OPUS | 72,391 |
-| Piedmontese (pms) | Bible (pms.wikisource) with the Riveduta 1927, Wikipedia mined, CoDET (ASIt atlas), Wikipedia Content Translation, Weblate, OPUS | 62,512 |
+| Sardinian (srd) | BOUQuET of Meta, OLDI Seed, SardegnaCultura, Weblate, Wikipedia Content Translation, CoDET (ASIt atlas), OPUS | 101,986 |
+| Ladin (lld) | BOUQuET of Meta, Micurá de Rü dictionaries, Frontull's texts (Pinocchio, statute of autonomy, ...), Fassan Ladin of Valer, Motorola, CoDET (ASIt atlas), Wikipedia Content Translation, OPUS | 79,073 |
+| Piedmontese (pms) | Bible (pms.wikisource) with the Riveduta 1927, Wikipedia mined, CoDET (ASIt atlas), Wikipedia Content Translation, Weblate, OPUS | 62,511 |
 | Venetian (vec) | OLDI Seed, CoDET (ASIt atlas), SMOL, Wikipedia Content Translation, Pontoon, Weblate, Minecraft, OPUS | 57,201 |
-| Sicilian (scn) | OLDI Seed, SMOL, UD Sicilian-STB, Sicilian3bank, WikiMatrix edited by Napizia, CoDET (ASIt atlas), Wikipedia Content Translation, Pontoon, OPUS; the Sicilian translator is SicilianNMT | 41,088 |
+| Sicilian (scn) | BOUQuET of Meta, OLDI Seed, SMOL, UD Sicilian-STB, Sicilian3bank, WikiMatrix edited by Napizia, CoDET (ASIt atlas), Wikipedia Content Translation, Pontoon, OPUS; the Sicilian translator is SicilianNMT | 44,430 |
 | Neapolitan (nap) | Neapolitan songs, Basile's Cunto with Croce's translation, Inferno of Jaccarino, CoDET (ASIt atlas), Wikipedia Content Translation, OPUS | 30,622 |
 | Griko (grk) | Griko tales of grikoresource | 9,945 |
 | Corsican (cos) | Weblate, Wikipedia Content Translation | 9,256 |

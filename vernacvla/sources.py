@@ -142,6 +142,7 @@ TABLES = [
     ("comuni/contenttranslation", "wikipedia-cx", "CC BY-SA 4.0"),
     ("comuni/smol", "google-smol", "CC BY 4.0"),
     ("comuni/minecraft", "minecraft", NC),
+    ("comuni/bouquet", "bouquet", "CC BY 4.0"),
     ("ligure/pontoon", "pontoon", "MPL 2.0"),
     ("ligure/inferno-gazzo", "inferno-gazzo", "public domain"),
     ("lombardo/piotost", "piotost", NC),
