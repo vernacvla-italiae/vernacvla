@@ -36,17 +36,22 @@ def main():
     have = {sp: len({p.text for p in pairs if p.split == sp}) for sp in ("valid", "test")}
     taken = {p.text for p in pairs if p.split != "train"}
     free = [p for p in pairs if p.split == "train" and p.text not in taken]
-    # with fewer than 20 groups a whole group is too large a share: hold out sentences instead
-    grouped = len({p.group for p in free if p.clean and p.group}) >= 20
-    unit = lambda p: "g:" + p.group if p.group and grouped else "t:" + p.text
+    n = len({p.text for p in free if p.clean}) + sum(have.values())
+    nv = max(0, min(a.valid, n // 10) - have["valid"])
+    nt = max(0, min(a.test, n * 3 // 20) - have["test"])
+    # a group is held out whole if it is small next to the validation set (a comune, an article), and
+    # split into sentences if larger (a book of the Bible) or if there are fewer than 20 groups
+    gsize = {}
+    for p in free:
+        if p.clean and p.group:
+            gsize.setdefault(p.group, set()).add(p.text)
+    whole = {g for g, t in gsize.items() if len(t) <= max(nv // 2, 1)} if len(gsize) >= 20 else set()
+    unit = lambda p: "g:" + p.group if p.group in whole else "t:" + p.text
     size = {}
     for p in free:
         if p.clean:
             size.setdefault(unit(p), set()).add(p.text)
     size = {u: len(t) for u, t in size.items()}
-    n = sum(size.values()) + sum(have.values())
-    nv = max(0, min(a.valid, n // 10) - have["valid"])
-    nt = max(0, min(a.test, n * 3 // 20) - have["test"])
     units = sorted(size)
     random.Random(13).shuffle(units)
     held, got = {}, 0

@@ -144,6 +144,12 @@ def translate(model, tok, texts, src: str, tgt: str, bs: int = 8, max_len: int =
     return out
 
 
+def chrfpp(hyp, ref):
+    """Return chrF++ (word order 2) with sacreBLEU, the metric of the FLORES+ papers."""
+    from sacrebleu.metrics import CHRF
+    return round(CHRF(word_order=2).corpus_score(hyp, [ref]).score, 2)
+
+
 def score(hyp, ref):
     """Return (BLEU, chrF) with sacreBLEU (tok:13a)."""
     from sacrebleu.metrics import BLEU, CHRF

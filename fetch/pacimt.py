@@ -1,5 +1,6 @@
-"""PacìMT gold_public (HF Audhwer/paci-mt-data, Signoroni 2026), eastern Lombard; CC BY-SA 4.0."""
-import gzip, json, os, re, sys
+"""PacìMT (HF Audhwer/paci-mt-data, Signoroni 2026), eastern Lombard; CC BY-SA 4.0: gold pairs, and Kimi
+translations (all of kimi_bt, 25,000 of kimi_itwiki drawn by a fixed seed) as noisy training pairs."""
+import gzip, json, os, random, re, sys
 
 D = os.path.join(sys.argv[1] if len(sys.argv) > 1 else "data", "lombardo", "pacimt")
 
@@ -37,7 +38,21 @@ def rows():
             clean = "0" if d["source"] == "sayings_bs_web" else "1"
             for piv, key in (("it", "ita"), ("en", "eng")):
                 if d.get(key):
-                    yield ["lmo", d["lmo"], piv, d[key], "", clean, d["source"]]
+                    yield ["lmo", d["lmo"], piv, d[key], "", clean, ""]
+
+
+def kimi():
+    for name, n in (("kimi-bt", None), ("kimi-itwiki", 25000)):
+        with gzip.open(os.path.join(D, "raw", f"lmo-east-{name}.jsonl.gz"), "rt", encoding="utf-8") as f:
+            ds = [json.loads(line) for line in f]
+        if n:
+            ds = random.Random(13).sample(ds, n)
+        for d in ds:
+            for piv, key in (("it", "ita"), ("en", "eng")):
+                if d.get(key):
+                    yield ["lmo", d["lmo"], piv, d[key], "", "0", ""]
 
 
 write(rows(), os.path.join(D, "pairs.tsv"))
+os.makedirs(D + "-kimi", exist_ok=True)
+write(kimi(), os.path.join(D + "-kimi", "pairs.tsv"))

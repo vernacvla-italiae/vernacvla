@@ -14,7 +14,9 @@ Scores: each variety with its pivots on its own test set; on the FLORES-200 devt
 varieties NLLB-200 covers, every pair of languages, and every pair of varieties both directly
 and through Italian (two steps of the same model). Directions without a reference (Ladin with
 the other varieties) are written to samples.tsv, 50 sentences each, for a reader to judge.
-Each score goes to <out>/joint/results.json as soon as it is computed; a run cut short
+With --flores-plus, the FLORES+ devtest of the varieties NLLB-200 lacks or covers in another form
+(eastern Lombard, Gherdëina Ladin) is scored with Italian and English as well, to compare with
+the papers that report on it. Each score goes to <out>/joint/results.json as soon as it is computed; a run cut short
 resumes from its last checkpoint and skips the scores already there.
 """
 import argparse
@@ -24,7 +26,7 @@ import json
 import random
 from pathlib import Path
 
-from vernacvla.nllb import LANG, DEFAULT_MODEL, attach_lora, build_dataset, finetune, load_base, score, translate
+from vernacvla.nllb import LANG, DEFAULT_MODEL, attach_lora, build_dataset, chrfpp, finetune, load_base, score, translate
 
 SEED = {"it": "ita", "en": "eng"}
 
@@ -54,6 +56,7 @@ def main():
     ap.add_argument("--accum", type=int, default=1)
     ap.add_argument("--eval-batch", type=int, default=32)
     ap.add_argument("--flores", type=Path)
+    ap.add_argument("--flores-plus", type=Path, help="folder of FLORES+ devtest files, <code>.jsonl")
     ap.add_argument("--zero-shot", action="store_true")
     a = ap.parse_args()
     rng = random.Random(13)
@@ -90,12 +93,21 @@ def main():
             if f.exists():
                 flores[l] = f.read_text(encoding="utf-8").splitlines()
     varieties = [l for l in a.langs if l in flores]
+    # FLORES+ variants: (name, language token, file); Italian and English from the same folder
+    plus = {}
+    if a.flores_plus:
+        read = lambda c: [json.loads(x)["text"] for x in open(a.flores_plus / f"{c}.jsonl", encoding="utf-8")]
+        for name, l, code in (("lmo_east", "lmo", "lmo_Latn_east2276"), ("lld_gard", "lld", "lld_Latn_gard1241")):
+            if l in a.langs and (a.flores_plus / f"{code}.jsonl").exists():
+                plus[name] = (l, read(code))
+        if plus:
+            plus_ref = {"it": read("ita_Latn"), "en": read("eng_Latn")}
 
     def put(k, hyp, ref, n):
         bleu, chrf = score(hyp, ref)
-        results[k] = {"n": n, "bleu": bleu, "chrf": chrf}
+        results[k] = {"n": n, "bleu": bleu, "chrf": chrf, "chrf++": chrfpp(hyp, ref)}
         path.write_text(json.dumps(results, indent=1))
-        print(f"{k}  n={n}  BLEU={bleu}  chrF={chrf}")
+        print(f"{k}  n={n}  BLEU={bleu}  chrF={chrf}  chrF++={results[k]['chrf++']}")
 
     def tr(model, tok, x, s, t):
         return translate(model, tok, x, s, t, bs=a.eval_batch)
@@ -115,6 +127,12 @@ def main():
             k = f"{name} flores {s}->{t}"
             if k not in results:
                 put(k, tr(model, tok, flores[s], s, t), flores[t], len(flores[s]))
+        for v, (l, x) in plus.items():
+            for pv, y in plus_ref.items():
+                for s, t, src, ref, ks, kt in ((l, pv, x, y, v, pv), (pv, l, y, x, pv, v)):
+                    k = f"{name} flores+ {ks}->{kt}"
+                    if k not in results:
+                        put(k, tr(model, tok, src, s, t), ref, len(src))
         for s, t in itertools.permutations(varieties, 2):
             k = f"{name} flores {s}->it->{t}"
             if k not in results:

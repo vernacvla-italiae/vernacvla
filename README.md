@@ -24,17 +24,17 @@ A100).
 
 | variety | sources | pairs |
 |---|---|---|
+| Lombard (lmo) | OLDI Seed, Piötòst and PacìMT of Edoardo Signoroni (with its Kimi translations), SMOL, Wikipedia Content Translation, CoDET (ASIt atlas), OPUS | 143,944 |
 | Ligurian (lij) | ZenaMT, OLDI Seed, Pontoon, SMOL, Wikipedia Content Translation, CoDET (ASIt atlas), Inferno of Gazzo, OPUS | 116,865 |
 | Sardinian (srd) | OLDI Seed, SardegnaCultura, Weblate, Wikipedia Content Translation, CoDET (ASIt atlas), OPUS | 98,644 |
 | Ladin (lld) | Micurá de Rü dictionaries, Frontull's texts (Pinocchio, statute of autonomy, ...), Fassan Ladin of Valer, Motorola, CoDET (ASIt atlas), Wikipedia Content Translation, OPUS | 72,391 |
-| Friulian (fur) | OLDI Seed, Pontoon, Statute of FVG and LR 29/2007, Divine Comedy of Culos, SMOL, Wikipedia Content Translation, CoDET (ASIt atlas), Weblate, OPUS | 67,946 |
-| Piedmontese (pms) | Bible (pms.wikisource) with the Riveduta 1927, Wikipedia mined, CoDET (ASIt atlas), Wikipedia Content Translation, Weblate, OPUS | 62,510 |
-| Lombard (lmo) | OLDI Seed, Piötòst, PacìMT, SMOL, Wikipedia Content Translation, CoDET (ASIt atlas), OPUS | 44,524 |
-| Venetian (vec) | OLDI Seed, CoDET (ASIt atlas), SMOL, Wikipedia Content Translation, Pontoon, Weblate, OPUS | 44,359 |
-| Sicilian (scn) | OLDI Seed, SMOL, UD Sicilian-STB, CoDET (ASIt atlas), Wikipedia Content Translation, Pontoon, OPUS; the Sicilian translator is SicilianNMT | 40,504 |
+| Friulian (fur) | OLDI Seed, Pontoon, Statute of FVG and LR 29/2007, Divine Comedy of Culos, SMOL, Wikipedia Content Translation, CoDET (ASIt atlas), Weblate, OPUS | 67,948 |
+| Piedmontese (pms) | Bible (pms.wikisource) with the Riveduta 1927, Wikipedia mined, CoDET (ASIt atlas), Wikipedia Content Translation, Weblate, OPUS | 62,512 |
+| Venetian (vec) | OLDI Seed, CoDET (ASIt atlas), SMOL, Wikipedia Content Translation, Pontoon, Weblate, OPUS | 44,358 |
+| Sicilian (scn) | OLDI Seed, SMOL, UD Sicilian-STB, CoDET (ASIt atlas), Wikipedia Content Translation, Pontoon, OPUS; the Sicilian translator is SicilianNMT | 40,502 |
 | Neapolitan (nap) | Neapolitan songs, Basile's Cunto with Croce's translation, Inferno of Jaccarino, CoDET (ASIt atlas), Wikipedia Content Translation, OPUS | 30,622 |
-| Griko (grk) | Griko tales of grikoresource | 9,936 |
-| Corsican (cos) | Weblate, Wikipedia Content Translation | 9,255 |
+| Griko (grk) | Griko tales of grikoresource | 9,945 |
+| Corsican (cos) | Weblate, Wikipedia Content Translation | 9,256 |
 | Emilian-Romagnol (eml) | CoDET (ASIt atlas), Wikipedia Content Translation, OPUS | 4,602 |
 | Salentino (sal) | CoDET (ASIt atlas) | 2,641 |
 | Apulian (apu) | CoDET (ASIt atlas) | 2,407 |
