@@ -24,24 +24,24 @@ A100).
 
 | variety | sources | pairs |
 |---|---|---|
-| Lombard (lmo) | OLDI Seed, Piötòst and PacìMT of Edoardo Signoroni (with its Kimi translations), SMOL, Wikipedia Content Translation, CoDET (ASIt atlas), Minecraft, OPUS | 155,857 |
-| Ligurian (lij) | BOUQuET of Meta, ZenaMT, OLDI Seed, Pontoon, SMOL, Wikipedia Content Translation, CoDET (ASIt atlas), Inferno of Gazzo, OPUS | 120,205 |
-| Friulian (fur) | OLDI Seed, Pontoon, Statute of FVG and LR 29/2007, Divine Comedy of Culos, Friulian Bible of the Istitût Pio Paschini, NLLB-MD of Meta, Minecraft, SMOL, Wikipedia Content Translation, CoDET (ASIt atlas), Weblate, OPUS | 113,744 |
-| Sardinian (srd) | BOUQuET of Meta, OLDI Seed, SardegnaCultura, Weblate, Wikipedia Content Translation, CoDET (ASIt atlas), OPUS | 101,986 |
-| Ladin (lld) | BOUQuET of Meta, Micurá de Rü dictionaries, Frontull's texts (Pinocchio, statute of autonomy, ...), Fassan Ladin of Valer, Motorola, CoDET (ASIt atlas), Wikipedia Content Translation, OPUS | 79,073 |
-| Piedmontese (pms) | Bible (pms.wikisource) with the Riveduta 1927, Wikipedia mined, CoDET (ASIt atlas), Wikipedia Content Translation, Weblate, OPUS | 62,511 |
-| Venetian (vec) | OLDI Seed, CoDET (ASIt atlas), SMOL, Wikipedia Content Translation, Pontoon, Weblate, Minecraft, OPUS | 57,201 |
+| Lombard (lmo) | OLDI Seed, Piötòst and PacìMT of Edoardo Signoroni (with its Kimi translations), SMOL, Wikipedia Content Translation, CoDET (ASIt atlas), Minecraft, OPUS, MediaWiki messages, Bonaparte's Gospel of Matthew, Trabalza's miracle of the walnut tree, Biondelli's prodigal son | 166,628 |
+| Ligurian (lij) | BOUQuET of Meta, ZenaMT, OLDI Seed, Pontoon, SMOL, Wikipedia Content Translation, CoDET (ASIt atlas), Inferno of Gazzo, OPUS, MediaWiki messages, Trabalza's miracle of the walnut tree, Biondelli's prodigal son | 125,872 |
+| Friulian (fur) | OLDI Seed, Pontoon, Statute of FVG and LR 29/2007, Divine Comedy of Culos, Friulian Bible of the Istitût Pio Paschini, NLLB-MD of Meta, Minecraft, SMOL, Wikipedia Content Translation, CoDET (ASIt atlas), Weblate, OPUS, MediaWiki messages, Trabalza's miracle of the walnut tree | 114,787 |
+| Sardinian (srd) | BOUQuET of Meta, OLDI Seed, SardegnaCultura, Weblate, Wikipedia Content Translation, CoDET (ASIt atlas), OPUS, MediaWiki messages, Trabalza's miracle of the walnut tree | 103,263 |
+| Ladin (lld) | BOUQuET of Meta, Micurá de Rü dictionaries, Frontull's texts (Pinocchio, statute of autonomy, ...), Fassan Ladin of Valer, Motorola, CoDET (ASIt atlas), Wikipedia Content Translation, OPUS, MediaWiki messages | 80,067 |
+| Venetian (vec) | OLDI Seed, CoDET (ASIt atlas), SMOL, Wikipedia Content Translation, Pontoon, Weblate, Minecraft, OPUS, MediaWiki messages, Bonaparte's Gospel of Matthew, Trabalza's miracle of the walnut tree | 78,750 |
+| Piedmontese (pms) | Bible (pms.wikisource) with the Riveduta 1927, Wikipedia mined, CoDET (ASIt atlas), Wikipedia Content Translation, Weblate, OPUS, MediaWiki messages, Trabalza's miracle of the walnut tree, Biondelli's prodigal son | 68,380 |
 | Sicilian (scn) | BOUQuET of Meta, OLDI Seed, SMOL, UD Sicilian-STB, Sicilian3bank, WikiMatrix edited by Napizia, CoDET (ASIt atlas), Wikipedia Content Translation, Pontoon, OPUS; the Sicilian translator is SicilianNMT | 44,430 |
-| Neapolitan (nap) | Neapolitan songs, Basile's Cunto with Croce's translation, Inferno of Jaccarino, CoDET (ASIt atlas), Wikipedia Content Translation, OPUS | 30,622 |
+| Neapolitan (nap) | Neapolitan songs, Basile's Cunto with Croce's translation, Inferno of Jaccarino, CoDET (ASIt atlas), Wikipedia Content Translation, OPUS, MediaWiki messages, Trabalza's miracle of the walnut tree | 33,980 |
+| Corsican (cos) | Weblate, Wikipedia Content Translation, MediaWiki messages, Trabalza's miracle of the walnut tree | 13,388 |
+| Emilian-Romagnol (eml) | CoDET (ASIt atlas), Wikipedia Content Translation, OPUS, MediaWiki messages, Bonaparte's Gospel of Matthew, Trabalza's miracle of the walnut tree, Biondelli's prodigal son | 11,768 |
 | Griko (grk) | Griko tales of grikoresource | 9,945 |
-| Corsican (cos) | Weblate, Wikipedia Content Translation | 9,256 |
-| Emilian-Romagnol (eml) | CoDET (ASIt atlas), Wikipedia Content Translation, OPUS | 4,602 |
-| Salentino (sal) | CoDET (ASIt atlas) | 2,641 |
+| Central Italian (cit) | CoDET (ASIt atlas), Bonaparte's Gospel of Matthew, Trabalza's miracle of the walnut tree | 3,646 |
+| Salentino (sal) | CoDET (ASIt atlas), Trabalza's miracle of the walnut tree | 2,663 |
 | Apulian (apu) | CoDET (ASIt atlas) | 2,407 |
-| Central Italian (cit) | CoDET (ASIt atlas) | 1,595 |
 | Altamurano (alt) | proverbs of Altamura Ieri, by Vito and Giuseppe Ciccimarra, and of Vito Barone | 1,505 |
-| Calabrian (cal) | CoDET (ASIt atlas) | 1,280 |
-| Abruzzese (abr) | CoDET (ASIt atlas) | 1,254 |
+| Calabrian (cal) | CoDET (ASIt atlas), Trabalza's miracle of the walnut tree | 1,302 |
+| Abruzzese (abr) | CoDET (ASIt atlas), Trabalza's miracle of the walnut tree | 1,276 |
 | Occitan (oci) | CoDET (ASIt atlas) | 756 |
 | Lucanian (luc) | CoDET (ASIt atlas) | 314 |
 | Molisan (mol) | CoDET (ASIt atlas) | 227 |
