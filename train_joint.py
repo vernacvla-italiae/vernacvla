@@ -66,7 +66,9 @@ def main():
     ap.add_argument("--lora-ffn", action="store_true", help="LoRA on the feed-forward layers too")
     ap.add_argument("--seed", type=int, default=13, help="sampling and data order (repeat a run to measure noise)")
     ap.add_argument("--freeze-new-tokens", action="store_true", help="keep the added language tokens equal to their seed")
-    ap.add_argument("--no-pivot", action="store_true", help="skip the s->it->t FLORES scores and the samples")
+    ap.add_argument("--no-pivot", action="store_true",
+                    help="score FLORES only from and into it/en: no variety->variety scores, no samples")
+    ap.add_argument("--eval-cap", type=int, help="score only the first N sentences of each test and FLORES direction")
     a = ap.parse_args()
     rng = random.Random(a.seed)
 
@@ -129,22 +131,25 @@ def main():
         for l in a.langs:
             for pv in sorted({r["pivot"] for r in test[l]}):
                 rows = [r for r in test[l] if r["pivot"] == pv]
-                x, y = [r[l] for r in rows], [r["ref"] for r in rows]
+                x, y = [r[l] for r in rows][:a.eval_cap], [r["ref"] for r in rows][:a.eval_cap]
                 for s, t, src, ref in ((l, pv, x, y), (pv, l, y, x)):
                     k = f"{name} test {s}->{t}"
                     if k not in results:
                         put(k, tr(model, tok, src, s, t), ref, len(src))
         for s, t in itertools.permutations(flores, 2):
-            if s in ("it", "en") and t in ("it", "en"):
+            big = (s in ("it", "en")) + (t in ("it", "en"))
+            if big == 2 or (big == 0 and a.no_pivot):
                 continue
             k = f"{name} flores {s}->{t}"
             if k not in results:
-                put(k, tr(model, tok, flores[s], s, t), flores[t], len(flores[s]))
+                x, y = flores[s][:a.eval_cap], flores[t][:a.eval_cap]
+                put(k, tr(model, tok, x, s, t), y, len(x))
         for v, (l, x) in plus.items():
             for pv, y in plus_ref.items():
                 for s, t, src, ref, ks, kt in ((l, pv, x, y, v, pv), (pv, l, y, x, pv, v)):
                     k = f"{name} flores+ {ks}->{kt}"
                     if k not in results:
+                        src, ref = src[:a.eval_cap], ref[:a.eval_cap]
                         put(k, tr(model, tok, src, s, t), ref, len(src))
         for s, t in ([] if a.no_pivot else itertools.permutations(varieties, 2)):
             k = f"{name} flores {s}->it->{t}"
