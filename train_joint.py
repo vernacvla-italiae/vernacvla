@@ -64,6 +64,7 @@ def main():
     ap.add_argument("--lr", type=float, default=2e-4)
     ap.add_argument("--lora-r", type=int, default=32)
     ap.add_argument("--lora-ffn", action="store_true", help="LoRA on the feed-forward layers too")
+    ap.add_argument("--bt", type=Path, help="folder of back-translations, <lang>.tsv from backtranslate.py")
     ap.add_argument("--seed", type=int, default=13, help="sampling and data order (repeat a run to measure noise)")
     ap.add_argument("--freeze-new-tokens", action="store_true", help="keep the added language tokens equal to their seed")
     ap.add_argument("--no-pivot", action="store_true",
@@ -84,6 +85,15 @@ def main():
             x, y = [r[l] for r in rows], [r["ref"] for r in rows]
             directions += [(x, y, l, pv), (y, x, pv, l)]
             count[f"{l}-{pv}"] = len(rows)
+    # back-translations: synthetic source, real variety; only into the variety, at most as many as the real pairs
+    for l in a.langs if a.bt else []:
+        if (a.bt / f"{l}.tsv").exists():
+            bt = read(a.bt / f"{l}.tsv")
+            for pv in sorted({r["pivot"] for r in bt}):
+                rows = [r for r in bt if r["pivot"] == pv]
+                rows = rng.sample(rows, min(a.cap, count.get(f"{l}-{pv}", 0), len(rows)))
+                directions.append(([r["ref"] for r in rows], [r[l] for r in rows], pv, l))
+                count[f"bt {pv}-{l}"] = len(rows)
     seed = {l: oldi(a.data, l) for l in a.langs}
     for l1, l2 in itertools.combinations([l for l in a.langs if seed[l]], 2):
         keep = [(s, t) for s, t in zip(seed[l1], seed[l2]) if s not in held[l1] and t not in held[l2]]
