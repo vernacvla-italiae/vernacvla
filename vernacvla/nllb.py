@@ -101,7 +101,8 @@ def build_dataset(tok, directions, max_len: int = 128, seed: int = 13):
 
 
 def finetune(ft, tok, dataset, out_dir: str, epochs: int = 2, lr: float = 2e-4,
-             batch_size: int = 4, grad_accum: int = 4, save: str = "no", save_steps: int = 2000):
+             batch_size: int = 4, grad_accum: int = 4, save: str = "no", save_steps: int = 2000,
+             max_steps: int = -1):
     """LoRA fine-tune (fp16, gradient checkpointing). Saves the adapter to out_dir.
 
     save="steps" writes a checkpoint every `save_steps` steps (the last two are kept) and
@@ -114,7 +115,7 @@ def finetune(ft, tok, dataset, out_dir: str, epochs: int = 2, lr: float = 2e-4,
     print(f"torch {torch.__version__}, transformers {transformers.__version__}, accelerate {accelerate.__version__}")
     trainer_dir = f"{out_dir}-trainer"
     args = Seq2SeqTrainingArguments(
-        output_dir=trainer_dir, num_train_epochs=epochs,
+        output_dir=trainer_dir, num_train_epochs=epochs, max_steps=max_steps,
         per_device_train_batch_size=batch_size, gradient_accumulation_steps=grad_accum,
         gradient_checkpointing=True, gradient_checkpointing_kwargs={"use_reentrant": False},
         learning_rate=lr, fp16=torch.cuda.is_available(), logging_steps=100,

@@ -26,7 +26,7 @@ import json
 import random
 from pathlib import Path
 
-from vernacvla.nllb import LANG, DEFAULT_MODEL, attach_lora, build_dataset, chrfpp, finetune, load_base, score, translate
+from vernacvla.nllb import ATTN, ATTN_FFN, LANG, DEFAULT_MODEL, attach_lora, build_dataset, chrfpp, finetune, load_base, score, translate
 
 SEED = {"it": "ita", "en": "eng"}
 
@@ -58,6 +58,13 @@ def main():
     ap.add_argument("--flores", type=Path)
     ap.add_argument("--flores-plus", type=Path, help="folder of FLORES+ devtest files, <code>.jsonl")
     ap.add_argument("--zero-shot", action="store_true")
+    # short ablations: a named run, a fixed number of steps, the LoRA shape, no pivot scores
+    ap.add_argument("--run", default="joint", help="subfolder of --out for this run")
+    ap.add_argument("--max-steps", type=int, default=-1)
+    ap.add_argument("--lr", type=float, default=2e-4)
+    ap.add_argument("--lora-r", type=int, default=32)
+    ap.add_argument("--lora-ffn", action="store_true", help="LoRA on the feed-forward layers too")
+    ap.add_argument("--no-pivot", action="store_true", help="skip the s->it->t FLORES scores and the samples")
     a = ap.parse_args()
     rng = random.Random(13)
 
@@ -81,7 +88,7 @@ def main():
         count[f"{l1}-{l2}"] = len(keep)
     print("pairs per direction:", count, "examples:", sum(len(d[0]) for d in directions))
 
-    out = a.out / "joint"
+    out = a.out / a.run
     out.mkdir(parents=True, exist_ok=True)
     path = out / "results.json"
     results = json.loads(path.read_text()) if path.exists() else {}
@@ -137,7 +144,7 @@ def main():
                     k = f"{name} flores+ {ks}->{kt}"
                     if k not in results:
                         put(k, tr(model, tok, src, s, t), ref, len(src))
-        for s, t in itertools.permutations(varieties, 2):
+        for s, t in ([] if a.no_pivot else itertools.permutations(varieties, 2)):
             k = f"{name} flores {s}->it->{t}"
             if k not in results:
                 mid = tr(model, tok, flores[s], s, "it")
@@ -161,11 +168,12 @@ def main():
     model, tok = load_base(a.model)
     if a.zero_shot:
         evaluate(model, tok, "zero-shot")
-    ft = attach_lora(model)
-    finetune(ft, tok, build_dataset(tok, directions), out_dir=str(out / "adapter"),
-             epochs=a.epochs, batch_size=a.batch, grad_accum=a.accum, save="steps", save_steps=500)
+    ft = attach_lora(model, r=a.lora_r, alpha=2 * a.lora_r, targets=ATTN_FFN if a.lora_ffn else ATTN)
+    finetune(ft, tok, build_dataset(tok, directions), out_dir=str(out / "adapter"), epochs=a.epochs, lr=a.lr,
+             batch_size=a.batch, grad_accum=a.accum, save="steps", save_steps=500, max_steps=a.max_steps)
     evaluate(ft, tok, "lora")
-    samples(ft, tok)
+    if not a.no_pivot:
+        samples(ft, tok)
 
 
 if __name__ == "__main__":
