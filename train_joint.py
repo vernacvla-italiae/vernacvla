@@ -97,7 +97,7 @@ def main():
     plus = {}
     if a.flores_plus:
         jsonl = lambda c: [json.loads(x)["text"] for x in open(a.flores_plus / f"{c}.jsonl", encoding="utf-8")]
-        for name, l, code in (("lmo_east", "lmo", "lmo_Latn_east2276"), ("lld_gard", "lld", "lld_Latn_gard1241")):
+        for name, l, code in (("lmo_east", "lmo", "lmo_Latn_east2276"), ("lld_gard", "lld_gherd", "lld_Latn_gard1241"), ("lld_badia", "lld", "lld_Latn")):
             if l in a.langs and (a.flores_plus / f"{code}.jsonl").exists():
                 plus[name] = (l, jsonl(code))
         if plus:

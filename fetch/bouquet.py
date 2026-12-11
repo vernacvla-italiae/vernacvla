@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from _tsvout import write
 
 D = os.path.join(sys.argv[1] if len(sys.argv) > 1 else "data", "comuni", "bouquet")
-LANGS = {"scn_Latn": "scn", "lij_Latn": "lij", "sro_Latn": "srd", "lld_Latn_badi1244": "lld", "lld_Latn_gard1241": "lld"}
+LANGS = {"scn_Latn": "scn", "lij_Latn": "lij", "sro_Latn": "srd", "lld_Latn_badi1244": "lld", "lld_Latn_gard1241": "lld_gherd"}
 
 
 def fix(t):

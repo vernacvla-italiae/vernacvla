@@ -71,7 +71,7 @@ def micura(data: Path):
         for r in _parquet(data / f):
             t = r["translation"]
             t = ast.literal_eval(t) if isinstance(t, str) else t
-            yield Pair("lld", t[key], "it", t["ita"], f"micura-{key}", "CC BY-NC-SA 4.0")
+            yield Pair("lld" if key == "lld_valbadia" else "lld_gherd", t[key], "it", t["ita"], f"micura-{key}", "CC BY-NC-SA 4.0")
 
 
 def pms_wiki(data: Path):
@@ -208,3 +208,33 @@ for _l in ("apu", "sal", "cal", "luc", "abr", "mol", "cit", "grk", "oci"):
     SOURCES[_l] = []
 for _l in SOURCES:
     SOURCES[_l] += _tables(_l)
+
+# Ladin is four varieties, each with its own language token: Val Badia ("lld", as in FLORES+), Gherdëina,
+# Fassa, and the rest (Wikipedia and MediaWiki, which mix the valleys, and the ASIt points of Agordino,
+# Cadore and Val di Non). A pair goes to its variety by source, or by comune for ASIt.
+LADIN = ("lld", "lld_gherd", "lld_fassan", "lld_misc")
+_BY_SOURCE = {"pinocchio-lld": "lld", "autonomia-lld": "lld", "stiftungsparkasse-lld": "lld", "motorola-lld": "lld",
+              "fassano-valer": "lld_fassan", "trento-fassano": "lld_fassan"}
+_BY_COMUNE = {"corvara": "lld", "san_leonardo": "lld", "selva_di_val_gardena": "lld_gherd", "ortisei": "lld_gherd",
+              "cazet": "lld_fassan", "pozza_di_fassa": "lld_fassan"}
+
+
+def _ladin_variety(p):
+    if p.source.startswith("micura-") or p.source == "bouquet":
+        return p.lang
+    if p.source == "codet-asit":
+        return _BY_COMUNE.get(p.group.split(":", 1)[1], "lld_misc")
+    return _BY_SOURCE.get(p.source, "lld_misc")
+
+
+def _ladin(data: Path, code: str, readers):
+    for read in readers:
+        for p in read(data):
+            if _ladin_variety(p) == code:
+                p.lang = code
+                yield p
+
+
+_LADIN_READERS = SOURCES["lld"] + _tables("lld_gherd")
+for _l in LADIN:
+    SOURCES[_l] = [lambda d, c=_l: _ladin(d, c, _LADIN_READERS)]
