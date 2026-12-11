@@ -64,9 +64,11 @@ def main():
     ap.add_argument("--lr", type=float, default=2e-4)
     ap.add_argument("--lora-r", type=int, default=32)
     ap.add_argument("--lora-ffn", action="store_true", help="LoRA on the feed-forward layers too")
+    ap.add_argument("--seed", type=int, default=13, help="sampling and data order (repeat a run to measure noise)")
+    ap.add_argument("--freeze-new-tokens", action="store_true", help="keep the added language tokens equal to their seed")
     ap.add_argument("--no-pivot", action="store_true", help="skip the s->it->t FLORES scores and the samples")
     a = ap.parse_args()
-    rng = random.Random(13)
+    rng = random.Random(a.seed)
 
     train = {l: read(a.corpus / l / "train.tsv") for l in a.langs}
     test = {l: read(a.corpus / l / "test.tsv") for l in a.langs}
@@ -168,9 +170,11 @@ def main():
     model, tok = load_base(a.model)
     if a.zero_shot:
         evaluate(model, tok, "zero-shot")
-    ft = attach_lora(model, r=a.lora_r, alpha=2 * a.lora_r, targets=ATTN_FFN if a.lora_ffn else ATTN)
-    finetune(ft, tok, build_dataset(tok, directions), out_dir=str(out / "adapter"), epochs=a.epochs, lr=a.lr,
-             batch_size=a.batch, grad_accum=a.accum, save="steps", save_steps=500, max_steps=a.max_steps)
+    ft = attach_lora(model, r=a.lora_r, alpha=2 * a.lora_r, targets=ATTN_FFN if a.lora_ffn else ATTN,
+                     tok=None if a.freeze_new_tokens else tok)
+    finetune(ft, tok, build_dataset(tok, directions, seed=a.seed), out_dir=str(out / "adapter"), epochs=a.epochs, lr=a.lr,
+             batch_size=a.batch, grad_accum=a.accum, save="steps", save_steps=500, max_steps=a.max_steps,
+             seed=a.seed)
     evaluate(ft, tok, "lora")
     if not a.no_pivot:
         samples(ft, tok)

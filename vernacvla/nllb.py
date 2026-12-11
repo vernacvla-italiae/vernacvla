@@ -68,17 +68,19 @@ ATTN_FFN = ATTN + ("fc1", "fc2")
 
 
 def attach_lora(model, r: int = 32, alpha: int = 64, dropout: float = 0.05,
-                targets=ATTN, adapter: str | None = None):
+                targets=ATTN, adapter: str | None = None, tok=None):
     """Wrap with a LoRA adapter (on the attention projections by default; ATTN_FFN adds the
     feed-forward layers), or reopen a saved `adapter` for further training. The adapter
-    parameters are kept in fp32."""
+    parameters are kept in fp32. With `tok`, the embeddings of the language tokens added by
+    add_languages are trained too: frozen, each would stay equal to its seed language."""
     from peft import LoraConfig, PeftModel, get_peft_model
     if adapter:
         ft = PeftModel.from_pretrained(model, adapter, is_trainable=True)
     else:
         ft = get_peft_model(model, LoraConfig(
             r=r, lora_alpha=alpha, lora_dropout=dropout, bias="none",
-            target_modules=list(targets), task_type="SEQ_2_SEQ_LM"))
+            target_modules=list(targets), task_type="SEQ_2_SEQ_LM",
+            trainable_token_indices=tok.convert_tokens_to_ids(list(NEW)) if tok else None))
     for p in ft.parameters():
         if p.requires_grad:
             p.data = p.data.float()
@@ -102,7 +104,7 @@ def build_dataset(tok, directions, max_len: int = 128, seed: int = 13):
 
 def finetune(ft, tok, dataset, out_dir: str, epochs: int = 2, lr: float = 2e-4,
              batch_size: int = 4, grad_accum: int = 4, save: str = "no", save_steps: int = 2000,
-             max_steps: int = -1):
+             max_steps: int = -1, seed: int = 42):
     """LoRA fine-tune (fp16, gradient checkpointing). Saves the adapter to out_dir.
 
     save="steps" writes a checkpoint every `save_steps` steps (the last two are kept) and
@@ -118,7 +120,7 @@ def finetune(ft, tok, dataset, out_dir: str, epochs: int = 2, lr: float = 2e-4,
         output_dir=trainer_dir, num_train_epochs=epochs, max_steps=max_steps,
         per_device_train_batch_size=batch_size, gradient_accumulation_steps=grad_accum,
         gradient_checkpointing=True, gradient_checkpointing_kwargs={"use_reentrant": False},
-        learning_rate=lr, fp16=torch.cuda.is_available(), logging_steps=100,
+        learning_rate=lr, seed=seed, fp16=torch.cuda.is_available(), logging_steps=100,
         save_strategy=save, save_steps=save_steps,
         save_total_limit=2 if save == "steps" else None, report_to=[])
     last = get_last_checkpoint(trainer_dir) if save != "no" and os.path.isdir(trainer_dir) else None
