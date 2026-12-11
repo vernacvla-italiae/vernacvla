@@ -104,10 +104,10 @@ def build_dataset(tok, directions, max_len: int = 128, seed: int = 13):
 
 def finetune(ft, tok, dataset, out_dir: str, epochs: int = 2, lr: float = 2e-4,
              batch_size: int = 4, grad_accum: int = 4, save: str = "no", save_steps: int = 2000,
-             max_steps: int = -1, seed: int = 42):
+             max_steps: int = -1, seed: int = 42, keep: int = 2):
     """LoRA fine-tune (fp16, gradient checkpointing). Saves the adapter to out_dir.
 
-    save="steps" writes a checkpoint every `save_steps` steps (the last two are kept) and
+    save="steps" writes a checkpoint every `save_steps` steps (the last `keep` are kept) and
     save="epoch" one per epoch (all kept, for choosing the epoch on validation); in both
     cases a run cut short (e.g. a Colab disconnection) resumes from its last checkpoint."""
     from transformers import DataCollatorForSeq2Seq, Seq2SeqTrainer, Seq2SeqTrainingArguments
@@ -122,7 +122,7 @@ def finetune(ft, tok, dataset, out_dir: str, epochs: int = 2, lr: float = 2e-4,
         gradient_checkpointing=True, gradient_checkpointing_kwargs={"use_reentrant": False},
         learning_rate=lr, seed=seed, fp16=torch.cuda.is_available(), logging_steps=100,
         save_strategy=save, save_steps=save_steps,
-        save_total_limit=2 if save == "steps" else None, report_to=[])
+        save_total_limit=keep if save == "steps" else None, report_to=[])
     last = get_last_checkpoint(trainer_dir) if save != "no" and os.path.isdir(trainer_dir) else None
     Seq2SeqTrainer(model=ft, args=args, train_dataset=dataset,
                    data_collator=DataCollatorForSeq2Seq(tok, model=ft)).train(resume_from_checkpoint=last)
@@ -145,6 +145,43 @@ def translate(model, tok, texts, src: str, tgt: str, bs: int = 8, max_len: int =
         out += tok.batch_decode(gen, skip_special_tokens=True)
     _free()
     return out
+
+
+def translate_mbr(model, tok, texts, src: str, tgt: str, n: int = 8, bs: int = 8, max_len: int = 160):
+    """Minimum Bayes risk decoding: the n best of a beam of width n are the candidates, and the one
+    with the highest mean chrF against the others is kept. bs is scaled down so that the
+    sequences in flight are about those of translate() with 5 beams."""
+    from sacrebleu.metrics import CHRF
+    chrf = CHRF()
+    tok.src_lang = LANG[src]
+    tgt_id = tok.convert_tokens_to_ids(LANG[tgt])
+    device = next(model.parameters()).device
+    bs = max(1, bs * 5 // n)
+    out = []
+    for i in range(0, len(texts), bs):
+        enc = tok(texts[i:i+bs], return_tensors="pt", padding=True, truncation=True,
+                  max_length=max_len).to(device)
+        gen = model.generate(**enc, forced_bos_token_id=tgt_id, max_length=max_len,
+                             num_beams=n, num_return_sequences=n)
+        cand = tok.batch_decode(gen, skip_special_tokens=True)
+        for j in range(0, len(cand), n):
+            c = cand[j:j+n]
+            out.append(max(c, key=lambda h: sum(chrf.sentence_score(h, [o]).score for o in c if o is not h)))
+    _free()
+    return out
+
+
+def average_adapters(dirs, out_dir: str):
+    """Average the parameters of the adapters in `dirs` (checkpoints of one run, same shape) and
+    save the result to out_dir as an adapter, with the configuration of the first."""
+    import shutil
+    from safetensors.torch import load_file, save_file
+    sds = [load_file(os.path.join(d, "adapter_model.safetensors")) for d in dirs]
+    avg = {k: sum(sd[k].float() for sd in sds) / len(sds) for k in sds[0]}
+    os.makedirs(out_dir, exist_ok=True)
+    save_file({k: v.to(sds[0][k].dtype) for k, v in avg.items()}, os.path.join(out_dir, "adapter_model.safetensors"))
+    shutil.copy(os.path.join(dirs[0], "adapter_config.json"), out_dir)
+    return out_dir
 
 
 def chrfpp(hyp, ref):

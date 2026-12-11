@@ -26,7 +26,8 @@ import json
 import random
 from pathlib import Path
 
-from vernacvla.nllb import ATTN, ATTN_FFN, LANG, DEFAULT_MODEL, attach_lora, build_dataset, chrfpp, finetune, load_base, score, translate
+from vernacvla.nllb import (ATTN, ATTN_FFN, LANG, DEFAULT_MODEL, attach_lora, average_adapters, build_dataset, chrfpp,
+                            finetune, load_base, score, translate, translate_mbr)
 
 SEED = {"it": "ita", "en": "eng"}
 
@@ -70,6 +71,11 @@ def main():
     ap.add_argument("--no-pivot", action="store_true",
                     help="score FLORES only from and into it/en: no variety->variety scores, no samples")
     ap.add_argument("--eval-cap", type=int, help="score only the first N sentences of each test and FLORES direction")
+    ap.add_argument("--keep", type=int, default=2, help="checkpoints kept (every 500 steps), for --average")
+    # scoring a trained run again, without training: a name for its scores, MBR, checkpoint averaging
+    ap.add_argument("--eval-only", metavar="NAME", help="score the adapter of --run under NAME, without training")
+    ap.add_argument("--mbr", type=int, help="with --eval-only: MBR decoding over the N best of a beam of width N")
+    ap.add_argument("--average", type=int, help="with --eval-only: average the last N checkpoints of the run")
     a = ap.parse_args()
     rng = random.Random(a.seed)
 
@@ -135,6 +141,8 @@ def main():
         print(f"{k}  n={n}  BLEU={bleu}  chrF={chrf}  chrF++={results[k]['chrf++']}")
 
     def tr(model, tok, x, s, t):
+        if a.mbr:
+            return translate_mbr(model, tok, x, s, t, n=a.mbr, bs=a.eval_batch)
         return translate(model, tok, x, s, t, bs=a.eval_batch)
 
     def evaluate(model, tok, name):
@@ -182,6 +190,14 @@ def main():
             w.writerow(["src", "tgt", "text", "translation"])
             w.writerows(rows)
 
+    if a.eval_only:
+        adapter = out / "adapter"
+        if a.average:
+            ckpts = sorted((out / "adapter-trainer").glob("checkpoint-*"), key=lambda p: int(p.name.split("-")[1]))
+            adapter = average_adapters([str(c) for c in ckpts[-a.average:]], str(out / f"adapter-avg{a.average}"))
+        model, tok = load_base(a.model, adapter=str(adapter))
+        evaluate(model, tok, a.eval_only)
+        return
     model, tok = load_base(a.model)
     if a.zero_shot:
         evaluate(model, tok, "zero-shot")
@@ -189,7 +205,7 @@ def main():
                      tok=None if a.freeze_new_tokens else tok)
     finetune(ft, tok, build_dataset(tok, directions, seed=a.seed), out_dir=str(out / "adapter"), epochs=a.epochs, lr=a.lr,
              batch_size=a.batch, grad_accum=a.accum, save="steps", save_steps=500, max_steps=a.max_steps,
-             seed=a.seed)
+             seed=a.seed, keep=a.keep)
     evaluate(ft, tok, "lora")
     if not a.no_pivot:
         samples(ft, tok)
