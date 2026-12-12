@@ -2,19 +2,63 @@
 
     python build.py lij --data ~/GDrive/traduttori-dialetti/data --out corpus
 
-Duplicates are dropped, mined pairs (WikiMatrix and the like) stay in training, and every pair whose variety side is in the test or validation set is
-kept out of training. Official splits are kept, and clean pairs without one top up validation to 10% of the sentences (at most
-500) and test to 15% (at most 1,000), drawn by a fixed seed and keeping each group (e.g. a comune) whole; these are replaced by the FLORES+ devtest when it is available. Pairs
-with a side in FLORES+ dev or devtest are dropped.
+Both sides are normalised first (NFKC, and the typographic apostrophes ’ ‘ ‛ ʼ written as ', since the
+NLLB-200 tokenizer reads ’ as an unknown token and drops it from its output); dictionary examples, which
+start in lowercase, get a capital like the sentences of every test set. Duplicates are dropped, mined pairs
+(WikiMatrix and the like) stay in training, and every pair whose variety side is in the test or validation
+set, or nearly so (word trigrams, Jaccard at least 0.6), is kept out of training. Official splits are kept,
+and clean pairs without one top up validation to 10% of the sentences (at most 500) and test to 15% (at most 1,000), drawn by a fixed seed and keeping each group (e.g. a comune) whole; these are replaced by the FLORES+ devtest when it is available. Pairs
+with a side in FLORES+ dev or devtest, or nearly so, are dropped.
 """
 import argparse
 import csv
 import json
 import random
 import re
+import unicodedata
 from pathlib import Path
 
 from vernacvla.sources import SOURCES
+
+APOSTROPHES = str.maketrans({"’": "'", "‘": "'", "‛": "'", "ʼ": "'"})
+DICTIONARIES = ("micura-",)   # sources whose examples start in lowercase
+NEAR = 0.6                    # Jaccard of word trigrams above which two sentences count as the same
+
+
+def clean(s):
+    return unicodedata.normalize("NFKC", s).translate(APOSTROPHES).strip()
+
+
+def capital(s):
+    return s[:1].upper() + s[1:]
+
+
+def norm(s):
+    return re.sub(r"\W+", " ", s.lower()).strip()
+
+
+def trigrams(s):
+    w = norm(s).split()
+    return {" ".join(w[i:i + 3]) for i in range(len(w) - 2)} if len(w) >= 3 else {norm(s)}
+
+
+class Near:
+    """The sentences of a held-out set, to tell whether another one is equal or nearly equal to one of them."""
+
+    def __init__(self, texts):
+        self.sets, self.index = [], {}
+        for t in texts:
+            g = trigrams(t)
+            for x in g:
+                self.index.setdefault(x, []).append(len(self.sets))
+            self.sets.append(g)
+
+    def __contains__(self, s):
+        g, hits = trigrams(s), {}
+        for x in g:
+            for i in self.index.get(x, ()):
+                hits[i] = hits.get(i, 0) + 1
+        return any(n / (len(g) + len(self.sets[i]) - n) >= NEAR for i, n in hits.items())
 
 
 def main():
@@ -29,16 +73,18 @@ def main():
     seen, pairs = set(), []
     for src in SOURCES[a.lang]:
         for p in src(a.data):
+            p.text, p.ref = clean(p.text), clean(p.ref)
+            if p.source.startswith(DICTIONARIES) and len(p.text.split()) >= 3 and p.text[:1].islower() and p.ref[:1].islower():
+                p.text, p.ref = capital(p.text), capital(p.ref)
             k = (p.text.strip(), p.pivot, p.ref.strip())
             if p.text.strip() and p.ref.strip() and k not in seen:
                 seen.add(k)
                 pairs.append(p)
 
     # FLORES+ dev and devtest (every variety, Italian and English) never enter the data: they are the benchmark
-    norm = lambda s: re.sub(r"\W+", " ", s.lower()).strip()
-    flores = {norm(json.loads(x)["text"]) for f in (a.data / "comuni" / "flores_plus").glob("*/*.jsonl") for x in open(f, encoding="utf-8")}
+    flores = Near(clean(json.loads(x)["text"]) for f in (a.data / "comuni" / "flores_plus").glob("*/*.jsonl") for x in open(f, encoding="utf-8"))
     n = len(pairs)
-    pairs = [p for p in pairs if norm(p.text) not in flores and norm(p.ref) not in flores]
+    pairs = [p for p in pairs if p.text not in flores and p.ref not in flores]
     if n > len(pairs):
         print(f"{a.lang}: {n - len(pairs)} pairs dropped, in FLORES+")
 
@@ -74,8 +120,10 @@ def main():
     for p in free:
         if p.clean:
             p.split = held.get(unit(p), "train")
-    texts = {norm(p.text) for p in pairs if p.split != "train"}   # case and punctuation ignored, as for FLORES+
-    pairs = [p for p in pairs if p.split != "train" or norm(p.text) not in texts]
+    near = Near(p.text for p in pairs if p.split != "train")   # case and punctuation ignored, as for FLORES+
+    n = len(pairs)
+    pairs = [p for p in pairs if p.split != "train" or p.text not in near]
+    print(f"{a.lang}: {n - len(pairs)} training pairs dropped, equal or nearly equal to validation or test")
 
     out = a.out / a.lang
     out.mkdir(parents=True, exist_ok=True)

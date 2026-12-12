@@ -227,14 +227,40 @@ def _ladin_variety(p):
     return _BY_SOURCE.get(p.source, "lld_misc")
 
 
-def _ladin(data: Path, code: str, readers):
+def _route(data: Path, code: str, readers, variety):
     for read in readers:
         for p in read(data):
-            if _ladin_variety(p) == code:
+            if variety(p) == code:
                 p.lang = code
                 yield p
 
 
 _LADIN_READERS = SOURCES["lld"] + _tables("lld_gherd")
 for _l in LADIN:
-    SOURCES[_l] = [lambda d, c=_l: _ladin(d, c, _LADIN_READERS)]
+    SOURCES[_l] = [lambda d, c=_l: _route(d, c, _LADIN_READERS, _ladin_variety)]
+
+# Lombard is two: the western form NLLB-200 learnt ("lmo", as in FLORES-200) and the eastern one in the
+# LORUNIF spelling of FLORES+ lmo_Latn_east2276 (PacìMT and its Kimi data, the Bergamasque Gospel, and
+# the ASIt points of the provinces of Bergamo and Brescia). With one token the adapter learnt the eastern
+# form, the larger in our data, and wrote it for FLORES-200 too.
+_LMO_EAST_SOURCES = {"pacimt", "pacimt-kimi"}
+_LMO_EAST_COMUNI = {"borgonato", "iseo", "malonno", "monno", "vione", "lonato", "calcinate"}
+
+
+def _lombard_variety(p):
+    group = p.group.split(":", 1)[1] if ":" in p.group else ""
+    if p.source in _LMO_EAST_SOURCES or (p.source == "bonaparte-matteo" and group.startswith("bergamasco")) \
+            or (p.source == "codet-asit" and group in _LMO_EAST_COMUNI):
+        return "lmo_east"
+    return "lmo"
+
+
+_LMO_READERS = SOURCES["lmo"]
+for _l in ("lmo", "lmo_east"):
+    SOURCES[_l] = [lambda d, c=_l: _route(d, c, _LMO_READERS, _lombard_variety)]
+
+# Our Occitan is that of the Alpine valleys of Piedmont (the ASIt points); FLORES-200 and NLLB-200 have
+# Languedocien, so the Alpine one takes its own token and oci_Latn is left as NLLB-200 learnt it.
+_OCI_READERS = SOURCES["oci"]
+SOURCES["oci"] = []
+SOURCES["oci_alp"] = [lambda d: _route(d, "oci_alp", _OCI_READERS, lambda p: "oci_alp")]

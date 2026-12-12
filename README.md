@@ -24,7 +24,8 @@ A100).
 
 | variety | sources | pairs |
 |---|---|---|
-| Lombard (lmo) | OLDI Seed, Piötòst and PacìMT of Edoardo Signoroni (with its Kimi translations), SMOL, Wikipedia Content Translation, CoDET (ASIt atlas), Minecraft, OPUS, MediaWiki messages, Bonaparte's Gospel of Matthew, Trabalza's miracle of the walnut tree, Biondelli's prodigal son | 166,628 |
+| Lombard, western (lmo) | OLDI Seed, Piötòst of Edoardo Signoroni, SMOL, Wikipedia Content Translation, CoDET (ASIt atlas), Minecraft, OPUS, MediaWiki messages, Bonaparte's Gospel of Matthew (Milanese), Trabalza's miracle of the walnut tree, Biondelli's prodigal son | 59,694 |
+| Lombard, eastern (lmo_east) | PacìMT of Edoardo Signoroni (with its Kimi translations), Bonaparte's Gospel of Matthew (Bergamasque), CoDET (ASIt atlas, provinces of Bergamo and Brescia) | 106,169 |
 | Ligurian (lij) | BOUQuET of Meta, ZenaMT, OLDI Seed, Pontoon, SMOL, Wikipedia Content Translation, CoDET (ASIt atlas), Inferno of Gazzo, OPUS, MediaWiki messages, Trabalza's miracle of the walnut tree, Biondelli's prodigal son | 125,872 |
 | Friulian (fur) | OLDI Seed, Pontoon, Statute of FVG and LR 29/2007, Divine Comedy of Culos, Friulian Bible of the Istitût Pio Paschini, NLLB-MD of Meta, Minecraft, SMOL, Wikipedia Content Translation, CoDET (ASIt atlas), Weblate, OPUS, MediaWiki messages, Trabalza's miracle of the walnut tree | 114,787 |
 | Sardinian (srd) | BOUQuET of Meta, OLDI Seed, SardegnaCultura, Weblate, Wikipedia Content Translation, CoDET (ASIt atlas), OPUS, MediaWiki messages, Trabalza's miracle of the walnut tree | 103,263 |
@@ -42,6 +43,6 @@ A100).
 | Altamurano (alt) | proverbs of Altamura Ieri, by Vito and Giuseppe Ciccimarra, and of Vito Barone | 1,505 |
 | Calabrian (cal) | CoDET (ASIt atlas), Trabalza's miracle of the walnut tree | 1,302 |
 | Abruzzese (abr) | CoDET (ASIt atlas), Trabalza's miracle of the walnut tree | 1,276 |
-| Occitan (oci) | CoDET (ASIt atlas) | 756 |
+| Occitan of the Alpine valleys (oci_alp) | CoDET (ASIt atlas) | 756 |
 | Lucanian (luc) | CoDET (ASIt atlas) | 314 |
 | Molisan (mol) | CoDET (ASIt atlas) | 227 |

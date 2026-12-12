@@ -1,6 +1,7 @@
 """The varieties of Italy and their NLLB-200 language codes.
 
-NLLB-200 already covers seven of them (scn, lij, lmo, vec, fur, srd, oci); for the others a new
+NLLB-200 already covers seven of them (scn, lij, lmo, vec, fur, srd, oci); for the others, and for
+the forms of lmo and oci that differ from the one NLLB learnt (eastern Lombard, Alpine Occitan), a new
 language token is added to the tokenizer and its embedding is initialised from the token of
 the closest covered language (`seed`), as done for unseen languages in the NLLB literature.
 """
@@ -9,7 +10,8 @@ the closest covered language (`seed`), as done for unseen languages in the NLLB 
 VARIETIES = {
     "scn": ("Sicilian", "scn_Latn", None),
     "lij": ("Ligurian", "lij_Latn", None),
-    "lmo": ("Lombard", "lmo_Latn", None),
+    "lmo": ("Lombard (western)", "lmo_Latn", None),
+    "lmo_east": ("Lombard (eastern, LORUNIF spelling)", "lmo_Latn_east2276", "lmo_Latn"),
     "vec": ("Venetian", "vec_Latn", None),
     "fur": ("Friulian", "fur_Latn", None),
     "srd": ("Sardinian", "srd_Latn", None),
@@ -30,7 +32,8 @@ VARIETIES = {
     "cit": ("Central Italian", "cit_Latn", "ita_Latn"),
     "cos": ("Corsican", "cos_Latn", "ita_Latn"),
     "grk": ("Griko", "grk_Latn", "scn_Latn"),
-    "oci": ("Occitan", "oci_Latn", None),
+    "oci": ("Occitan (Languedocien, as in FLORES)", "oci_Latn", None),
+    "oci_alp": ("Occitan (Alpine valleys of Piedmont)", "oci_Latn_alp", "oci_Latn"),
     "it": ("Italian", "ita_Latn", None),
     "en": ("English", "eng_Latn", None),
 }

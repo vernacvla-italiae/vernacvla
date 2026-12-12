@@ -53,6 +53,8 @@ def main():
     ap.add_argument("--model", default=DEFAULT_MODEL)
     ap.add_argument("--epochs", type=int, default=1)
     ap.add_argument("--cap", type=int, default=20000)
+    ap.add_argument("--source-cap", type=int,
+                    help="at most N pairs per source and direction, before --cap (so that one large source does not crowd out the others)")
     ap.add_argument("--batch", type=int, default=16)
     ap.add_argument("--accum", type=int, default=1)
     ap.add_argument("--eval-batch", type=int, default=32)
@@ -70,7 +72,8 @@ def main():
     ap.add_argument("--freeze-new-tokens", action="store_true", help="keep the added language tokens equal to their seed")
     ap.add_argument("--no-pivot", action="store_true",
                     help="score FLORES only from and into it/en: no variety->variety scores, no samples")
-    ap.add_argument("--eval-cap", type=int, help="score only the first N sentences of each test and FLORES direction")
+    ap.add_argument("--eval-cap", type=int,
+                    help="score only N sentences of each test direction (drawn by a fixed seed across its sources) and the first N of FLORES")
     ap.add_argument("--keep", type=int, default=2, help="checkpoints kept (every 500 steps), for --average")
     # scoring a trained run again, without training: a name for its scores, MBR, checkpoint averaging
     ap.add_argument("--eval-only", metavar="NAME", help="score the adapter of --run under NAME, without training")
@@ -87,6 +90,11 @@ def main():
     for l in a.langs:
         for pv in sorted({r["pivot"] for r in train[l]}):
             rows = [r for r in train[l] if r["pivot"] == pv]
+            if a.source_cap:
+                by = {}
+                for r in rows:
+                    by.setdefault(r["source"], []).append(r)
+                rows = [r for src in sorted(by) for r in rng.sample(by[src], min(a.source_cap, len(by[src])))]
             rows = rng.sample(rows, min(a.cap, len(rows)))
             x, y = [r[l] for r in rows], [r["ref"] for r in rows]
             directions += [(x, y, l, pv), (y, x, pv, l)]
@@ -124,7 +132,8 @@ def main():
     plus = {}
     if a.flores_plus:
         jsonl = lambda c: [json.loads(x)["text"] for x in open(a.flores_plus / f"{c}.jsonl", encoding="utf-8")]
-        for name, l, code in (("lmo_east", "lmo", "lmo_Latn_east2276"), ("lld_gard", "lld_gherd", "lld_Latn_gard1241"), ("lld_badia", "lld", "lld_Latn")):
+        east = "lmo_east" if "lmo_east" in a.langs else "lmo"   # eastern Lombard has its own token since it was split from lmo
+        for name, l, code in (("lmo_east", east, "lmo_Latn_east2276"), ("lld_gard", "lld_gherd", "lld_Latn_gard1241"), ("lld_badia", "lld", "lld_Latn")):
             if l in a.langs and (a.flores_plus / f"{code}.jsonl").exists():
                 plus[name] = (l, jsonl(code))
         if plus:
@@ -149,7 +158,9 @@ def main():
         for l in a.langs:
             for pv in sorted({r["pivot"] for r in test[l]}):
                 rows = [r for r in test[l] if r["pivot"] == pv]
-                x, y = [r[l] for r in rows][:a.eval_cap], [r["ref"] for r in rows][:a.eval_cap]
+                if a.eval_cap and len(rows) > a.eval_cap:   # the test files are in source order: draw across them
+                    rows = [rows[i] for i in sorted(random.Random(0).sample(range(len(rows)), a.eval_cap))]
+                x, y = [r[l] for r in rows], [r["ref"] for r in rows]
                 for s, t, src, ref in ((l, pv, x, y), (pv, l, y, x)):
                     k = f"{name} test {s}->{t}"
                     if k not in results:
