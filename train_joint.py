@@ -68,6 +68,11 @@ def main():
     ap.add_argument("--lora-r", type=int, default=32)
     ap.add_argument("--lora-ffn", action="store_true", help="LoRA on the feed-forward layers too")
     ap.add_argument("--bt", type=Path, help="folder of back-translations, <lang>.tsv from backtranslate.py")
+    ap.add_argument("--replay", type=Path, help="folder of translations by the base model, <lang>.tsv from replay.py")
+    ap.add_argument("--replay-frac", type=float, default=0.15,
+                    help="replay pairs per direction, as a fraction of the real pairs of that variety and pivot")
+    ap.add_argument("--dev", type=int, metavar="N",
+                    help="keep the checkpoint with the lowest loss on N validation pairs per direction")
     ap.add_argument("--seed", type=int, default=13, help="sampling and data order (repeat a run to measure noise)")
     ap.add_argument("--freeze-new-tokens", action="store_true", help="keep the added language tokens equal to their seed")
     ap.add_argument("--no-pivot", action="store_true",
@@ -108,6 +113,16 @@ def main():
                 rows = rng.sample(rows, min(a.cap, count.get(f"{l}-{pv}", 0), len(rows)))
                 directions.append(([r["ref"] for r in rows], [r[l] for r in rows], pv, l))
                 count[f"bt {pv}-{l}"] = len(rows)
+    # replay: what the base model already translates, so that the adapter does not forget it
+    for l in a.langs if a.replay else []:
+        if (a.replay / f"{l}.tsv").exists():
+            rp = read(a.replay / f"{l}.tsv")
+            for s, t in sorted({(r["src_lang"], r["tgt_lang"]) for r in rp}):
+                pv = t if s == l else s
+                rows = [r for r in rp if (r["src_lang"], r["tgt_lang"]) == (s, t)]
+                rows = rng.sample(rows, min(round(a.replay_frac * count.get(f"{l}-{pv}", 0)), len(rows)))
+                directions.append(([r["src"] for r in rows], [r["tgt"] for r in rows], s, t))
+                count[f"replay {s}-{t}"] = len(rows)
     seed = {l: oldi(a.data, l) for l in a.langs}
     for l1, l2 in itertools.combinations([l for l in a.langs if seed[l]], 2):
         keep = [(s, t) for s, t in zip(seed[l1], seed[l2]) if s not in held[l1] and t not in held[l2]]
@@ -214,9 +229,20 @@ def main():
         evaluate(model, tok, "zero-shot")
     ft = attach_lora(model, r=a.lora_r, alpha=2 * a.lora_r, targets=ATTN_FFN if a.lora_ffn else ATTN,
                      tok=None if a.freeze_new_tokens else tok)
+    dev = None
+    if a.dev:
+        pairs = []
+        for l in a.langs:
+            valid = read(a.corpus / l / "valid.tsv")
+            for pv in sorted({r["pivot"] for r in valid}):
+                rows = [r for r in valid if r["pivot"] == pv]
+                rows = [rows[i] for i in sorted(random.Random(0).sample(range(len(rows)), min(a.dev, len(rows))))]
+                x, y = [r[l] for r in rows], [r["ref"] for r in rows]
+                pairs += [(x, y, l, pv), (y, x, pv, l)]
+        dev = build_dataset(tok, pairs, seed=0)
     finetune(ft, tok, build_dataset(tok, directions, seed=a.seed), out_dir=str(out / "adapter"), epochs=a.epochs, lr=a.lr,
              batch_size=a.batch, grad_accum=a.accum, save="steps", save_steps=500, max_steps=a.max_steps,
-             seed=a.seed, keep=a.keep)
+             seed=a.seed, keep=a.keep, dev=dev)
     evaluate(ft, tok, "lora")
     if not a.no_pivot:
         samples(ft, tok)

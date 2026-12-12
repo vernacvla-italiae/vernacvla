@@ -104,12 +104,14 @@ def build_dataset(tok, directions, max_len: int = 128, seed: int = 13):
 
 def finetune(ft, tok, dataset, out_dir: str, epochs: int = 2, lr: float = 2e-4,
              batch_size: int = 4, grad_accum: int = 4, save: str = "no", save_steps: int = 2000,
-             max_steps: int = -1, seed: int = 42, keep: int = 2):
+             max_steps: int = -1, seed: int = 42, keep: int = 2, dev=None):
     """LoRA fine-tune (fp16, gradient checkpointing). Saves the adapter to out_dir.
 
     save="steps" writes a checkpoint every `save_steps` steps (the last `keep` are kept) and
     save="epoch" one per epoch (all kept, for choosing the epoch on validation); in both
-    cases a run cut short (e.g. a Colab disconnection) resumes from its last checkpoint."""
+    cases a run cut short (e.g. a Colab disconnection) resumes from its last checkpoint.
+    With a `dev` dataset its loss is computed at every checkpoint, and the adapter saved is
+    that of the checkpoint with the lowest loss (kept besides the last `keep`)."""
     from transformers import DataCollatorForSeq2Seq, Seq2SeqTrainer, Seq2SeqTrainingArguments
     from transformers.trainer_utils import get_last_checkpoint
     _free()
@@ -122,10 +124,16 @@ def finetune(ft, tok, dataset, out_dir: str, epochs: int = 2, lr: float = 2e-4,
         gradient_checkpointing=True, gradient_checkpointing_kwargs={"use_reentrant": False},
         learning_rate=lr, seed=seed, fp16=torch.cuda.is_available(), logging_steps=100,
         save_strategy=save, save_steps=save_steps,
-        save_total_limit=keep if save == "steps" else None, report_to=[])
+        save_total_limit=keep if save == "steps" else None, report_to=[],
+        **(dict(eval_strategy=save, eval_steps=save_steps, per_device_eval_batch_size=batch_size,
+                load_best_model_at_end=True, metric_for_best_model="eval_loss", greater_is_better=False)
+           if dev is not None else {}))
     last = get_last_checkpoint(trainer_dir) if save != "no" and os.path.isdir(trainer_dir) else None
-    Seq2SeqTrainer(model=ft, args=args, train_dataset=dataset,
-                   data_collator=DataCollatorForSeq2Seq(tok, model=ft)).train(resume_from_checkpoint=last)
+    trainer = Seq2SeqTrainer(model=ft, args=args, train_dataset=dataset, eval_dataset=dev,
+                             data_collator=DataCollatorForSeq2Seq(tok, model=ft))
+    trainer.train(resume_from_checkpoint=last)
+    if dev is not None:
+        print(f"best checkpoint on dev: {trainer.state.best_model_checkpoint} (loss {trainer.state.best_metric:.4f})")
     ft.save_pretrained(out_dir)
     ft.eval()
     ft.config.use_cache = True
