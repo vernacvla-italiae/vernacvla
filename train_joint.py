@@ -26,6 +26,7 @@ import json
 import random
 from pathlib import Path
 
+from build import Near, capital, clean
 from vernacvla.nllb import (ATTN, ATTN_FFN, LANG, DEFAULT_MODEL, attach_lora, average_adapters, build_dataset, chrfpp,
                             finetune, load_base, score, translate, translate_mbr)
 
@@ -35,6 +36,24 @@ SEED = {"it": "ita", "en": "eng"}
 def read(path):
     with open(path, encoding="utf-8") as f:
         return list(csv.DictReader(f, delimiter="\t"))
+
+
+# direct pairs between two varieties, besides those of the OLDI Seed: (variety, variety): (file, key, key)
+DIRECT = {("lld", "lld_gherd"): ("ladino/lld_valbadia-lld_gherd/dizionar-lvb-lgh.parquet", "lld_valbadia", "lld_gherd")}
+
+
+def direct(data, f, k1, k2):
+    """The pairs of a dictionary aligned on its Italian, cleaned as build.py cleans dictionary examples."""
+    import ast
+    import pandas as pd
+    out = []
+    for t in pd.read_parquet(data / f)["translation"]:
+        t = ast.literal_eval(t) if isinstance(t, str) else t
+        x, y = clean(t[k1]), clean(t[k2])
+        if len(x.split()) >= 3 and x[:1].islower() and y[:1].islower():
+            x, y = capital(x), capital(y)
+        out.append((x, y))
+    return out
 
 
 def oldi(data, lang):
@@ -129,6 +148,14 @@ def main():
         x, y = [s for s, _ in keep], [t for _, t in keep]
         directions += [(x, y, l1, l2), (y, x, l2, l1)]
         count[f"{l1}-{l2}"] = len(keep)
+    for (l1, l2), (f, k1, k2) in DIRECT.items():
+        if l1 in a.langs and l2 in a.langs and (a.data / f).exists():
+            near = Near(t for l in (l1, l2) for t in held[l])
+            keep = [(x, y) for x, y in direct(a.data, f, k1, k2) if x not in near and y not in near]
+            keep = rng.sample(keep, min(a.cap, len(keep)))
+            x, y = [s for s, _ in keep], [t for _, t in keep]
+            directions += [(x, y, l1, l2), (y, x, l2, l1)]
+            count[f"{l1}-{l2}"] = len(keep)
     print("pairs per direction:", count, "examples:", sum(len(d[0]) for d in directions))
 
     out = a.out / a.run

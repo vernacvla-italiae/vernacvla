@@ -4,9 +4,16 @@ so that train_joint.py --bt can add the synthetic pairs in the direction into th
     python backtranslate.py lld --mono <data>/ladino/la-usc_valbadia_loresmt24/la-usc_valbadia_loresmt24.parquet \
         --adapter <out>/joint/adapter --data <data> --corpus corpus --out <out>/bt/lld.tsv --n 12000
 
-The monolingual sentences are drawn by a fixed seed among those of 5 to 60 words, after
-dropping duplicates, every sentence of FLORES+ and every sentence in the validation or test set
-of the variety (compared as build.py does, case and punctuation ignored); a translation is kept
+A corpus of documents, such as LiNC for Ligurian, is split into sentences with --docs, and its
+documents can be chosen with a pandas query on its columns:
+
+    python backtranslate.py lij --mono <data>/ligure/LiNC/data/train-00000-of-00001.parquet --docs \
+        --where "year >= 1990 and doc_type != 'wiki'" --adapter <out>/joint/adapter ...
+
+The monolingual sentences are cleaned as build.py cleans the corpus, and drawn by a fixed seed
+among those of 5 to 60 words without markup, after dropping duplicates and every sentence equal
+or nearly equal to one of FLORES+ or of the validation or test set of the variety (as build.py
+compares them); a translation is kept
 unless it copies its source or its length is outside half to twice that of the source. The
 output has the columns of the corpus files (<lang>, ref, pivot).
 """
@@ -17,17 +24,18 @@ import random
 import re
 from pathlib import Path
 
+from build import Near, clean, norm
 from vernacvla.nllb import DEFAULT_MODEL, load_base, translate
 
-
-def norm(s):
-    return re.sub(r"\W+", " ", s.lower()).strip()
+MARKUP = re.compile(r"==|https?:|www\.|\w+:\w|[|*{}\[\]<>#]")   # headings, links, tables left in the text
 
 
-def mono(path):
+def mono(path, where=None):
     if path.suffix == ".parquet":
         import pandas as pd
-        return pd.read_parquet(path)["text"].tolist()
+        d = pd.read_parquet(path)
+        d = d.query(where) if where else d
+        return d["text" if "text" in d else "content"].tolist()
     if path.suffix == ".jsonl":
         return [json.loads(l)["text"] for l in open(path, encoding="utf-8")]
     return path.read_text(encoding="utf-8").splitlines()
@@ -37,6 +45,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("lang")
     ap.add_argument("--mono", type=Path, required=True, help=".parquet or .jsonl with a text column, or plain text")
+    ap.add_argument("--docs", action="store_true", help="the texts are documents: split them into sentences")
+    ap.add_argument("--where", help="with a .parquet: pandas query choosing the documents")
     ap.add_argument("--adapter", required=True)
     ap.add_argument("--model", default=DEFAULT_MODEL)
     ap.add_argument("--data", type=Path, required=True)
@@ -48,15 +58,19 @@ def main():
     ap.add_argument("--seed", type=int, default=13)
     a = ap.parse_args()
 
-    held = {norm(r[a.lang]) for s in ("valid", "test")
-            for r in csv.DictReader(open(a.corpus / a.lang / f"{s}.tsv", encoding="utf-8"), delimiter="\t")}
-    held |= {norm(json.loads(x)["text"]) for f in (a.data / "comuni" / "flores_plus").glob("*/*.jsonl")
-             for x in open(f, encoding="utf-8")}
+    held = Near([r[a.lang] for s in ("valid", "test")
+                 for r in csv.DictReader(open(a.corpus / a.lang / f"{s}.tsv", encoding="utf-8"), delimiter="\t")]
+                + [clean(json.loads(x)["text"]) for f in (a.data / "comuni" / "flores_plus").glob("*/*.jsonl")
+                   for x in open(f, encoding="utf-8")])
+    texts = mono(a.mono, a.where)
+    if a.docs:
+        texts = [s for d in texts for line in str(d).split("\n")
+                 for s in re.split(r"(?<=[.!?])\s+(?=[A-ZÀ-Ý«\"])", line.strip())]
     seen, pool = set(), []
-    for t in mono(a.mono):
-        t = " ".join(str(t).split())
+    for t in texts:
+        t = clean(" ".join(str(t).split()))
         k = norm(t)
-        if 5 <= len(t.split()) <= 60 and k not in held and k not in seen:
+        if 5 <= len(t.split()) <= 60 and not MARKUP.search(t) and k not in seen and t not in held:
             seen.add(k)
             pool.append(t)
     src = random.Random(a.seed).sample(pool, min(a.n, len(pool)))
