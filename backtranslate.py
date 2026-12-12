@@ -48,7 +48,7 @@ def main():
     ap.add_argument("--docs", action="store_true", help="the texts are documents: split them into sentences")
     ap.add_argument("--where", help="with a .parquet: pandas query choosing the documents")
     ap.add_argument("--adapter", required=True)
-    ap.add_argument("--model", default=DEFAULT_MODEL)
+    ap.add_argument("--model", help="base model; by default the one the adapter was trained on")
     ap.add_argument("--data", type=Path, required=True)
     ap.add_argument("--corpus", type=Path, default=Path("corpus"))
     ap.add_argument("--out", type=Path, required=True)
@@ -76,6 +76,9 @@ def main():
     src = random.Random(a.seed).sample(pool, min(a.n, len(pool)))
     print(f"{len(pool)} usable sentences, translating {len(src)}")
 
+    if not a.model:
+        cfg = json.loads((Path(a.adapter) / "adapter_config.json").read_text())
+        a.model = cfg.get("base_model_name_or_path") or DEFAULT_MODEL
     model, tok = load_base(a.model, adapter=a.adapter)
     hyp = translate(model, tok, src, a.lang, a.pivot, bs=a.batch)
     keep = [(s, h) for s, h in zip(src, hyp)
