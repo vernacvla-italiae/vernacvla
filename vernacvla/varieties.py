@@ -11,7 +11,6 @@ VARIETIES = {
     "scn": ("Sicilian", "scn_Latn", None),
     "lij": ("Ligurian", "lij_Latn", None),
     "lmo": ("Lombard (western)", "lmo_Latn", None),
-    "lmo_east": ("Lombard (eastern, LORUNIF spelling)", "lmo_Latn_east2276", "lmo_Latn"),
     "vec": ("Venetian", "vec_Latn", None),
     "fur": ("Friulian", "fur_Latn", None),
     "srd": ("Sardinian", "srd_Latn", None),
@@ -33,9 +32,13 @@ VARIETIES = {
     "cos": ("Corsican", "cos_Latn", "ita_Latn"),
     "grk": ("Griko", "grk_Latn", "scn_Latn"),
     "oci": ("Occitan (Languedocien, as in FLORES)", "oci_Latn", None),
+    # added after the first adapters were trained: new tokens go last, so that the indices of the
+    # others, which trained adapters refer to, do not change
+    "lmo_east": ("Lombard (eastern, LORUNIF spelling)", "lmo_Latn_east2276", "lmo_Latn"),
     "oci_alp": ("Occitan (Alpine valleys of Piedmont)", "oci_Latn_alp", "oci_Latn"),
     "it": ("Italian", "ita_Latn", None),
     "en": ("English", "eng_Latn", None),
+    "es": ("Spanish", "spa_Latn", None),   # only to score Sardinian as LLiMba does
 }
 
 LANG = {k: v[1] for k, v in VARIETIES.items()}
