@@ -179,6 +179,7 @@ TABLES = [
     ("napoletano/andreoli", "andreoli", "public domain"),
     ("sardo/weblate", "weblate", "free software licenses"),
     ("sardo/sardegnacultura", "sardegnacultura", NC),
+    ("sardo/spano-proverbi", "spano-proverbi", "public domain"),
     ("corso/weblate", "weblate", "free software licenses"),
     ("siciliano/weblate", "weblate", "free software licenses"),
     ("siciliano/ud-stb", "ud-sicilian-stb", "CC BY-SA 4.0"),
