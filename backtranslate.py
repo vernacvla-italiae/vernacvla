@@ -46,6 +46,7 @@ def main():
     ap.add_argument("--n", type=int, default=12000)
     ap.add_argument("--batch", type=int, default=32)
     ap.add_argument("--seed", type=int, default=13)
+    ap.add_argument("--chunk", type=int, default=1000, help="sentences translated between two saves")
     a = ap.parse_args()
 
     held = {norm(r[a.lang]) for s in ("valid", "test")
@@ -66,15 +67,35 @@ def main():
         cfg = json.loads((Path(a.adapter) / "adapter_config.json").read_text())
         a.model = cfg.get("base_model_name_or_path") or DEFAULT_MODEL
     model, tok = load_base(a.model, adapter=a.adapter)
-    hyp = translate(model, tok, src, a.lang, a.pivot, bs=a.batch)
+    # translated in chunks appended to <out>.part, so that a run cut short (Colab's time
+    # limit) starts again from the first sentence not yet translated
+    part = a.out.with_suffix(a.out.suffix + ".part")
+    part.parent.mkdir(parents=True, exist_ok=True)
+    done = [r for r in csv.reader(open(part, encoding="utf-8"), delimiter="\t")] if part.exists() else []
+    done = [r for r in done if len(r) == 2]  # a line cut by the disconnection is dropped
+    if [r[0] for r in done] != src[:len(done)]:
+        done = []  # written for another sample (other --n, --seed or text): start again
+        part.unlink(missing_ok=True)
+    if done:
+        print(f"resuming after {len(done)} sentences")
+    with open(part, "a", encoding="utf-8", newline="") as f:
+        w = csv.writer(f, delimiter="\t", quoting=csv.QUOTE_MINIMAL)
+        for i in range(len(done), len(src), a.chunk):
+            x = src[i:i + a.chunk]
+            rows = list(zip(x, translate(model, tok, x, a.lang, a.pivot, bs=a.batch)))
+            w.writerows(rows)
+            f.flush()
+            done += rows
+            print(f"{len(done)} / {len(src)}", flush=True)
+    src, hyp = [r[0] for r in done], [r[1] for r in done]
     keep = [(s, h) for s, h in zip(src, hyp)
             if norm(s) != norm(h) and 0.5 <= len(h.split()) / len(s.split()) <= 2]
-    a.out.parent.mkdir(parents=True, exist_ok=True)
     with open(a.out, "w", encoding="utf-8", newline="") as f:
         w = csv.writer(f, delimiter="\t", quoting=csv.QUOTE_MINIMAL)
         w.writerow([a.lang, "ref", "pivot"])
         w.writerows([s, h, a.pivot] for s, h in keep)
     print(f"kept {len(keep)} of {len(src)} -> {a.out}")
+    part.unlink()
 
 
 if __name__ == "__main__":
