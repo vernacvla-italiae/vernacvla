@@ -50,13 +50,19 @@ def load_base(model_id: str = DEFAULT_MODEL, adapter: str | None = None):
     _free()
     device = "cuda" if torch.cuda.is_available() else "cpu"
     dtype = torch.float16 if device == "cuda" else torch.float32
-    tok = AutoTokenizer.from_pretrained(model_id)
+    # an adapter saved with its tokenizer keeps the language tokens it was trained with, in
+    # its order, even after NEW has changed (the first joint run has 14 of the 19 tokens)
+    own = adapter and os.path.exists(os.path.join(adapter, "tokenizer_config.json"))
+    tok = AutoTokenizer.from_pretrained(adapter if own else model_id)
     # eager attention: with SDPA, recent torch can pick a different kernel when gradient
     # checkpointing recomputes a layer, and the non-reentrant checkpoint then fails
     # ("a different number of tensors was saved"); eager computes the same in one way
     model = AutoModelForSeq2SeqLM.from_pretrained(model_id, torch_dtype=dtype, low_cpu_mem_usage=True,
                                                   attn_implementation="eager")
-    add_languages(model, tok)
+    if own:
+        model.resize_token_embeddings(len(tok))  # the trained rows come with the adapter
+    else:
+        add_languages(model, tok)
     if adapter:
         from peft import PeftModel
         model = PeftModel.from_pretrained(model, adapter).merge_and_unload()
@@ -135,6 +141,7 @@ def finetune(ft, tok, dataset, out_dir: str, epochs: int = 2, lr: float = 2e-4,
     if dev is not None:
         print(f"best checkpoint on dev: {trainer.state.best_model_checkpoint} (loss {trainer.state.best_metric:.4f})")
     ft.save_pretrained(out_dir)
+    tok.save_pretrained(out_dir)
     ft.eval()
     ft.config.use_cache = True
     return ft
