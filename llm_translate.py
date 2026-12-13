@@ -75,6 +75,7 @@ def main():
     ap.add_argument("langs", nargs="+")
     ap.add_argument("--engine", choices=("vllm", "nllb"), default="vllm")
     ap.add_argument("--model", help="Hugging Face id of the language model (vllm) or of NLLB (nllb)")
+    ap.add_argument("--quantization", help="vLLM quantization, e.g. fp8, for a model too big for the GPU in bf16 (Gemma 3 12B on an L4)")
     ap.add_argument("--adapter", help="with --engine nllb: our adapter")
     ap.add_argument("--data", type=Path, required=True)
     ap.add_argument("--corpus", type=Path, default=Path("corpus"))
@@ -119,7 +120,8 @@ def main():
         run = lambda l, src: translate(model, tok, src, l, a.pivot, bs=32)
     else:
         from vllm import LLM, SamplingParams
-        llm = LLM(model=a.model, max_model_len=4096, gpu_memory_utilization=0.9, enable_prefix_caching=True)
+        llm = LLM(model=a.model, max_model_len=4096, gpu_memory_utilization=0.9, enable_prefix_caching=True,
+                  quantization=a.quantization)
         params = SamplingParams(temperature=0, max_tokens=256)
         extra = {"chat_template_kwargs": {"enable_thinking": False}} if "Qwen3" in a.model else {}
 
