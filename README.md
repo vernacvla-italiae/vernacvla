@@ -41,11 +41,13 @@ A100).
 | Emilian-Romagnol (eml) | CoDET (ASIt atlas), Wikipedia Content Translation, OPUS, MediaWiki messages, Bonaparte's Gospel of Matthew, Trabalza's miracle of the walnut tree, Biondelli's prodigal son | 11,768 |
 | Griko (grk) | Griko tales of grikoresource | 9,945 |
 | Central Italian (cit) | CoDET (ASIt atlas), Bonaparte's Gospel of Matthew, Trabalza's miracle of the walnut tree | 3,646 |
+| Cimbrian of Lusérn (cim) | examples of the Zimbarbort dictionary of the Kulturinstitut Lusérn, press releases of the Province of Trento | 2,855 |
 | Salentino (sal) | CoDET (ASIt atlas), Trabalza's miracle of the walnut tree | 2,663 |
 | Apulian (apu) | CoDET (ASIt atlas) | 2,407 |
 | Altamurano (alt) | proverbs of Altamura Ieri, by Vito and Giuseppe Ciccimarra, and of Vito Barone | 1,505 |
 | Calabrian (cal) | CoDET (ASIt atlas), Trabalza's miracle of the walnut tree | 1,302 |
 | Abruzzese (abr) | CoDET (ASIt atlas), Trabalza's miracle of the walnut tree | 1,276 |
+| Mòcheno (mhn) | press releases of the Province of Trento, site of the Bersntoler Kulturinstitut | 811 |
 | Occitan of the Alpine valleys (oci_alp) | CoDET (ASIt atlas) | 756 |
 | Lucanian (luc) | CoDET (ASIt atlas) | 314 |
 | Molisan (mol) | CoDET (ASIt atlas) | 227 |
