@@ -167,6 +167,7 @@ TABLES = [
     ("friulano/commedia-culos", "commedia-culos", "public domain"),
     ("friulano/bibie", "bibie-furlane", NC),
     ("friulano/nllb-md", "nllb-md", "CC BY-SA 4.0"),
+    ("friulano/pirona", "pirona", "public domain"),
     ("ladino/pinocchio-lld_valbadia-ita", "pinocchio-lld", NC),
     ("ladino/autonomia-lld_valbadia-ita", "autonomia-lld", NC),
     ("ladino/stiftungsparkasse-lld_valbadia-ita", "stiftungsparkasse-lld", NC),
