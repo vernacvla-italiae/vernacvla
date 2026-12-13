@@ -197,6 +197,7 @@ TABLES = [
     ("griko/grikoresource", "grikoresource", "CC BY-NC-SA 4.0"),
     ("griko/comparetti", "comparetti", "public domain"),
     ("griko/morosi", "morosi", "public domain"),
+    ("calabrese/malara", "malara", "public domain"),
 ]
 
 
