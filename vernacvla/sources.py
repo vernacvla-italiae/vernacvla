@@ -146,6 +146,7 @@ TABLES = [
     ("comuni/mediawiki", "mediawiki", "GPL-2.0-or-later"),
     ("comuni/bonaparte-matteo", "bonaparte-matteo", "public domain"),
     ("comuni/trabalza-noci", "trabalza-noci", "public domain"),
+    ("comuni/trabalza-vocabolario", "trabalza-vocabolario", "public domain"),
     ("comuni/biondelli-figliol-prodigo", "biondelli-figliol-prodigo", "public domain"),
     ("emiliano/bonaparte-matteo", "bonaparte-matteo", "public domain"),
     ("lombardo/bonaparte-matteo", "bonaparte-matteo", "public domain"),
