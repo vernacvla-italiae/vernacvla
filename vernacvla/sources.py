@@ -152,6 +152,7 @@ TABLES = [
     ("veneto/bonaparte-matteo", "bonaparte-matteo", "public domain"),
     ("ligure/pontoon", "pontoon", "MPL 2.0"),
     ("ligure/inferno-gazzo", "inferno-gazzo", "public domain"),
+    ("ligure/casaccia", "casaccia", "public domain"),
     ("lombardo/piotost", "piotost", NC),
     ("lombardo/pacimt", "pacimt", "CC BY-SA 4.0"),
     ("lombardo/banfi", "banfi", "public domain"),
