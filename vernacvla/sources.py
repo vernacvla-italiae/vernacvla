@@ -176,6 +176,7 @@ TABLES = [
     ("mocheno/trento", "trento-mocheno", NC),
     ("mocheno/bersntol", "bersntol", NC),
     ("emiliano/coronedi-berti", "coronedi-berti", "public domain"),
+    ("napoletano/andreoli", "andreoli", "public domain"),
     ("sardo/weblate", "weblate", "free software licenses"),
     ("sardo/sardegnacultura", "sardegnacultura", NC),
     ("corso/weblate", "weblate", "free software licenses"),
