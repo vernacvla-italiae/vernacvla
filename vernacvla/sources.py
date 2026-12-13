@@ -175,6 +175,7 @@ TABLES = [
     ("cimbro/zimbarbort", "zimbarbort", NC),
     ("mocheno/trento", "trento-mocheno", NC),
     ("mocheno/bersntol", "bersntol", NC),
+    ("emiliano/coronedi-berti", "coronedi-berti", "public domain"),
     ("sardo/weblate", "weblate", "free software licenses"),
     ("sardo/sardegnacultura", "sardegnacultura", NC),
     ("corso/weblate", "weblate", "free software licenses"),
