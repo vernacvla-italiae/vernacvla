@@ -36,6 +36,8 @@ VARIETIES = {
     # others, which trained adapters refer to, do not change
     "lmo_east": ("Lombard (eastern, LORUNIF spelling)", "lmo_Latn_east2276", "lmo_Latn"),
     "oci_alp": ("Occitan (Alpine valleys of Piedmont)", "oci_Latn_alp", "oci_Latn"),
+    "cim": ("Cimbrian (Lusérn)", "cim_Latn", "deu_Latn"),
+    "mhn": ("Mòcheno", "mhn_Latn", "deu_Latn"),
     "it": ("Italian", "ita_Latn", None),
     "en": ("English", "eng_Latn", None),
     "es": ("Spanish", "spa_Latn", None),   # only to score Sardinian as LLiMba does

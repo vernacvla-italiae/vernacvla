@@ -171,6 +171,9 @@ TABLES = [
     ("ladino/fassano-valer", "fassano-valer", "MIT"),
     ("ladino/motorola", "motorola-lld", NC),
     ("ladino/trento-fassano", "trento-fassano", NC),
+    ("cimbro/trento", "trento-cimbro", NC),
+    ("cimbro/zimbarbort", "zimbarbort", NC),
+    ("mocheno/trento", "trento-mocheno", NC),
     ("sardo/weblate", "weblate", "free software licenses"),
     ("sardo/sardegnacultura", "sardegnacultura", NC),
     ("corso/weblate", "weblate", "free software licenses"),
@@ -204,7 +207,7 @@ SOURCES = {
     "cos": [],
     "alt": [altamura_ieri, vito_barone],
 }
-for _l in ("apu", "sal", "cal", "luc", "abr", "mol", "cit", "grk", "oci"):
+for _l in ("apu", "sal", "cal", "luc", "abr", "mol", "cit", "grk", "oci", "cim", "mhn"):
     SOURCES[_l] = []
 for _l in SOURCES:
     SOURCES[_l] += _tables(_l)
