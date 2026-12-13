@@ -195,6 +195,8 @@ TABLES = [
     ("napoletano/inferno-jaccarino", "inferno-jaccarino", "public domain"),
     ("napoletano/canzoni", "canzoni-napoletane", NC),
     ("griko/grikoresource", "grikoresource", "CC BY-NC-SA 4.0"),
+    ("griko/comparetti", "comparetti", "public domain"),
+    ("griko/morosi", "morosi", "public domain"),
 ]
 
 
