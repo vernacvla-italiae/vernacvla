@@ -29,7 +29,10 @@ A100).
 | Ligurian (lij) | BOUQuET of Meta, ZenaMT, OLDI Seed, Pontoon, SMOL, Wikipedia Content Translation, CoDET (ASIt atlas), Inferno of Gazzo, OPUS, MediaWiki messages, Trabalza's miracle of the walnut tree, Biondelli's prodigal son | 125,872 |
 | Friulian (fur) | OLDI Seed, Pontoon, Statute of FVG and LR 29/2007, Divine Comedy of Culos, Friulian Bible of the Istitût Pio Paschini, NLLB-MD of Meta, Minecraft, SMOL, Wikipedia Content Translation, CoDET (ASIt atlas), Weblate, OPUS, MediaWiki messages, Trabalza's miracle of the walnut tree | 114,787 |
 | Sardinian (srd) | BOUQuET of Meta, OLDI Seed, SardegnaCultura, Weblate, Wikipedia Content Translation, CoDET (ASIt atlas), OPUS, MediaWiki messages, Trabalza's miracle of the walnut tree | 103,263 |
-| Ladin (lld) | BOUQuET of Meta, Micurá de Rü dictionaries, Frontull's texts (Pinocchio, statute of autonomy, ...), Fassan Ladin of Valer, Motorola, CoDET (ASIt atlas), Wikipedia Content Translation, OPUS, MediaWiki messages | 80,067 |
+| Ladin of Val Badia (lld) | Motorola, Micurá de Rü dictionary, BOUQuET of Meta, Frontull's texts (Pinocchio, statute of autonomy, Stiftung Sparkasse), CoDET (ASIt atlas) | 49,735 |
+| Ladin of Gherdëina (lld_gherd) | Micurá de Rü dictionary, BOUQuET of Meta, CoDET (ASIt atlas) | 23,036 |
+| Ladin, other varieties (lld_misc) | CoDET (ASIt atlas: Agordino, Cadore, Val di Non), OPUS, MediaWiki messages, Wikipedia Content Translation | 4,600 |
+| Ladin of Fassa (lld_fassan) | Fassan Ladin of Valer, press releases of the Province of Trento, CoDET (ASIt atlas) | 3,521 |
 | Venetian (vec) | OLDI Seed, CoDET (ASIt atlas), SMOL, Wikipedia Content Translation, Pontoon, Weblate, Minecraft, OPUS, MediaWiki messages, Bonaparte's Gospel of Matthew, Trabalza's miracle of the walnut tree | 78,750 |
 | Piedmontese (pms) | Bible (pms.wikisource) with the Riveduta 1927, Wikipedia mined, CoDET (ASIt atlas), Wikipedia Content Translation, Weblate, OPUS, MediaWiki messages, Trabalza's miracle of the walnut tree, Biondelli's prodigal son | 68,380 |
 | Sicilian (scn) | BOUQuET of Meta, OLDI Seed, SMOL, UD Sicilian-STB, Sicilian3bank, WikiMatrix edited by Napizia, CoDET (ASIt atlas), Wikipedia Content Translation, Pontoon, OPUS; the Sicilian translator is SicilianNMT | 44,430 |
