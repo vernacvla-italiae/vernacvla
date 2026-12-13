@@ -154,6 +154,7 @@ TABLES = [
     ("ligure/inferno-gazzo", "inferno-gazzo", "public domain"),
     ("lombardo/piotost", "piotost", NC),
     ("lombardo/pacimt", "pacimt", "CC BY-SA 4.0"),
+    ("lombardo/banfi", "banfi", "public domain"),
     ("lombardo/pacimt-kimi", "pacimt-kimi", "CC BY-SA 4.0"),
     ("piemontese/bibbia", "bibia-pms", "CC BY-SA 4.0"),
     ("piemontese/weblate", "weblate", "free software licenses"),
