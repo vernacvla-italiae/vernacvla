@@ -72,7 +72,7 @@ for p in paragraphs():
         continue
     if (sc, it) not in seen:
         seen.add((sc, it))
-        rows.append(["srd", sc, "it", it, "", "1", ""])
+        rows.append(["srd", sc, "it", it, "", "0", ""])
 with open(os.path.join(D, "pairs.tsv"), "w", encoding="utf-8") as f:
     f.write("lang\ttext\tpivot\tref\tsplit\tclean\tgroup\n")
     for r in rows:
