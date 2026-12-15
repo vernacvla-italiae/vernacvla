@@ -35,7 +35,9 @@ def add_languages(model, tok):
     if not new:
         return
     tok.add_tokens(new, special_tokens=True)
-    model.resize_token_embeddings(len(tok))
+    # the new rows are overwritten below, so the mean-and-covariance initialisation is not needed (and
+    # it does not fit in the 12.7 GB of RAM of a T4 runtime with the 3.3B model)
+    model.resize_token_embeddings(len(tok), mean_resizing=False)
     emb = model.get_input_embeddings().weight
     with torch.no_grad():
         for t in new:
