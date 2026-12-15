@@ -41,6 +41,7 @@ VARIETIES = {
     "it": ("Italian", "ita_Latn", None),
     "en": ("English", "eng_Latn", None),
     "es": ("Spanish", "spa_Latn", None),   # only to score Sardinian as LLiMba does
+    "fr": ("French", "fra_Latn", None),    # pivot of the Cimbrian Little Prince, aligned with the French original
 }
 
 LANG = {k: v[1] for k, v in VARIETIES.items()}

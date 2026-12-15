@@ -149,6 +149,8 @@ TABLES = [
     ("comuni/trabalza-vocabolario", "trabalza-vocabolario", "public domain"),
     ("comuni/biondelli-figliol-prodigo", "biondelli-figliol-prodigo", "public domain"),
     ("comuni/papanti", "papanti", "public domain"),
+    ("comuni/wikiquote-proverbi", "wikiquote-proverbi", "CC BY-SA 4.0"),
+    ("altamurano/dialettoaltamura", "dialettoaltamura", NC),
     ("emiliano/bonaparte-matteo", "bonaparte-matteo", "public domain"),
     ("lombardo/bonaparte-matteo", "bonaparte-matteo", "public domain"),
     ("veneto/bonaparte-matteo", "bonaparte-matteo", "public domain"),
@@ -183,6 +185,10 @@ TABLES = [
     ("ladino/trento-fassano", "trento-fassano", NC),
     ("cimbro/trento", "trento-cimbro", NC),
     ("cimbro/zimbarbort", "zimbarbort", NC),
+    ("cimbro/khlumma_printz", "khlumma-printz", NC),
+    ("cimbro/kulturinstitut", "kulturinstitut", NC),
+    ("cimbro/foldjo", "foldjo", NC),
+    ("cimbro/treffan", "treffan", NC),
     ("mocheno/trento", "trento-mocheno", NC),
     ("mocheno/bersntol", "bersntol", NC),
     ("emiliano/coronedi-berti", "coronedi-berti", "public domain"),
@@ -242,7 +248,7 @@ _BY_COMUNE = {"corvara": "lld", "san_leonardo": "lld", "selva_di_val_gardena": "
               "cazet": "lld_fassan", "pozza_di_fassa": "lld_fassan"}
 
 
-_OWN_VARIETY = {"bouquet", "papanti", "alton", "dilf"}   # tables that write the variety in each row
+_OWN_VARIETY = {"bouquet", "papanti", "alton", "dilf", "wikiquote-proverbi", "vinko"}   # tables that write the variety in each row
 
 
 def _ladin_variety(p):
@@ -275,13 +281,15 @@ _LMO_EAST_COMUNI = {"borgonato", "iseo", "malonno", "monno", "vione", "lonato", 
 
 def _lombard_variety(p):
     group = p.group.split(":", 1)[1] if ":" in p.group else ""
+    if p.lang == "lmo_east":                              # tables that mark the eastern rows themselves
+        return "lmo_east"
     if p.source in _LMO_EAST_SOURCES or (p.source == "bonaparte-matteo" and group.startswith("bergamasco")) \
             or (p.source == "codet-asit" and group in _LMO_EAST_COMUNI):
         return "lmo_east"
     return "lmo"
 
 
-_LMO_READERS = SOURCES["lmo"]
+_LMO_READERS = SOURCES["lmo"] + _tables("lmo_east")
 for _l in ("lmo", "lmo_east"):
     SOURCES[_l] = [lambda d, c=_l: _route(d, c, _LMO_READERS, _lombard_variety)]
 

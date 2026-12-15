@@ -20,7 +20,7 @@ translator = ctranslate2.Translator(MODEL_DIR, device="cpu", compute_type="int8"
 tokenizer = AutoTokenizer.from_pretrained(MODEL_DIR)
 # only the languages whose token the model knows (an adapter trained before a variety was added
 # does not have it); Spanish is there only to score Sardinian
-LANG = {k: v[1] for k, v in VARIETIES.items() if k != "es" and v[1] in tokenizer.get_vocab()}
+LANG = {k: v[1] for k, v in VARIETIES.items() if k not in ("es", "fr") and v[1] in tokenizer.get_vocab()}
 
 app = FastAPI(title="Vernacvla Italiæ")
 app.add_middleware(CORSMiddleware, allow_methods=["POST", "GET"], allow_headers=["*"],
