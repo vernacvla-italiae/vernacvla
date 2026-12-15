@@ -190,6 +190,7 @@ TABLES = [
     ("siciliano/ud-stb", "ud-sicilian-stb", "CC BY-SA 4.0"),
     ("siciliano/sicilian3bank", "sicilian3bank", "CC0"),
     ("siciliano/wikimatrix-napizia", "wikimatrix-napizia", "CC BY-SA 4.0"),
+    ("siciliano/traina", "traina", "CC BY-SA 3.0"),
     ("napoletano/weblate", "weblate", "free software licenses"),
     ("napoletano/basile-croce", "basile-croce", "public domain"),
     ("napoletano/inferno-jaccarino", "inferno-jaccarino", "public domain"),
