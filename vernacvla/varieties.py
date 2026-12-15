@@ -38,6 +38,7 @@ VARIETIES = {
     "oci_alp": ("Occitan (Alpine valleys of Piedmont)", "oci_Latn_alp", "oci_Latn"),
     "cim": ("Cimbrian (Lusérn)", "cim_Latn", "deu_Latn"),
     "mhn": ("Mòcheno", "mhn_Latn", "deu_Latn"),
+    "frp": ("Francoprovençal (Aosta Valley)", "frp_Latn", "fra_Latn"),
     "it": ("Italian", "ita_Latn", None),
     "en": ("English", "eng_Latn", None),
     "es": ("Spanish", "spa_Latn", None),   # only to score Sardinian as LLiMba does

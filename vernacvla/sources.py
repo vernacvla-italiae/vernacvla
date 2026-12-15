@@ -150,6 +150,9 @@ TABLES = [
     ("comuni/biondelli-figliol-prodigo", "biondelli-figliol-prodigo", "public domain"),
     ("comuni/papanti", "papanti", "public domain"),
     ("comuni/wikiquote-proverbi", "wikiquote-proverbi", "CC BY-SA 4.0"),
+    ("comuni/dialettando", "dialettando", NC),
+    ("francoprovenzale/patoisvda", "patoisvda", NC),
+    ("lucano/rizza", "rizza", NC),
     ("altamurano/dialettoaltamura", "dialettoaltamura", NC),
     ("emiliano/bonaparte-matteo", "bonaparte-matteo", "public domain"),
     ("lombardo/bonaparte-matteo", "bonaparte-matteo", "public domain"),
@@ -233,7 +236,7 @@ SOURCES = {
     "cos": [],
     "alt": [altamura_ieri, vito_barone],
 }
-for _l in ("apu", "sal", "cal", "luc", "abr", "mol", "cit", "grk", "oci", "cim", "mhn"):
+for _l in ("apu", "sal", "cal", "luc", "abr", "mol", "cit", "grk", "oci", "cim", "mhn", "frp"):
     SOURCES[_l] = []
 for _l in SOURCES:
     SOURCES[_l] += _tables(_l)
@@ -248,7 +251,7 @@ _BY_COMUNE = {"corvara": "lld", "san_leonardo": "lld", "selva_di_val_gardena": "
               "cazet": "lld_fassan", "pozza_di_fassa": "lld_fassan"}
 
 
-_OWN_VARIETY = {"bouquet", "papanti", "alton", "dilf", "wikiquote-proverbi", "vinko"}   # tables that write the variety in each row
+_OWN_VARIETY = {"bouquet", "papanti", "alton", "dilf", "wikiquote-proverbi", "dialettando"}   # tables that write the variety in each row
 
 
 def _ladin_variety(p):
