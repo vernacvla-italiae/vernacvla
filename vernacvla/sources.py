@@ -148,6 +148,7 @@ TABLES = [
     ("comuni/trabalza-noci", "trabalza-noci", "public domain"),
     ("comuni/trabalza-vocabolario", "trabalza-vocabolario", "public domain"),
     ("comuni/biondelli-figliol-prodigo", "biondelli-figliol-prodigo", "public domain"),
+    ("comuni/papanti", "papanti", "public domain"),
     ("emiliano/bonaparte-matteo", "bonaparte-matteo", "public domain"),
     ("lombardo/bonaparte-matteo", "bonaparte-matteo", "public domain"),
     ("veneto/bonaparte-matteo", "bonaparte-matteo", "public domain"),
