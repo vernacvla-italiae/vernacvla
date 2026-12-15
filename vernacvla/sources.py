@@ -155,6 +155,7 @@ TABLES = [
     ("ligure/pontoon", "pontoon", "MPL 2.0"),
     ("ligure/inferno-gazzo", "inferno-gazzo", "public domain"),
     ("ligure/casaccia", "casaccia", "public domain"),
+    ("ligure/frisoni", "frisoni", "public domain"),
     ("lombardo/piotost", "piotost", NC),
     ("lombardo/pacimt", "pacimt", "CC BY-SA 4.0"),
     ("lombardo/banfi", "banfi", "public domain"),
@@ -165,6 +166,7 @@ TABLES = [
     ("veneto/pontoon", "pontoon", "MPL 2.0"),
     ("veneto/weblate", "weblate", "free software licenses"),
     ("veneto/pajello", "pajello", "public domain"),
+    ("veneto/kosovitz", "kosovitz", "CC BY-SA 4.0"),
     ("friulano/pontoon", "pontoon", "MPL 2.0"),
     ("friulano/weblate", "weblate", "free software licenses"),
     ("friulano/atti", "atti-fvg", "public domain (art. 5 L. 633/1941)"),
@@ -176,6 +178,7 @@ TABLES = [
     ("ladino/autonomia-lld_valbadia-ita", "autonomia-lld", NC),
     ("ladino/stiftungsparkasse-lld_valbadia-ita", "stiftungsparkasse-lld", NC),
     ("ladino/fassano-valer", "fassano-valer", "MIT"),
+    ("ladino/alton", "alton", "public domain"),
     ("ladino/motorola", "motorola-lld", NC),
     ("ladino/trento-fassano", "trento-fassano", NC),
     ("cimbro/trento", "trento-cimbro", NC),
@@ -239,8 +242,11 @@ _BY_COMUNE = {"corvara": "lld", "san_leonardo": "lld", "selva_di_val_gardena": "
               "cazet": "lld_fassan", "pozza_di_fassa": "lld_fassan"}
 
 
+_OWN_VARIETY = {"bouquet", "papanti", "alton", "dilf"}   # tables that write the variety in each row
+
+
 def _ladin_variety(p):
-    if p.source.startswith("micura-") or p.source == "bouquet":
+    if p.source.startswith("micura-") or p.source in _OWN_VARIETY:
         return p.lang
     if p.source == "codet-asit":
         return _BY_COMUNE.get(p.group.split(":", 1)[1], "lld_misc")
@@ -255,7 +261,7 @@ def _route(data: Path, code: str, readers, variety):
                 yield p
 
 
-_LADIN_READERS = SOURCES["lld"] + _tables("lld_gherd")
+_LADIN_READERS = SOURCES["lld"] + _tables("lld_gherd") + _tables("lld_fassan") + _tables("lld_misc")
 for _l in LADIN:
     SOURCES[_l] = [lambda d, c=_l: _route(d, c, _LADIN_READERS, _ladin_variety)]
 
