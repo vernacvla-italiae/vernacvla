@@ -3,8 +3,8 @@
     python fetch/boerio.py <data>
 
 The OCR of the scan (Internet Archive dizionariodeldi00boergoog) loses the small capitals of the
-Venetian and the italic Italian
-that tell the phrase from its equivalent, so the pages were transcribed by reading the page images
+Venetian and the italic Italian that tell the phrase from its equivalent, so the pages were
+transcribed by reading the page images
 (fetch/page_images.py), in blocks of 20 leaves, each block then checked against the images by fresh readers
 (up to two rounds; raw/chunks/<block>.tsv, columns leaf, type, dialect, italian). The phrases (two or more
 words on the Venetian side) go to pairs.tsv, the headwords with their italic equivalent to lexicon.tsv;
