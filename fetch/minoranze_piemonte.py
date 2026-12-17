@@ -11,14 +11,17 @@ Songs and poems are aligned by line when, after dropping the descriptive paragra
 Italian side, both sides have the same number of lines and most chunks share some word stems, and
 are cut into chunks of at most 4 lines (fetch/chambradoc.py); other texts are aligned by paragraph
 and sentence (Gale and Church). Pairs of 6 words or more whose sides share less than a fifth of
-their word stems are taken as misaligned and dropped. Each side is in the spelling of its writer
+their word stems are taken as misaligned and dropped. For Francoprovençal, no sentence is broken after an
+abbreviation ("S.", "sec.", "fraz.", an initial), and a pair whose Italian is less than 0.7 or more than 1.4 times
+as long in characters as the Francoprovençal is dropped (the radio scripts were often shortened in patois, leaving
+an extra sentence on the Italian side), and so is a pair with no stem in common (a closing greeting misaligned). Each side is in the spelling of its writer
 (classical or local): clean=0, group = item path.
 """
 import gzip, html, json, re, sys, time, urllib.request, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from _tsvout import data_dir, write
 from _align import align_text
-from chambradoc import chunks, foreign, lines_match, related
+from chambradoc import chunks, foreign, lines_match, overlap, related
 
 UA = {"User-Agent": "VernacvlaItaliae/0.1 (https://github.com/vernacvla-italiae/vernacvla)"}
 BASE = "https://minoranzelinguistiche.regione.piemonte.it"
@@ -85,7 +88,17 @@ def lines(fragment):
     return re.sub(r"\n{3,}", "\n\n", s).strip()
 
 
-def pairs(it, other):
+ABBR = re.compile(r"(?<![\w.])((?:[A-Z]|SS?|St|Sta|Sto|Ste|sec|secc|fraz|loc|Sig|Mons|don|dott|prof|cfr|es|n|nr|p|pp|ca|"
+                  r"séc|sécoul)\.) (?=\S)")
+GLUE = "\u2060"                                         # word joiner: not a space, so no sentence break there
+
+
+def pairs(it, other, abbr=False):
+    if abbr:                                            # no sentence break after an abbreviation (Francoprovençal)
+        it, other = ABBR.sub(r"\1" + GLUE, it), ABBR.sub(r"\1" + GLUE, other)
+        for a, b in pairs(it, other):
+            yield a.replace(GLUE, " "), b.replace(GLUE, " ")
+        return
     pa = [p for p in re.split(r"\n\s*\n", it) if p.strip()]
     pb = [p for p in re.split(r"\n\s*\n", other) if p.strip()]
     lb = [l for p in pb for l in p.split("\n")]
@@ -117,9 +130,11 @@ if __name__ == "__main__":
         if foreign(other) and not foreign(it):            # the Italian is in the second field
             it, other = other, it
         lang = OUT[r["lang"]][0]
-        for t, ref in pairs(it, other):
+        for t, ref in pairs(it, other, abbr=lang == "frp"):
             if foreign(t) or len(t) > 600 or len(ref) > 600 or not related(t, ref):
                 continue
+            if lang == "frp" and (not 0.7 <= len(ref) / len(t) <= 1.4 or overlap(t, ref) == 0):
+                continue                                  # a sentence more on one side, a sign-off misaligned
             rows[r["lang"]].append((lang, t, "it", ref, "", 0, r["path"].split("/")[-1]))
     for key, (lang, out) in OUT.items():
         out.mkdir(parents=True, exist_ok=True)

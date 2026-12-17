@@ -3,8 +3,10 @@ the fourth class (Firenze, Bemporad, 1924): school stories in Genoese with the I
 column, from lij.wikisource ("Ezerçiççi 2 Giaimo 1924"). Each story page lists the page sections that hold its
 Genoese text (proofread); the other sections of the same pages hold the Italian column, still raw OCR. The two sides
 of a story are aligned sentence by sentence (Gale and Church), and a pair is kept only if the lengths agree and the
-two sides share enough word skeletons (first two consonants), since Genoese and Italian are close; the OCR of the Italian keeps some broken
-words. The book's footnotes (glosses of single words) are dropped. lij, clean=0, group = story.
+two sides share enough word skeletons (first two consonants), since Genoese and Italian are close; the didactic accents inside the Italian
+words are removed, the column-break debris of the Italian OCR is cleaned, the title and the tail of a neighbouring
+sentence are cut at either end of both sides, and a pair whose two sides still count a different number of sentences is
+dropped; the OCR of the Italian keeps some broken words. The book's footnotes (glosses of single words) are dropped. lij, clean=0, group = story.
 
     python fetch/giaimo.py <data> [--download]
 """
@@ -84,7 +86,9 @@ def plain(s, ocr=False):
     s = html.unescape(s).replace("’", "'")
     if ocr:
         s = re.sub(r"\u00ad\s*", "", s)                                  # soft hyphens at line ends
-        s = re.sub(r"(?<!\w)1'(?=\w)", "l'", s)
+        s = re.sub(r"(?<!\w)1 ?'\s?(?=\w)", "l'", s)
+        s = re.sub(r"(?<!\w)([dlDL]) '(?=\w)", r"\1'", s)                # "d 'acido"
+        s = re.sub(r"(?<!\w)i0(?!\w)", "io", s)
         s = re.sub(r"(\w)[-¬]\s*\n\s*(\w)", r"\1\2", s)                  # hyphenated line ends
         s = re.sub(r"\b([mMpPoOaAuUsS]) (a|ai|o|er|ure|ri|re|ima|ente)\b", r"\1\2", s)   # "m ai", "prim a"
         s = re.sub(r"\b([A-Z]) ([a-zàèéìòù]{1,})", r"\1\2", s)
@@ -92,6 +96,58 @@ def plain(s, ocr=False):
         s = re.sub(r"\bGiaimo,\s*\S+", "", s)                              # running foot of the page
         s = re.sub(r"([a-zàèéìòù])- (?:I )?([a-zàèéìòù])", r"\1\2", s)   # "vo- luto", "gio- I care"
     return " ".join(s.replace("\u00ad", "").split())
+
+
+def unaccent(s):
+    """The book marks the stress and the open or closed vowel inside Italian words (compassióne, piètra, quésto)
+    for the pupils; only a final accent is spelled in Italian."""
+    return re.sub(r"[àèéìíòóùú](?=[^\W\d_])",
+                  lambda m: unicodedata.normalize("NFD", m[0])[0], s)
+
+
+def trim(s):
+    """Drop the pieces of a neighbouring sentence that the alignment leaves at the ends of the Italian side: the
+    tail of a word cut at the page end ("gannì. Barava"), a word cut at the end ("« Do-") and page debris."""
+    s = re.sub(r"^[a-zà-ù]+[.,;:] (?=[«A-ZÀ-Ú])", "", s)
+    s = re.sub(r"\s+(?:«\s*)?[^\W\d_]+-$|\s+[^\W\d_]{1,2}-:$", "", s)
+    return s.strip()
+
+
+def debris(s, lij):
+    """The column breaks and misreadings that survive in the Italian OCR: a word cut by "- I", "-." or "-;"
+    ("poten- I do", "dispen-. sando"), the stray I of the column rule ("siI decise", "prima I osteria"), and a few
+    glued or misread words; "egli" is read "e gli" only where the Genoese has "e u gh'"."""
+    s = re.sub(r"([a-zà-ù])-[.;]? (?:I )?([a-zà-ù])", r"\1\2", s)
+    s = re.sub(r"(?<=[a-zà-ù])I(?=[\s,.;:!?])", "", s)
+    s = re.sub(r"(?<=[a-zà-ù,;:]) I (?=[a-zà-ù])", " ", s)
+    for a, b in (("D;o", "Dio"), ("Am ezzanotte", "A mezzanotte"), ("Aquesto", "A questo"), ("deH'", "dell'"),
+                 ("eglj", "egli"), ("églj", "egli")):
+        s = s.replace(a, b)
+    s = re.sub(r"\bea\b", "e a", s)
+    if re.search(r"\be u gh'", lij):
+        s = re.sub(r"\begli(?= \w+[aiòì]\b)", "e gli", s)
+    return s
+
+
+ENDS = re.compile(r"[.!?…]+[»\"]?(?=\s|$)")
+
+
+def sentences(s):
+    """Number of sentences, a trailing piece without a full stop counted as one; quotes are left out, and a ! or ?
+    followed by a lower-case word does not end the sentence."""
+    t = re.sub(r"\s+(?=[.!?…,;:])", "", re.sub(r"[«»\"()<>]", " ", s)).strip()
+    n = len(re.findall(r"[.!?…][.!?…,;:]*(?=\s+[^a-zà-ù—–-]|$)", t))
+    return n + (not re.search(r"[.!?…][.!?…,;:]*$", t))
+
+
+def cut_tail(s):
+    """Drop what follows the last full stop (the start of the next sentence, "... arrivano. Il quale")."""
+    m = list(ENDS.finditer(s))
+    return s[:m[-1].end()] if m and m[-1].end() < len(s) else s
+
+
+def plain_title(s):
+    return "".join(c for c in unicodedata.normalize("NFD", s.lower()) if c.isalpha())
 
 
 def skeleton(s):
@@ -165,7 +221,14 @@ for title, text in sorted(raw["stories"].items()):
             if (n, k) not in used and k > min(kk for nn, kk in used if nn == n):
                 it_parts.append(body)                  # the Italian column after this story's Genoese
     lij = [s for p in lij_parts for s in SENT.split(plain(p))]
-    ita = [s for p in it_parts for s in SENT.split(mend(mend(plain(p, ocr=True), VOCAB), VOCAB))]
+    it_text = []
+    for p in it_parts:
+        p = plain(p, ocr=True)
+        if it_text and re.search(r"[a-zà-ù]-$", it_text[-1]):
+            it_text[-1] = it_text[-1][:-1] + p         # a word cut by the page ("con in-" / "gannì.")
+        else:
+            it_text.append(p)
+    ita = [s for p in it_text for s in SENT.split(mend(mend(p, VOCAB), VOCAB))]
     lij, ita = [s for s in lij if len(s) > 1], [s for s in ita if len(s) > 1]
     if not lij or not ita:
         continue
@@ -176,7 +239,32 @@ for title, text in sorted(raw["stories"].items()):
         sa = skeleton(" ".join(a))
         if len(sa) < 2 or sim(a, b) < 0.34:
             continue
-        a, b = " ".join(a), " ".join(b)
+        a, b = " ".join(a), re.sub(r"(?<=\w)m (?=(?:and|i\b))", "m", " ".join(b))   # "Dom andam i"
+        b = unaccent(trim(debris(mend(b, VOCAB), a)))
+        first = re.match(r"[^.!?]*[.!?]\s+", a)
+        if first and plain_title(first[0]) == plain_title(story):
+            a = a[first.end():]                        # the story's title
+        a = re.sub(r"^[a-zà-ù][^.!?«»]*[.!?]\s+(?=[«A-ZÀ-ÚÜ])", "", a)   # the tail of the previous sentence
+        b = re.sub(r"^[a-zà-ù][^.!?«»]*[.!?]\s+(?=[«A-ZÀ-ÚÜ])", "", b)
+        if b.startswith("«") and re.match(r"[^«]{3,}:\s*«", a):
+            a = a[a.index("«"):]                       # "Giuan u s'é missu a criâ: « ..." against "« ..."
+        b = re.sub(r"^\(\(\s*|^<\(\s*", "« ", b)                       # "((" and "<(" read for «
+        if a.startswith("«") and re.match(r"[^«]{3,}:\s*«", b):
+            b = b[b.index("«"):]
+        if plain_title(a) == plain_title(story):
+            continue                                   # the title alone
+        if ENDS.search(a[-3:]) and not ENDS.search(b[-3:]):
+            b = cut_tail(b)                            # the Italian runs on into the next sentence
+        elif ENDS.search(b[-3:]) and not ENDS.search(a[-3:]):
+            a = cut_tail(a)
+        elif re.search(r"[;:,]$", b) and re.search(r"[^\W\d_]$", a):
+            a = re.sub(r"(?<=[;:,])[^;:,]*$", "", a).strip()     # "... ninte de stranu; allua u"
+        elif re.search(r"[;:,]$", a) and re.search(r"[^\W\d_]$", b):
+            b = re.sub(r"(?<=[;:,])[^;:,]*$", "", b).strip()
+        if sentences(a) != sentences(b):
+            continue                                   # a sentence of one side has no counterpart
+        if len(re.findall(r"[^\W\d_]+", a)) < 3:
+            continue                                   # an interjection ("Gesù, Maria")
         if not 0.6 <= len(b) / len(a) <= 1.6:
             continue
         if re.search(r"[üâêôûÜ]|\bünn|\bu l'|\b(gh'|ghe|cuscì|nu)\b", b):

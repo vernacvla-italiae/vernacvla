@@ -11,9 +11,9 @@ first 3 or 4 letters, accents included) with the first rendering of the sentence
 comma; sentences are split at full stops that do not close an abbreviation (sm., agg., fig., V., ...). For a
 headword without an accent the phrase must also hold an accented or non-Italian word. Phrases with Italian words
 (ending in -o, or infinitives in -are, -ere, -ire), labels on the Italian side and pairs with misread words (a
-Romagnol word of 3 letters or more read only once in the book, or more than one Italian word read fewer than 3
-times in the book and in the Italian side of the other sources of data/, none in a rendering of 1 to 3 words) are
-left out. The OCR has errors, so the pairs are not clean; group is the headword.
+Romagnol word of 3 letters or more read only once in the book, "eh'" for "ch'", an Italian word never found in the
+Italian side of the other sources of data/ or read fewer than 3 times in the book and there, "che che") are left
+out, and so are phrases with the Italian "il", "della", "nella", "qualche", "gli". The OCR has errors, so the pairs are not clean; group is the headword.
 """
 import collections, gzip, re, sys, pathlib, urllib.request
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
@@ -38,6 +38,7 @@ ABBR = (r"(?:sm|sf|s|m|f|agg|ag|vn|va|vr|v|dim|pegg|accr|fig|V|ecc|aw|avv|superl
 LABEL = re.compile(r"(?:V|Vale|Vedi|Si dice|Dicesi|Detto|Lo stesso|Cioè|Per|Modo|Fig|Prov|Locuz|Specie|Sorta)\b")
 HEAD = re.compile(r"^([A-ZÀ-Ý][^\s.]{1,20})\.\s+([A-Z ,]{3,})[,.]")      # "Léngua. LINGUA, sf."
 ACC = re.compile(r"[àèéìòóù]")
+ITFUNC = re.compile(r"\b(?:il|della|nella|qualche|gli|che che)\b", re.I)
 
 
 def entries(text):
@@ -105,6 +106,10 @@ def pairs(text, lexicon):
             ws = [w.lower() for w in WORD.findall(b) if len(w) >= 3]
             if sum(freq[w] < 3 and lexicon[w] < 3 for w in ws) > (1 if len(ws) >= 4 else 0):
                 continue
+            if any(lexicon[w] == 0 for w in ws) or re.search(r"\bche che\b", b):
+                continue                                        # a misread or non-Italian word in the rendering
+            if ITFUNC.search(a) or re.search(r"\beh'", a):
+                continue                                        # Italian words or misread "ch'" in the phrase
             yield a, b, head
 
 

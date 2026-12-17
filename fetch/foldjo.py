@@ -12,8 +12,11 @@ quotes) moves sentences around and many Cimbrian articles are summaries rather t
 kept only if its cost is low, a neighbouring bead is low too, the numbers of the two sides agree, and enough of
 its Cimbrian words have a likely translation on the Italian side: identical words and names, a shared prefix of 5
 letters, or word pairs associated (Dice >= 0.25, seen twice) in the other Cimbrian - Italian sources
-(trento, zimbarbort, kulturinstitut, treffan). In an issue where the median of that share is >= 0.25 (a
-translated issue) a share of 0.15 is enough, elsewhere 0.35 is required.
+(trento, zimbarbort, kulturinstitut, treffan). Only issues with at least 20 such beads and a median share
+>= 0.25 are kept (translated issues; in practice only July 2025, since in the others about a quarter of the
+pairs that passed were misaligned), and within them a bead needs a share >= 0.25 and a ratio of the lengths in
+characters (Cimbrian / Italian) between 0.7 and 1.4. The beads of July 2025 that still pass but are misaligned
+or summaries (checked by hand, DROP) score like the good ones, so they are dropped by the start of their text.
 """
 import collections, csv, gzip, os, re, statistics, subprocess, sys, time, urllib.parse, urllib.request
 
@@ -33,6 +36,9 @@ DE = set("der die das und ist nicht mit zu den ein eine einen sich auch für im 
          "nach wie oder des als noch über unsere unser".split())
 CIM = set("dar un iz boda hatt soin pitt ’z ke nèt azpe baz håm khint zo asó att bar biar ditza disa soinda ombrómm "
           "vo hèrta o gest geat machan dise alle".split())
+# beads of July 2025 checked by hand: a different sentence on the Italian side, or a Cimbrian summary
+DROP = ("Di arbat boda iz drå", "Lusérn iz an insél", "In Muséo izta khent offegetånt", "Di auzelgom, inngerichtet",
+        "Di djungen boda bartn arbatn", "Balda eppaz khint nemear getånt", "Hèrta ankunto dar arbat")
 
 
 def get(url):
@@ -136,9 +142,10 @@ def rows(th=2.5):
     lex = lexicon()
     for issue, kept in beads(th):
         sc = [share(x, y, lex) for x, y in kept]
-        low = 0.15 if sc and statistics.median(sc) >= 0.25 else 0.35
+        if len(sc) < 20 or statistics.median(sc) < 0.25:  # not a translated issue
+            continue
         for (x, y), s in zip(kept, sc):
-            if s >= low:
+            if s >= 0.25 and 0.7 <= len(x) / len(y) <= 1.4 and not x.startswith(DROP):
                 yield ["cim", x, "it", y, "", 0, issue]
 
 

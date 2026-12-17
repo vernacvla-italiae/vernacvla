@@ -12,11 +12,16 @@ numbered lines: line 2 is the Bova version, line 3 the Salentine one (both grk);
 (Demotic, Crete, Mani, Cyprus, Tsakonian) are left out. The text layer mixes Greek and Latin letters:
 Greek look-alikes inside Rohlfs' Latin transcription are mapped back to Latin, a capital S (his δ)
 becomes δ and "&" or "-9-" become θ; lines that keep other Greek letters, digits or OCR debris are
-dropped. Footnote numbers glued to words and the references "(b)", "v. TNC 375" are removed.
+dropped, and so are those with "cl" (the OCR of d), "ii" (of û), ï or two accents in a word ("ossoííe", but
+"trâttespè-tes" before an enclitic); the umlauts are the OCR of Rohlfs'
+circumflex (känni, kânni). On the Italian side, words split by the OCR are rejoined and c read as e when that
+gives a word of the other sources ("cuorc"). Footnote numbers glued to words and the references "(b)",
+"v. TNC 375" are removed.
 """
 import gzip, os, re, subprocess, sys, tempfile, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _tsvout import data_dir, write  # noqa: E402
+from _periodvocab import italian_lexicon  # noqa: E402
 
 UA = {"User-Agent": "VernacvlaItaliae/0.1 (https://github.com/vernacvla-italiae/vernacvla)"}
 ID = "003031254"
@@ -31,10 +36,36 @@ LOOK = str.maketrans({"ά": "á", "έ": "é", "ί": "í", "ό": "ó", "ύ": "ú"
                       "ε": "e", "ο": "o", "ι": "i", "ν": "v", "η": "n", "Γ": "r", "τ": "t", "κ": "k",
                       "α": "a", "μ": "m", "ρ": "p", "ϑ": "θ", "Ι": "l"})
 NAMES = {"Andria", "Andréa", "Marina", "Kristo", "Kristù", "Roma", "Pâska", "Annuntsiata", "Annuntsiäta",
-         "Martinu", "Martino", "Lluppiu", "Petro", "Maria", "Mattèo", "Vüa", "Derento"}
+         "Annuntsiâta", "Martinu", "Martino", "Lluppiu", "Petro", "Maria", "Mattèo", "Vüa", "Vûa", "Derento"}
 CAP = {"S": "δ", "E": "χ", "R": "χ", "H": "χ", "O": "θ"}   # OCR of Rohlfs' δ, χ, θ at word start
 GREEK_OK = set("δθχγ")
-FIX = {"corne": "come", "terne": "teme", "undo": "nudo", "sate": "sale"}   # OCR misreadings of the Italian
+FIX = {"corne": "come", "terne": "teme", "undo": "nudo", "sate": "sale", "delia": "della", "alia": "alla",
+       "ctel": "del", "raondo": "mondo", "Tinverno": "l’inverno", "stram atura": "stramatura", "c e": "c’è",
+       "Prim a": "Prima"}                                # OCR misreadings of the Italian
+UML = str.maketrans("äöüë", "âôûê")                      # the OCR of Rohlfs' circumflex (kânni, känni)
+ACC = "áéíóúàèìòùâêîôû"
+LEX = None                                               # Italian word counts of the other sources in data/
+
+
+def known(w):
+    return LEX[w.lower()] >= 3
+
+
+def mend(s):
+    """Rejoins words the OCR split ("stram atura", "Un a gocciola") and reads c for e in unknown words ("cuorc")."""
+    ws = s.split(" ")
+    out = []
+    for w in ws:
+        if out and re.fullmatch(r"[^\W\d_]+", out[-1]) and re.fullmatch(r"[^\W\d_]+", w) and known(out[-1] + w) and (
+                not known(out[-1]) or not known(w) or (len(out) == 1 and out[-1] in ("Un", "No") and len(w) == 1)):
+            out[-1] += w
+            continue
+        m = re.fullmatch(r"([^\W\d_]+)(\W*)", w)
+        if m and not known(m[1]):
+            alt = [v for i, c in enumerate(m[1]) if c == "c" and known(v := m[1][:i] + "e" + m[1][i + 1:])]
+            w = alt[0] + m[2] if alt else w
+        out.append(w)
+    return " ".join(out)
 
 
 def download():
@@ -64,7 +95,8 @@ def italian(s):
     s = s.replace("Γ ", "l’").replace("Γ", "l’").replace("ü", "ù").replace(" ’", "’").replace("’ ", "’")
     s = re.sub(r"(?<=[a-z])8|8(?=[a-z])", "e", s).replace("ε", "e")
     s = re.sub(r"\behe\b", "che", s)
-    s = re.sub(r"\b(corne|terne|undo|sate)\b", lambda m: FIX[m.group(1)], s)
+    s = re.sub(r"\b(%s)\b" % "|".join(FIX), lambda m: FIX[m.group(1)], s)
+    s = mend(s)
     s = re.sub(r"\.?\s*\d+a?$", "", s)                    # footnote number at the end
     s = re.sub(r"(?<=[^\W\d])\d+a?\b", "", s)            # footnote numbers glued to words
     s = s.strip(" .;:")
@@ -78,17 +110,22 @@ def dialect(s):
     s = re.sub(r"\s*[;,]?\s*v\.\s.*$", "", s)             # "; v. TNC 375", "v. Morosi 79"
     s = re.sub(r"\s*\([a-e](?:,\s?[a-e])*\)\s*\.?\s*$", "", s)   # place letter "(b)"
     s = re.sub(r"(?<=[^\W\d])\d+a?\b", "", s)            # footnote numbers glued to words
-    s = re.sub(r"\s*\(\s?[a-e]\s?\)", "", s)
-    s = re.sub(r"-?&-?|-9-", "θ", s).translate(LOOK).replace("x", "χ")
+    s = re.sub(r"\s*\(\s?[a-e]\.?\s?\)", "", s)
+    s = re.sub(r"-?&-?|-9-", "θ", s).translate(LOOK).translate(UML).replace("x", "χ")
     s = re.sub(r"\b[A-Z]\w*", lambda m: m.group(0) if m.group(0) in NAMES
                else CAP.get(m.group(0)[0], "#") + m.group(0)[1:], s)
     s = s.strip(" .;:")
-    if re.search(r"\d|[\^|■•\]\[*'/%]|\s[a-zA-Z]\s[a-zA-Z]\s[a-zA-Z]\s", s):
+    if re.search(r"\d|[\^|■•\]\[{}*'/%]|\s[a-zA-Z]\s[a-zA-Z]\s[a-zA-Z]\s|cl|ii", s):   # "cl" for d, "ii" for û
         return None
     if any("Ͱ" <= c <= "Ͽ" and c not in GREEK_OK for c in s):
         return None
     if "#" in s or re.search(r"\w[A-Z]", s):              # other capitals: OCR debris
         return None
+    s = re.sub(r"\béχí\b", "éχi", s)
+    if re.search(r"[ïî<>]| \w$|\w\)|\)\w", s):
+        return None
+    if any(sum(c in ACC for c in w) > 1 for w in re.findall(r"\w+\b(?!-)", s)):
+        return None                                      # two accents in a word ("ossoííe"): OCR debris
     return s
 
 
@@ -130,6 +167,8 @@ def proverbs(text):
 
 
 def rows():
+    global LEX
+    LEX = italian_lexicon(d.parent.parent, [d])
     text = gzip.open(RAW, "rt", encoding="utf-8").read()
     for n, it, items in proverbs(text):
         ref = italian(it)

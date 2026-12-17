@@ -163,6 +163,8 @@ def rows():
                 if len(sar.split()) < 2 or not re.search(r"[a-z]", sar) or EMBEDDED.search(sar + " " + ita):
                     continue  # two items run together where the OCR lost a number
                 sar, ita = re.sub(r"\s+\W?\d\W?$", "", sar), re.sub(r"\s+\W?\d\W?$", "", ita)  # note calls
+                if re.match(r"\W*TRADIZIONI\b", sar):
+                    continue  # the running head of the journal, read as an item
                 if not (sar[:1].isupper() and ita[:1].isupper()):
                     continue  # the tail of an item whose head was lost: every item starts with a capital
                 a, b = len(sar.split()), len(ita.split())

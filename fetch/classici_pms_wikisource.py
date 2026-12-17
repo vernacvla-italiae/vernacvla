@@ -1,19 +1,20 @@
 """Piedmontese verse translations of Italian classics on pms.wikisource, aligned with the Italian originals of
-it.wikisource: the Divina Commedia of Luigi Riccardo Piovano (Inferno I-V, Purgatorio I, Paradiso I), poems of
+it.wikisource: the Divina Commedia of Luigi Riccardo Piovano (Inferno I-IV, Purgatorio I,
+Paradiso I; Inferno V is left out, as it skips tercets here and there), poems of
 Leopardi, Pascoli and Carducci translated by Rino Serra, and Leopardi's "La sera del dì di festa" translated by
 Rino Costa. Originals public domain; translations and transcriptions CC BY-SA 4.0 (pms.wikisource, it.wikisource).
 
     python fetch/classici_pms_wikisource.py <data> [--download]
 
-Both sides are cut into stanzas (tercets for Dante) and lines; the stanzas are aligned in order by a dynamic
-programme on shared letter trigrams that may skip a stanza on either side (Piovano leaves out a few tercets,
-marked with dots), and an aligned stanza pair is kept only when the stanzas before and after it are aligned with each other too
-(the errors of these free translations cluster where one side skips a stanza); it is kept whole when both
-have as many lines, otherwise cut into line chunks aligned the same way. Lines of dots, speaker names (Leopardi's dialogue) and the author's signature are
-dropped. clean=0, group = pms page title. --download fetches the pms wikitext and the rendered Italian pages
-into raw/pages.json.gz.
+Both sides are cut into stanzas (tercets for Dante) and lines. Almost every translation keeps the line count of
+the original, and then the lines are paired in order and grouped by the Italian stanzas (stanzas longer than 4
+lines are cut into chunks of at most 4 lines that end at a punctuation mark on both sides). Otherwise (the last
+lines of Inferno I) the stanzas are
+paired in order from the start and from the end, as long as the paired stanzas have as many lines. Lines of
+dots, speaker names (Leopardi's dialogue) and the author's signature are dropped. clean=0, group = pms page title.
+--download fetches the pms wikitext and the rendered Italian pages into raw/pages.json.gz.
 """
-import gzip, html, json, re, sys, time, unicodedata, pathlib, urllib.parse, urllib.request
+import gzip, html, json, re, sys, time, pathlib, urllib.parse, urllib.request
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from _tsvout import data_dir, write
 
@@ -26,7 +27,6 @@ WORKS = {  # pms.wikisource page: it.wikisource page
     DC + "Inferno/Canto02": "Divina Commedia/Inferno/Canto II",
     DC + "Inferno/Canto03": "Divina Commedia/Inferno/Canto III",
     DC + "Inferno/Canto04": "Divina Commedia/Inferno/Canto IV",
-    DC + "Inferno/Canto05": "Divina Commedia/Inferno/Canto V",
     DC + "Purgatorio/Canto01": "Divina Commedia/Purgatorio/Canto I",
     DC + "Paradiso/Canto01": "Divina Commedia/Paradiso/Canto I",
     "Rino Serra/L'anfinì": "Canti (Leopardi - Donati)/XII. L'infinito",
@@ -92,59 +92,6 @@ def stanzas_it(h):
     return out
 
 
-def grams(s):
-    s = " " + re.sub(r"[^a-z ]", "", unicodedata.normalize("NFD", s.lower())) + " "
-    return {s[k:k + 3] for k in range(len(s) - 2)}
-
-
-def sim(a, b):
-    ga, gb = grams(a), grams(b)
-    return 2 * len(ga & gb) / (len(ga) + len(gb) or 1)
-
-
-def align(xs, ys, key=lambda x: x, pen=0.25):
-    """Monotone alignment of two lists maximising the sum of (similarity - pen) over linked items."""
-    n, m = len(xs), len(ys)
-    S = [[0.0] * (m + 1) for _ in range(n + 1)]
-    B = [[None] * (m + 1) for _ in range(n + 1)]
-    for a in range(n + 1):
-        for b in range(m + 1):
-            if a == b == 0:
-                continue
-            best = (-1e9, None)
-            if a and b:
-                best = max(best, (S[a - 1][b - 1] + sim(key(xs[a - 1]), key(ys[b - 1])) - pen, "d"))
-            if a:
-                best = max(best, (S[a - 1][b], "a"))
-            if b:
-                best = max(best, (S[a][b - 1], "b"))
-            S[a][b], B[a][b] = best
-    out, a, b = [], n, m
-    while a or b:
-        t = B[a][b]
-        if t == "d":
-            out.append((xs[a - 1], ys[b - 1]))
-            a, b = a - 1, b - 1
-        elif t == "a":
-            a -= 1
-        else:
-            b -= 1
-    return out[::-1]
-
-
-def steady(links, xs, ys):
-    """Keep a stanza link only when the links before and after it are its next neighbours on both sides: the
-    errors of a free translation cluster where one side skips a stanza."""
-    ix = [(next(k for k, x in enumerate(xs) if x is a), next(k for k, y in enumerate(ys) if y is b)) for a, b in links]
-    keep = []
-    for k, (i, j) in enumerate(ix):
-        before = k == 0 and i == j == 0 or k > 0 and ix[k - 1] == (i - 1, j - 1)
-        after = k == len(ix) - 1 and i == len(xs) - 1 and j == len(ys) - 1 or k < len(ix) - 1 and ix[k + 1] == (i + 1, j + 1)
-        if before and after:
-            keep.append(links[k])
-    return keep
-
-
 def chunks(pairs, size=4):
     """Join consecutive linked lines into chunks of at most `size` lines that end at a punctuation mark."""
     xa, xb = [], []
@@ -165,17 +112,24 @@ def main():
     rows = []
     for pms, it in WORKS.items():
         sp, si = stanzas_pms(raw["pms"][pms]), stanzas_it(raw["it"][it])
-        if len(sp) <= 2 or len(si) <= 2:                   # poems printed as one block: align lines
-            sp, si = [[l for s in sp for l in s]], [[l for s in si for l in s]]
-            links = [(sp[0], si[0])]
-        else:
-            links = steady(align(sp, si, key=" ".join, pen=0.2), sp, si)
-        for a, b in links:
-            if len(a) == len(b) and len(a) <= 4:
-                rows.append(("pms", " ".join(a), "it", " ".join(b), "", 0, pms))
-                continue
-            lp = [(x, y) for x, y in align(a, b, pen=0.25) if sim(x, y) >= 0.25]
-            rows += [("pms", x, "it", y, "", 0, pms) for x, y in chunks(lp)]
+        lp, li = [l for s in sp for l in s], [l for s in si for l in s]
+        out = []
+        if len(lp) == len(li):                            # line for line: group by the Italian stanzas
+            k = 0
+            for st in si:
+                pairs = list(zip(lp[k:k + len(st)], st))
+                k += len(st)
+                out += [(" ".join(a for a, _ in pairs), " ".join(b for _, b in pairs))] if len(st) <= 4 else list(chunks(pairs))
+        else:                                             # stanza for stanza, from each end to the first mismatch
+            n = 0
+            while n < min(len(sp), len(si)) and len(sp[n]) == len(si[n]):
+                n += 1
+            m = 0
+            while m < min(len(sp), len(si)) - n and len(sp[-1 - m]) == len(si[-1 - m]):
+                m += 1
+            for a, b in list(zip(sp[:n], si[:n])) + list(zip(sp[len(sp) - m:], si[len(si) - m:])):
+                out += [(" ".join(a), " ".join(b))] if len(a) <= 4 else list(chunks(list(zip(a, b))))
+        rows += [("pms", a, "it", b, "", 0, pms) for a, b in out]
     write(D, rows)
 
 

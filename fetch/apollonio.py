@@ -13,7 +13,7 @@ the same height are paired. Word lists and paradigms (lowercase) are not kept, n
 accent inside a word, many words ending in a consonant, Ampezzan words or the Ampezzan plural of the left side (the
 tables of singular and plural, affirmative and negative), nor headings (grammar terms) and pairs whose lengths differ
 by more than 1.6 times (one side cut short or with a sentence more). The notes "(non: ...)", "(pron.: ...)" are
-removed and a few frequent OCR misreadings are corrected (OCR above). The OCR has other errors, so the pairs are not
+removed and the OCR misreadings found in a review are corrected (OCR and OCR_RE above). Some remain, so the pairs are not
 clean; group is the page.
 """
 import gzip, html, re, sys, pathlib, urllib.request
@@ -54,7 +54,7 @@ def lines(page):
     return out
 
 
-ITA_C = set("non per il con in un del al nel dal col sul gran bel buon quel ad ed od tal qual san".split())
+ITA_C = set("non per il con com in un del al nel dal col sul gran bel buon quel ad ed od tal qual san".split())
 
 
 def italian(s):
@@ -82,12 +82,28 @@ OCR = [("slato", "stato"), ("siala", "stata"), ("amilo", "avuto"), ("nel inno", 
        ("portali", "portati"), ("abbiavi", "abbiamo"), ("EU ' era", "Ell'era"), ("cosa li metti", "cosa ti metti"),
        ("li sei caricato", "ti sei caricato"), ("che li portava", "che ti portava"), ("Che (' importa", "Che t'importa"),
        ("stalla. *", "stalla."), ("ciani* panin", "ciampanin"), ("ra s* a", "ra s' a"), ("ciarnpe", "ciampe"),
-       ("campì.", "campi."), ("fémena P é", "fémena l' é")]
+       ("campì.", "campi."), ("fémena P é", "fémena l' é"),
+       # single words checked on the scan
+       ("erède a obera", "crède a chera"), ("Ha vostra", "Ra vostra"), ("famigìies", "famiglies"),
+       ("tonte ladre", "tante laóre"), ("ce ladro che", "ce laóro che"), ("negìin", "negùn"),
+       ("nori èbe fa so - cróges", "non èbe ra so cróges"), ("eh'eì", "ch' el"), ("eì el se", "el el se"),
+       ("aìgo", "algo"), ("arméntes.es", "arméntes"), ("i.afare", "i afare"), ("felicissim.a", "felicissima"),
+       ("porlan", "portan"), ("saperne dì", "saperne di"), ("Ella $' è", "Ella s'è"),
+       ("corri è cattiva", "com'è cattiva"), ("Chi sì scusa", "Chi si scusa"),
+       ("lelizisima", "felizisima"), ("segùro*", "segùro."), ("parìà", "parlà"),
+       ("Spelta a lui", "Spetta a lui"), ("educali", "educati"), ("cIr era", "c'era"), ("cheta baita", "chera baita"),
+       ("parehé", "parché"), ("yien", "vien"), ("magnà. e", "magnà e"), ("m,'", "m'")]
+# systematic misreadings: "ch" read as "eh" (eh' el, ehesòutres, eh era), "'l" as "'I" or "'ì", "'" as "*", stray dots
+OCR_RE = [(r"\beh era\b", "chera"), (r"\beh(?=['’]|e(?:ra|sòutres|sto|sta|l)\b)", "ch"), (r"(?<=')I\b|(?<= )I(?=' )", "l"),
+          (r"(?<=')ì(?= é)", "l"), (r"\?\.(?!\.)", "."), (r"!\.(?!\.)", "!"), (r"(?<=')l\.(?= )", "l"),
+          (r"\b([rnmtsl])\* ", r"\1' "), (r" \*\)", "")]          # "r* a" for "r' a", footnote marks
 
 
 def ocr(s):
     for w, r in OCR:
         s = s.replace(w, r)
+    for w, r in OCR_RE:
+        s = re.sub(w, r, s)
     return s
 
 

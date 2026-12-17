@@ -9,8 +9,9 @@ sentences and aligned by shared trigrams, which keeps few of them; here the page
 of 1832 ("grafia originale") are used, where each line is one verse or, at times, two or three verses run together.
 Lines are aligned with the 22 verses by length (Gale and Church, beads 1-1, 1-2, 2-1 and 2-2; a line holding three
 verses is left out), and a bead is kept only if its cost is at most MAX_COST. The Fodom version
-of Deberto is free prose in a few paragraphs and is aligned sentence by sentence the same way. clean=0, group =
-version.
+of Deberto is free prose in a few paragraphs, and aligned sentence by sentence about half of its beads were shifted
+by a verse, so it is downloaded but left out (SKIP). The KJV paragraph mark and stray BOMs are removed.
+clean=0, group = version.
 """
 import gzip, json, re, sys, time, zipfile, pathlib, urllib.parse, urllib.request
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
@@ -30,6 +31,7 @@ d = data_dir()
 D = d / "ladino" / "parabola-ladina-haller"
 BIB = d / "veneto" / "bonaparte-matteo" / "raw"
 MAX_COST = 6.0
+SKIP = {"deberto-fodom-1841"}                       # free prose, misaligned by a verse in about half its beads
 
 if "--download" in sys.argv:
     (D / "raw").mkdir(parents=True, exist_ok=True)
@@ -47,7 +49,7 @@ def luke(v):
     for line in zipfile.ZipFile(BIB / f"{v}_vpl.zip").read(f"{v}_vpl.txt").decode("utf-8-sig").splitlines():
         m = re.match(r"LUK 15:(\d+) (.*)", line)
         if m and 11 <= int(m[1]) <= 32:
-            out.append(m[2].replace("[", "").replace("]", "").strip())
+            out.append(m[2].replace("[", "").replace("]", "").lstrip("¶ ").strip())
     return out
 
 
@@ -56,7 +58,7 @@ def lines(wiki):
     t = re.sub(r"\[\[Category:[^\]]*\]\]|<[^>]+>|'''?", "", t)
     out = []
     for s in t.split("\n"):
-        s = " ".join(s.split()).strip(" :")
+        s = " ".join(s.replace("\ufeff", "").split()).strip(" :")
         if len(s) < 15 or re.match(r"(?i)(la )?parabola|ladini", s):
             continue
         out.append(s)
@@ -67,6 +69,8 @@ it, en = luke("ita1885"), luke("eng-kjv")
 BEADS = {(1, 1): 0.89, (1, 0): 0.005, (0, 1): 0.005, (2, 1): 0.0445, (1, 2): 0.0445, (2, 2): 0.011}
 rows = []
 for i, (title, (lang, group)) in enumerate(PAGES.items()):
+    if group in SKIP:
+        continue
     ls = lines(gzip.decompress((D / "raw" / f"{i}.wiki.gz").read_bytes()).decode())
     if len(ls) < 12:                                  # prose in paragraphs: sentences
         ls = [s for p in ls for s in sentences(p)]

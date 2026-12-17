@@ -9,11 +9,12 @@ also raw OCR on wikisource.org, is aligned the same way with the Italian of it.w
     python fetch/balestrieri.py <data> [--download]
 
 The OCR gives no stanza numbers: the verse lines are cut into octaves at the blank lines (a page break may split an
-octave, the pieces are joined when they add up to 8 lines, an octave with lost or split lines is dropped). Balestrieri
-adds and drops a few octaves, so the octaves are aligned by a monotone path that maximises the share of shared word
-stems, and a pair on the path is kept only if its score beats the 3 octaves before and after it on both sides. The
-argument printed before each canto is stanza 0. The OCR noise (stray digits and signs, £ for E) is partly removed;
-the versions are free and burlesque: clean=0, group = canto-stanza of the Italian.
+octave, the pieces are joined when they add up to 8 lines, an octave with lost or split lines is dropped).
+Balestrieri adds and drops a few octaves, so the octaves are aligned by a monotone path that maximises the share of
+shared word stems, and a pair on the path is kept only if its score beats the 3 octaves before and after it on both
+sides. The argument printed before each canto is stanza 0. The OCR noise is partly removed (see tidy()), and an
+octave in which letters mixed with digits remain is left out; the versions are free and burlesque: clean=0, group =
+canto-stanza of the Italian.
 """
 import gzip, re, sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
@@ -67,10 +68,17 @@ def octaves(name):
 
 
 def tidy(s):
+    """The OCR misreadings that can be undone ("E1" for "El", "1'", "1/" and "V" for "l'", "eh'" for "ch'", "£" for
+    "E") are corrected and the stray signs removed; None if letters mixed with digits remain."""
     s = s.replace("£", "E")
-    s = re.sub(r"(?<=\s)[\d§$*«»<>|^~]+(?=\s)|[*«»§<>|^~]", " ", s)
+    s = re.sub(r"(?<![^\W\d_])E1(?![^\W_])", "El", s)
+    s = re.sub(r"(?<![^\W\d_])1[’'/]", "l'", s)
+    s = re.sub(r"(?<=\s)V(?=\s+[aeiouàèéìòóù])", "l'", re.sub(r"(?<![^\W\d_])eh'", "ch'", s))
+    s = re.sub(r"(?<=\s)[\d§$*«»<>|^~]+(?=\s)|[*«»§<>|^~$%\\{}\[\]♦◆•■#¥€©°_„\"&/]", " ", s)
+    s = re.sub(r"(?<=\s)[;']+(?=\s)", " ", s)
     s = re.sub(r"\s+([,.;:!?])", r"\1", s)
-    return " ".join(s.split())
+    s = " ".join(s.split())
+    return None if re.search(r"[^\W\d_]\d|\d[^\W\d_]", s) else s
 
 
 def stems(s):
@@ -119,7 +127,7 @@ for name, itf, tag in WORKS:
         s = sim(A[i], B[j])
         near = [sim(A[i], B[x]) for x in range(max(0, j - WIN), min(len(B), j + WIN + 1)) if x != j]
         near += [sim(A[y], B[j]) for y in range(max(0, i - WIN), min(len(A), i + WIN + 1)) if y != i]
-        if s > max(near + [0]):
+        if s > max(near + [0]) and tidy(A[i]):
             rows.append(("lmo", tidy(A[i]), "it", B[j], "", 0, f"{tag}-{ks[j]}"))
             kept += 1
     print(tag, "lmo", len(A), "it", len(B), "kept", kept, file=sys.stderr)

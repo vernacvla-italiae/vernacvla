@@ -4,7 +4,7 @@ friulano (fur), or, with no language given, if its regional category is "Canti d
 without a language there are Triestine or Istrian Venetian: vec), "Canti del Veneto" or "Canti del Trentino-Alto
 Adige" (vec). Dialect and translation are split into stanzas and paired as in canti_wikisource_nw.py: line by line
 when both have the same stanzas with the same number of lines, stanza by stanza when only the stanza count agrees,
-otherwise the song is left out. clean=0, group = song title.
+otherwise the song is left out. Two songs are skipped (SKIP). clean=0, group = song title.
 
     python fetch/canti_wikisource_ne.py <data> [--download]
 """
@@ -17,6 +17,8 @@ API = "https://it.wikisource.org/w/api.php?"
 OUT = data_dir() / "comuni" / "canti-wikisource-ne"
 RAW = OUT / "raw" / "songs.json.gz"
 CATS = {"Canti del Friuli-Venezia Giulia": "vec", "Canti del Veneto": "vec", "Canti del Trentino-Alto Adige": "vec"}
+SKIP = {"Santo Michele",                      # the translation drops the first lines: every pair is shifted
+        "Vuoi tu venir Giulietta?"}           # Italian with Lombard lines, not Venetian
 LANGS = [(r"friul", "fur"), (r"venet|venezian|triestin|istrian|trentin|bellunes|vicentin|padovan|verones|trevigian",
           "vec")]
 
@@ -90,7 +92,7 @@ if __name__ == "__main__":
     for title, text in sorted(pages.items()):
         lang = lang_of(text)
         cut = re.search(r"\n=+\s*Traduzione\s*=+", text)
-        if not lang or not cut:
+        if not lang or not cut or title in SKIP:
             continue
         src = re.findall(r"(?s)<poem[^>]*>(.*?)</poem>", text[:cut.start()])
         tgt = re.findall(r"(?s)<poem[^>]*>(.*?)</poem>", re.split(r"\n==", text[cut.end():])[0])

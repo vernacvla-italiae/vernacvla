@@ -10,12 +10,14 @@ without a comma, with the Italian up to the next comma, full stop, semicolon, co
 Italian (a Parmesan side with a word of 4 letters or more ending in -o or -e, or with every word read at least 3
 times in the Italian side of the other sources of data/ and none accented), cross references ("Vedi ...") and pairs
 with misread or dialect words on the Italian side (a Parmesan word of 3 letters or more read fewer than 2 times in
-the book, or more than one Italian word read fewer than 2 times in the Italian of the other sources, none in a
-rendering of 1 to 3 words) are left out, as are one-word renderings that repeat a Parmesan word (an Italian side cut
-short). "V" and "f" before a word, misreadings of "l'", "dia", of "dla", and "eh'", of "ch'", are corrected. The OCR
-has errors, so the pairs are not clean; group is the headword.
+the book, or an Italian word of 3 letters or more read fewer than 3 times in the Italian of the other sources) are
+left out, as are Parmesan sides of 2 words or more all read at least 10 times in that Italian (an explanation),
+Italian sides opening as a fragment of the next clause ("e ", "al ", "in t") and one-word renderings close to a
+Parmesan word of a longer phrase (an Italian side cut short, "Cioma del Leon, chioma"). "V" and "f" before a word,
+misreadings of "l'", "dia", of "dla", and "eh'", of "ch'", are corrected. The OCR has errors, so the pairs are not
+clean; group is the headword.
 """
-import collections, gzip, re, sys, pathlib, urllib.request
+import collections, difflib, gzip, re, sys, pathlib, urllib.request
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from _tsvout import write
 from _periodvocab import italian_lexicon
@@ -34,6 +36,7 @@ if "--download" in sys.argv:
 
 WORD = re.compile(r"[^\W\d_]+")
 ACC = re.compile(r"[àèéìòóùÀÈÉÌÒÓÙ]")
+FUNC = set("del dla dil dal dla dl al il la el con per par che chi non una von".split())
 NOT_IT = re.compile(r"(?:vedi|v|vale|cioè|detto|dicesi|si dice|lo stesso|sorta|specie|modo|term|fig|anche)\b", re.I)
 
 
@@ -70,13 +73,20 @@ def pairs(text, lexicon):
                 continue
             if all(lexicon[w.lower()] >= 3 for w in wd) and not ACC.search(d):
                 continue
+            if not ACC.search(d) and sum(lexicon[w.lower()] >= 10 for w in wd) >= 2 and \
+                    all(lexicon[w.lower()] >= 10 for w in wd if len(w) >= 3):
+                continue                                      # an Italian explanation
+            if re.match(r"(?:e|ed|al|in t)\b", it):
+                continue                                      # a fragment of the next clause
             if any(freq[w.lower()] < 2 for w in wd if len(w) >= 3):
                 continue
+            if len(wi) == 1 and sum(len(w) >= 3 and w.lower() not in FUNC for w in wd) >= 2 and \
+                    any(difflib.SequenceMatcher(None, w.lower(), wi[0].lower()).ratio() >= 0.6 for w in wd):
+                continue                                      # an Italian side cut short ("Cioma del Leon, chioma")
             if len(wi) == 1 and any(w.lower()[:3] == wi[0].lower()[:3] for w in wd):
                 continue                                      # an Italian side cut short ("Fazia antipatica, faccia")
-            ws = [w.lower() for w in wi if len(w) >= 3]
-            if sum(lexicon[w] < 2 for w in ws) > (1 if len(ws) >= 4 else 0):
-                continue
+            if any(lexicon[w.lower()] < 3 for w in wi if len(w) >= 3):
+                continue                                      # a dialect or misread word on the Italian side
             yield d, it, head
 
 

@@ -7,16 +7,23 @@ the Italian and English translations that the site prints under it, aligned by s
 (langcode srd) and fetches every song page (one request a second) into raw/pages/<id>.html.gz; pages
 already there are not fetched again, so an interrupted download can be resumed.
 
-A song page has a box for each version, headed "Lingua: ..." and followed by the lyrics in a
-<div class="... song-lyrics">. The first box is the original: songs whose first box is not Siciliano or
-Sardo (Sicilian or Sardinian translations of songs in other languages) are left out, as are versions
-in other languages and other Sicilian or Sardinian versions. The lyrics are cut into stanzas at blank lines,
-stanza numbers ("1.", "2 ") and lines in capitals only (titles) are dropped, and a translation is aligned
-with the original when both have the same number of stanzas (also after dropping a first stanza of one
-line on either side): a stanza gives line pairs when both sides have the same number of lines, the whole
-stanza otherwise. Translations that do not align are left out. Gallurese and Sassarese songs, filed as
-Sardo by the site, are left out when the page says so. The texts are songs of the 18th to 21st century,
-many of them protected, and the translations are by the site's contributors: clean=0, group = song id.
+A song page has a box for each version, headed "Lingua: ..." and followed by the lyrics in a <div
+class="... song-lyrics">. The first box is the original: songs whose first box is not Siciliano or Sardo
+(Sicilian or Sardinian translations of songs in other languages) are left out. Each Italian or English
+version is paired with the closest Sicilian or Sardinian version above it (a page can give other variants
+of the song, each followed by its translation); versions in other languages are ignored. The lyrics are
+cut into stanzas at blank lines, stanza numbers ("1.", "2 ") and lines in capitals only (titles) are
+dropped, and a translation is aligned with the original when both have the same number of stanzas (also
+after dropping a first stanza of one line on either side): a stanza gives line pairs when both sides have
+the same number of lines, the whole stanza otherwise; when the stanzas differ but the lines are as many
+on both sides, line pairs. Translations that do not align are left out. Songs whose language is given
+with a variety of another area (Siciliano "(Calabrese ...)", "(Pugliese salentino)", Sardo "(Gallurese)",
+"(Sassarese)") or whose introduction mentions Calabria, Salento, Apulia, Naples, Gallura or Sassari are
+left out, since the site files some Calabrian, Salentine, Gallurese and Sassarese songs under Siciliano
+and Sardo; moreover a Sardo song is dropped when its articles and prepositions of the north (lu, li, la,
+lo, di) are at least as many as those of Logudorese and Campidanese (su, sa, sos, sas, is, de). The texts
+are songs of the 18th to 21st century, many of them protected, and the translations are by the site's
+contributors: clean=0, group = song id.
 """
 import gzip, html, os, re, sys, time, pathlib, urllib.request
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
@@ -26,7 +33,11 @@ UA = {"User-Agent": "VernacvlaItaliae/0.1 (https://github.com/vernacvla-italiae/
 SITE = "https://www.antiwarsongs.org/"
 LANGS = {"scn": "Siciliano", "srd": "Sardo"}
 PIVOTS = {"Italiano": "it", "Inglese": "en"}
-NOT_SRD = re.compile(r"(?i)\b(gallures|sassares|tempies|logudorese-gallurese|turritan|algheres|tabarchin|catalan)")
+OK_SUB = set("catanese palermitano ennese messinese agrigentino trapanese siracusano ragusano nisseno "
+             "logudorese nuorese campidanese cagliaritano".split())
+ELSEWHERE = re.compile(r"(?i)calabr|salent|lecce|pugli|reggin|napolet|gallur|sassar|portotorr")
+NORTH = set("lu li la lo di".split())     # articles and prepositions of Sassarese and Gallurese
+SOUTH = set("su sa sos sas is de".split())  # of Logudorese and Campidanese
 
 
 def get(url):
@@ -54,13 +65,14 @@ def download(raw):
 
 
 def stanzas(div):
-    s = re.sub(r"(?i)<br\s*/?>", "\n", div)
+    s = re.sub(r"(?i)<br\s*/?>", "\n", re.sub(r"\s*\n\s*", " ", div))
     s = html.unescape(re.sub(r"<[^>]+>", "", s)).replace("\r", "").replace("\xa0", " ")
     out = []
     for block in re.split(r"\n\s*\n", s):
         lines = []
         for ln in block.split("\n"):
-            ln = re.sub(r"^\s*\d+\s*[.)]?\s+", "", ln)
+            ln = re.sub(r"^\s*\d+\s*[.)]?\s+", "", ln.replace("\u200e", ""))
+            ln = re.sub(r"\s*(?:\[\d+\]|\(\d+\))", "", ln)               # footnote marks
             ln = " ".join(ln.split())
             if not ln or (ln.upper() == ln and re.search(r"[A-Z]{3}", ln)):
                 continue
@@ -70,15 +82,24 @@ def stanzas(div):
     return out
 
 
+def plain(s):
+    return " ".join(html.unescape(re.sub(r"<[^>]+>", " ", s)).split())
+
+
 def versions(page):
-    """[(language, stanzas)] in the order of the page."""
+    """[(language, variety in brackets, comment, stanzas)] in the order of the page."""
     out = []
-    marks = [m for m in re.finditer(r'class="boxlingua">Lingua:\s*(?:<a[^>]*>)?([^<]+)', page)]
+    marks = [m for m in re.finditer(r'class="boxlingua">Lingua:\s*(.*?)</div>', page, re.S)]
     for k, m in enumerate(marks):
         end = marks[k + 1].start() if k + 1 < len(marks) else len(page)
-        d = re.search(r'<div class="testo article-content song-lyrics">(.*?)</div>', page[m.end():end], re.S)
+        seg = page[m.end():end]
+        d = re.search(r'<div class="testo article-content song-lyrics">(.*?)</div>', seg, re.S)
         if d:
-            out.append((m.group(1).strip(), stanzas(d.group(1))))
+            label = plain(m.group(1))
+            sub = re.search(r"\((.*)\)", label)
+            comment = " ".join(re.findall(r'<div class="commento article-content">(.*?)</div>', seg[:d.start()], re.S))
+            out.append((label.split("(")[0].strip(), sub.group(1).strip().lower() if sub else "", plain(comment),
+                        stanzas(d.group(1))))
     return out
 
 
@@ -94,7 +115,8 @@ def align(a, b):
             else:
                 pairs.append((" ".join(s), " ".join(t)))
         return pairs
-    return []
+    x, y = sum(a, []), sum(b, [])
+    return list(zip(x, y)) if len(x) == len(y) else []
 
 
 def rows(raw):
@@ -106,15 +128,22 @@ def rows(raw):
                 continue
             page = gzip.open(f, "rt", encoding="utf-8", errors="replace").read()
             vs = versions(page)
-            if not vs or not vs[0][0].startswith(name) or not vs[0][1]:
+            if not vs or vs[0][0] != name or vs[0][1] not in OK_SUB | {""} or ELSEWHERE.search(vs[0][2]) or not vs[0][3]:
                 continue
-            if code == "srd" and (NOT_SRD.search(vs[0][0]) or NOT_SRD.search(page[:page.find("song-lyrics")])):
+            text = " ".join(sum(vs[0][3], [])).lower()
+            if code == "scn" and len(re.findall(r"[cg]hj", text)) > 2:     # Calabrian spelling
                 continue
-            for lang, st in vs[1:]:
-                piv = PIVOTS.get(lang)
-                if piv:
-                    for text, ref in align(vs[0][1], st):
-                        yield code, text, piv, ref, "", 0, f"aws-{i}"
+            if code == "srd":
+                words = re.findall(r"\w+", " ".join(sum(vs[0][3], [])).lower())
+                if sum(w in NORTH for w in words) >= sum(w in SOUTH for w in words):
+                    continue
+            orig = vs[0][3]
+            for lang, sub, _, st in vs[1:]:
+                if lang == name:
+                    orig = st if sub in OK_SUB | {""} else []
+                elif lang in PIVOTS and orig and st:
+                    for text, ref in align(orig, st):
+                        yield code, text, PIVOTS[lang], ref, "", 0, f"aws-{i}"
 
 
 def main():

@@ -97,7 +97,8 @@ def examples(h):
         nxt = plain(parts[k + 2]) if k + 2 < len(parts) else ""
         if nxt[:1].islower() and not re.search(r"[.!?;:|□→]", after):
             continue                                          # the translation goes on past an italic ("al fig.")
-        seg = re.split(r"[|□→]|(?<=[.!?])\s|\s\((?=[A-Z])", after)[0]  # up to the end of the sentence
+        # up to the end of the sentence, not at "S." or "SS." (santo, santissima)
+        seg = re.split(r"[|□→]|(?<!\b[A-Z]\.)(?<!SS\.)(?<=[.!?])\s|\s\((?=[A-Z])", after)[0]
         if seg.count("(") > seg.count(")"):                  # a note cut at an abbreviation: "(poesia ant."
             seg = seg[:seg.rindex("(")]
         it = re.sub(r"\s*\([^)]*\)\s*$", "", seg).strip(" .,;:")
@@ -119,6 +120,10 @@ def pairs():
     for letter in LETTERS:
         for e in entries(letter):
             for srd, it in examples(e["html"]):
+                if srd.lower() == it.lower() or re.match(r"come in it\b", it):
+                    continue                                  # Italian on both sides, or "as in Italian"
+                if " " not in srd and re.match(r"(per|di|da|in|a|con|su|tra|fra|vale)\b", it):
+                    continue                                  # a form with a fragment of the entry, not a translation
                 yield ["srd", srd, "it", it, "", "0", e["lemma"]]
 
 

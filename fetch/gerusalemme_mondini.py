@@ -2,7 +2,8 @@
 octave by octave by Tomaso Mondini, from vec.wikisource, aligned by stanza number with Tasso's Italian from
 it.wikisource ("Gerusalemme liberata", Firenze 1823 edition); the argument printed before each canto is a
 pair too. Only the cantos already transcribed are taken (I-III on 2026-12-15); rerun --download
-to add the others. Same method as gerusalemme_zeneize.py, whose helpers are reused. Run with --download first."""
+to add the others. Wikisource page numbers ("[p. 2 modifica]") and the closing "Il fine del ... Canto." are
+skipped and Cyrillic look-alike letters mapped back to Latin. Same method as gerusalemme_zeneize.py, whose helpers are reused. Run with --download first."""
 import gzip, re, sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from _tsvout import write
@@ -11,6 +12,9 @@ from gerusalemme_zeneize import IT, lines, offsets, parse, roman
 DATA = pathlib.Path(__file__).resolve().parents[2] / "data"
 VEC = ("primo secondo terzo quarto quinto sesto settimo ottavo nono decimo").split() + [
     "decimo " + x for x in "primo secondo terzo quarto quinto sesto settimo ottavo nono".split()] + ["vigesimo"]
+
+# Cyrillic letters the vec.wikisource transcription has in place of Latin ones (canto II)
+CYR = str.maketrans("пгЬаеорсхуіПГВАЕОРСХ", "nrbaeopcxyinrBAEOPCX")
 
 
 def download(raw):
@@ -33,6 +37,9 @@ def stanzas(fn):
     with or without a period (the first stanza of each Venetian canto is "I")."""
     out, head, cur = {}, [], None
     for l in lines(gzip.decompress(fn.read_bytes()).decode("utf-8").replace("\xad", "")):
+        l = l.translate(CYR)
+        if re.fullmatch(r"(\[p\. [^]]+ modifica\]\s*)+|Il fine del \w+ Canto\.", l):
+            continue  # page numbers and the closing line of the canto
         m = re.fullmatch(r"(\d+)\.?|([IVXLC]+)\.?", l)
         if m:
             cur = int(m[1]) if m[1] else roman(m[2])

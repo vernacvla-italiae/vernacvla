@@ -9,7 +9,8 @@ is the Calabrian of the Catanzaro area (Scerbo was from Marcellinara).
 The OCR of the headwords, printed in bold, is poor (Ahhentnre for Abbentare, Uossn for Uossu), so a pair
 is kept only when every letter 4-gram of the headword occurs in the Calabrian side of the other
 Calabrian sources in data/calabrese, and every 4-gram of the gloss in their Italian side; a final "n"
-after three letters is read as "u" (the OCR confuses them, Calabrian words do not end in -n). Glosses that
+after three letters is read as "u" (the OCR confuses them, Calabrian words do not end in -n), and headwords
+still ending in a consonant or in -ili (the OCR of -ilu, -itu) are dropped. Glosses that
 are grammatical notes or explanations are dropped, and so are idioms whose bracket explains rather than
 translates ("espressione di...", "si dice..."). The parable of the prodigal son in the appendix has no
 Italian text and is left out. clean=0, group = "scerbo-diz" or "scerbo-frasi".
@@ -22,7 +23,7 @@ UA = {"User-Agent": "VernacvlaItaliae/0.1 (https://github.com/vernacvla-italiae/
 IA = "ScerboDialettoCalabro"
 WORD = re.compile(r"[^\W\d_]+")
 NOTE = re.compile(r"^(?:v|cf|lat|gr|sic|nap|fr|sp|pl|plur|dim|accr|pegg|vedi|voce|forma|particella|usat|detto|"
-                  r"si dice|parola|termine|lo stesso|specie|sorta|nome|agg|avv|prep|cong|sost|rifl|intr|tr)\b|-$")
+                  r"si dice|parola|termine|imperativo|participio|infinito|lo stesso|specie|sorta|nome|agg|avv|prep|cong|sost|rifl|intr|tr)\b|-$")
 EXPL = re.compile(r"\b(?:espressione|esclamazione|imprecazione|maniera|si dice|detto|cioè|in frasi|in segno|"
                   r"toscano|seguendo|col verbo)\b|[=:;]")
 
@@ -93,7 +94,7 @@ def phrases(text):
     t = t.split("pensi.", 1)[-1]
     for seg in re.split(r"\s[—-]+\s|—", t):
         m = re.fullmatch(r"\s*([^()]+?)\s*\(([^()]+)\)\s*[!?.]?\s*", seg)
-        if m and not EXPL.search(m.group(2)) and not re.search(r"[=:;«/]", m.group(1)):
+        if m and not EXPL.search(m.group(2)) and not re.search(r"[=:;«/]|^Dio ne", m.group(1)):
             yield m.group(1).strip(" ,"), m.group(2).strip(" ,")
 
 
@@ -105,7 +106,7 @@ def pairs(text, cal, ita):
         gl = gl.replace("’", "'")
         if (2 < len(gl) and len(gl.split()) <= 5 and not NOTE.search(gl) and gl[0].islower()
                 and re.fullmatch(r"[^\W\d_]+(?:['\s][^\W\d_]+)*", gl) and len(gl.split()[-1]) > 2
-                and good(hw, cal) and good(gl, ita)):
+                and not re.search(r"ili$|[^aeiouàèéìòóù']$", hw) and good(hw, cal) and good(gl, ita)):
             yield "scerbo-diz", hw, gl
     for d, it in phrases(text):
         if good(d, cal) and good(it, ita):

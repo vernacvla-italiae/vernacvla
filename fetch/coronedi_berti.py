@@ -9,9 +9,12 @@ Bolognese phrase with the literal rendering, which follows its words. Headwords 
 speech), cross references ("— V. ...") and paragraphs that continue a previous one are left out,
 and so are the pairs the OCR damaged (digits or stray marks in the Bolognese, the next headword
 in the Italian), explanations instead of renderings ("dicesi", "vale", "cioè"), Italian sides of
-one word, pairs whose sides differ in length more than 4 times and pairs with a word read only
-once in the book (and, for the Italian, fewer than 3 times in the other sources of data/), which
-is most often misread. The OCR still has errors, so the pairs are marked as not clean.
+one word (after cutting the Italian at the first ", " before a capital, which opens a synonym),
+Italian sides more than 3 times longer than the phrase, pairs whose sides differ in length more
+than 4 times and pairs with a word read only once in the book (and, for the Italian, fewer than 3
+times in the other sources of data/), which is most often misread. The misreadings that recur
+("dia" for "dla", "eh'" for "ch'", "air" for "all'", "dì" for "di", "Slare" for "Stare") are
+corrected. The OCR still has errors, so the pairs are marked as not clean.
 """
 import collections, json, os, re, sys, urllib.request
 
@@ -55,7 +58,7 @@ def pairs(text):
         if POS.search(left) or re.match(r"[VK]\.|metaf|In |Detto|E in|Lo stesso|Vale|Si dice", right):
             continue
         right = re.sub(r"^(?:[»'\s]|[Pp]rov\.|[Mm]etaf[.,]|[Ff]ig\.|[Pp]er metaf\.)+", "", right)
-        right = re.split(r" — | = |\(|;|\. (?=[A-Z])|:", right)[0].strip(" .,:»'")
+        right = re.split(r" — | = |\(|;|\. (?=[A-Z])|:|\s*,\s+(?=[A-ZÈÉ])", right)[0].strip(" .,:»'")
         left = left.strip(" .,:")
         nl, nr = len(WORD.findall(left)), len(WORD.findall(right))
         if not (2 <= nl <= 30 and 1 <= nr <= 40) or not left[:1].isupper() or left.isupper():
@@ -64,7 +67,7 @@ def pairs(text):
             continue
         if HEAD.search(left) or BADTEXT.search(left) or BADREF.search(right) or MIXED.search(left + " " + right):
             continue
-        if nr < 2 or max(nl, nr) > 4 * min(nl, nr) or right.endswith("-"):
+        if nr < 2 or max(nl, nr) > 4 * min(nl, nr) or len(right) > 3 * len(left) or right.endswith("-"):
             continue
         yield left, right
 
@@ -80,10 +83,27 @@ def misread(s, italian=False):
     return any(freq[w] < 2 and (not italian or lexicon[w] < 3) for w in ws)
 
 
+# phrases whose Italian is cut or belongs to another phrase (found by reading a sample)
+MISALIGNED = {"Meters la bócca in savóur", "Deint longh e dar", "Tgnir d' oc' on"}
+
+
+def mend(a, b):
+    """Systematic OCR misreadings: "dla" read "dia", "ch'" read "eh'", "all'" read "air", "di" read "dì"."""
+    a = re.sub(r"\bdia\b", "dla", a)
+    a, b = (re.sub(r"\b([Ee])h'", lambda m: "Ch'" if m.group(1) == "E" else "ch'", s) for s in (a, b))
+    b = re.sub(r"\b([Aa])ir ", r"\1ll'", b)
+    a, b = (re.sub(r"\bSla(re?)\b", r"Sta\1", s) for s in (a, b))
+    b = re.sub(r"(?<!\bil )(?<!\bun )(?<!\bbuon )(?<!\bogni )(?<!\bal )(?<!\bin )\bdì\b", "di", b)
+    return a, b
+
+
 seen, rows = set(), []
 for v, t in zip(VOLS, texts):
     for a, b in pairs(t):
         if misread(a) or misread(b, True):
+            continue
+        a, b = mend(a, b)
+        if a in MISALIGNED:
             continue
         if (a, b) not in seen and a.lower() != b.lower():
             seen.add((a, b))

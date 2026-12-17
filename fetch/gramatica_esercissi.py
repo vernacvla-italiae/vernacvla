@@ -37,6 +37,10 @@ def exercises(text):
     return out
 
 
+# typos of the Italian page, checked against the Piedmontese of the solutions
+TYPOS = {"La zuppa cuore al": "La zuppa cuoce al", "codfa": "coda", "Ha ricevuto un mazzo": "Ho ricevuto un mazzo",
+         "gli tocca-": "gli tocca"}
+
 it, pms = exercises(pages["it"]), exercises(pages["pms"])
 rows = []
 for n in sorted(it):
@@ -45,5 +49,7 @@ for n in sorted(it):
         print(f"exercise {n}: {len(a)} it, {len(b)} pms, skipped", file=sys.stderr)
         continue
     for x, y in zip(a, b):
+        for bad, good in TYPOS.items():
+            x = x.replace(bad, good)
         rows.append(("pms", y, "it", x, "", 0, f"es{n}"))  # training only: clean pairs would change the test sets
 write(OUT, rows)

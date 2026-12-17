@@ -8,9 +8,15 @@ Each entry is a paragraph "Piedmontese. - Italian. — explanation" ("Andé 'n b
 bestia. — Incollerirsi forte."); the pair is the Piedmontese before the first spaced hyphen and the
 Italian up to the long dash. Entries without the hyphen (a few, where the OCR lost it) are left out.
 Gentile's Italian is the Italian phrase of the same sense, often word for word. The OCR misreads
-some Piedmontese letters (ü as ii, ë as e): clean=0, group = initial letter of the entry.
+some Piedmontese letters (ü as ii, l' as V, parèj as paid, o as 0: these are fixed; ë as e); entries with OCR
+junk (brackets, slashes, unbalanced parentheses, stray digits, a colon or a lone consonant inside the phrase, "ii")
+or an Italian cut short are left out, and so are the fragments of 1-2 words; Gentile's remarks after the Italian (a
+second sentence, a clause after a semicolon or colon, a gloss in parentheses, a trailing "ecc.") are removed. Last,
+an entry is kept only if every Piedmontese word occurs in the other Piedmontese sources of data/ (and every Italian
+word in their Italian side), which drops most of the remaining misread words: run it after them. clean=0, group =
+initial letter of the entry.
 """
-import gzip, os, re, sys, urllib.request
+import collections, csv, gzip, os, re, sys, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _tsvout import data_dir, write
 
@@ -68,6 +74,35 @@ def paragraphs():
     return out
 
 
+C = "bcdfghjlmnpqrstvz"
+
+
+def fix_pms(t):
+    """OCR of the Piedmontese: l' read as V, ü as ii, 0 for the conjunction o, parèj read as paid."""
+    t = re.sub(r"(?<=[\s(])V(?=[aeiouàèéìòóùh]\w*)(?!(?:ia|el|ilaneuva)\b)", "l’", t)
+    t = re.sub(rf"(?<=[{C}{C.upper()}])ii(?=[{C}])", "ü", t)
+    t = re.sub(r"(?<!\.)\.\.(?!\.)", ".", t.replace("’’", "’"))
+    return re.sub(r"\bpaid\b", "parèj", re.sub(r"(?<=\s)0(?=\s)", "o", t))
+
+
+def fix_it(t, pms):
+    """Gentile's remarks after the Italian phrase, and l' read as T in the middle of it."""
+    t = re.sub(r"\s*\([^)]*(?:toscani|intendi|dice |s’intende|Inventato|\d)[^)]*\)", "", t)
+    if "(" not in pms:
+        t = re.sub(r"\s*\([^)]*\)", "", t)                    # a gloss: "(melatamente, lusinghevolmente)"
+    if not re.search(r"\becc\.", pms):
+        t = re.sub(r",?\s*\becc\.?$", ".", t)
+    t = re.sub(r"^Ohe\b", "Che", t.replace("C’hi ", "Chi ").replace("C'hi ", "Chi "))
+    t = re.sub(r"(?<=\s)[TPFb](?=(?:innocente|almanacco|orso|acine|ura|orecchio|aria|uva|acqua|argento|arrosto|un|asino"
+               r"|inverno|operaio)\b)", "l’", t)
+    t = re.sub(r"(?<=[a-zàèéìòù]{3}[.:])\s+[A-Z].*", "", t)      # a second sentence: an explanation
+    if ";" not in pms:
+        t = re.sub(r";.*", ".", t)
+    if ":" not in pms:
+        t = re.sub(r"\s*:.*", ".", t)
+    return re.sub(r"(?<!\.)\.\.(?!\.)", ".", " ".join(t.split()).strip(" ,"))
+
+
 rows = []
 for p in paragraphs():
     p = p.replace(" ■ ", " - ")
@@ -85,9 +120,39 @@ for p in paragraphs():
     pms = re.sub(r"^\(\w\)\s*", "", pms)
     pms = re.sub(r"[’'`]\s?[Z7]\b|(?<=\s)7(?=\s)", "’l", pms).replace("^", "").strip(" ,;")
     it = it.replace("^", "")
-    if "—" in pms or COMMENT.match(it) or not it[:1].isupper():
+    pms = fix_pms(pms)
+    it = fix_it(it, pms)
+    if "—" in pms or COMMENT.match(it) or not it[:1].isupper() or it.startswith("I toscani"):
         continue
+    if re.search(r"[{}\[\]/\\|<>]", pms + it) or pms.count("(") != pms.count(")") or it.count("(") != it.count(")"):
+        continue                           # OCR junk
+    if re.findall(r"\d+", pms) != re.findall(r"\d+", it):
+        continue                           # footnote calls, digits read for letters
+    if not re.search(r"[.!?»)]$", it) and len(it) < 0.5 * len(pms):
+        continue                           # cut short
     if not 1 <= len(pms.split()) <= 30 or not 1 <= len(it.split()) <= 35:
         continue
+    if any(len(x.split()) <= 2 and len(re.sub(r"\W", "", x.split()[-1])) <= 2 for x in (pms, it)):
+        continue                           # a fragment cut short: "Fè pa. - Far pa."
+    if re.search(r"\w:\w|ii|\w\.\s[a-zàèéìòù]|(?<=\s)[A-Z](?=\s)|(?<!\S)[b-df-hj-np-tv-zìíî](?!\S)", pms + " " + it):
+        continue                           # misread letters: "i:n", "Esii", "la. mala", "un P punta", "ani f eui"
     rows.append(("pms", pms, "it", it, "", 0, pms[:1].upper()))
+
+
+def words(s):
+    return re.findall(r"[^\W\d_]+", s.lower().replace("’", "'"))
+
+
+# A word misread by the OCR is rarely a word: keep only the entries whose every Piedmontese word occurs in the
+# other Piedmontese sources of data/ (and every Italian word in their Italian side).
+csv.field_size_limit(1 << 30)
+lex = {"pms": set(), "it": set()}
+for f in (OUT.parent).glob("*/pairs.tsv"):
+    if f.parent != OUT:
+        for r in csv.DictReader(open(f, encoding="utf-8"), delimiter="\t", quoting=csv.QUOTE_NONE):
+            if r["lang"].startswith("pms"):
+                lex["pms"].update(words(r["text"]))
+                if r["pivot"] == "it":
+                    lex["it"].update(words(r["ref"]))
+rows = [r for r in rows if set(words(r[1])) <= lex["pms"] and set(words(r[3])) <= lex["it"]]
 write(OUT, rows)

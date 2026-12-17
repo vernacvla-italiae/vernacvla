@@ -8,11 +8,11 @@ Each poem is printed in dialect, then in Italian as one paragraph whose lines ar
 ("Quei sogni! mietuti perdutamente / quando il sole: una girandola di luce / ..."), mostly the
 author's own version, then in English verse. The dialect lines are paired with the Italian segments
 one to one when their numbers are equal, otherwise aligned in order on letter trigrams keeping only
-confident one-to-one links (as in poetidelparco.py); the English lines are paired with the dialect
-lines only when the two have the same number of lines. Only the poets of Apulia and Calabria are
+confident one-to-one links (as in poetidelparco.py). The English versions are left out: being
+rhymed or run on, they shift against the dialect lines even when the counts are equal. Only the poets of Apulia and Calabria are
 taken; the code of each comes from the poet's town (POETS below: Salentine towns sal, the other
 Apulian ones apu, Calabria cal). group = poet surname.
-clean=0 (literary verse; the English versions are free).
+clean=0 (literary verse).
 
 --download fetches the PDFs, keeps only their text (pdftotext -layout) gzipped in raw/, and deletes them.
 """
@@ -210,11 +210,8 @@ for b in BOOKS:
         else:
             pairs = [(x, y) for x, y in align(dia, segs) if good(x, y) and sim(x, y) < 0.9]
         rows += [(lang, x, "it", y, "", 0, group) for x, y in pairs]
-        if len(eng) == len(dia):                      # only if the verses look line for line
-            ends = lambda t: t.rstrip(" )»”\"'")[-1:] in ".;?!:"
-            same = sum(0.5 <= len(x) / max(len(y), 1) <= 2 and ends(x) == ends(y) for x, y in zip(dia, eng))
-            if same >= 0.8 * len(dia):
-                rows += [(lang, x, "en", y, "", 0, group) for x, y in zip(dia, eng)]
+        # the English versions are not used: they are rhymed or run on, and even with as many lines
+        # they often shift by half a line or a line against the dialect
 os.makedirs(D, exist_ok=True)
 counts = write(D, rows)
 print(sum(counts.values()), "pairs ->", os.path.join(D, "pairs.tsv"))

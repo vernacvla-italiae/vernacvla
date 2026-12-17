@@ -8,18 +8,19 @@ parallel to Boccaccio's text in boccaccio.txt as Papanti printed it).
 The versions come from the OCR of the scan on the Internet Archive (iparlariitalian00unkngoog, hOCR, with
 the size of every line): a version starts at a line in body type headed by the town in capitals and a dash
 ("BARI — Te digghe, ..."), the notes and the translator's name are in smaller type and are left out, and the
-sections ("PROVINCIA DI TERRA DI BARI", "CORSICA") give the province. Where wikisource.org has the version
-(about 110, mostly northern, "Novella IX della Giornata I del Decamerone ..."), its transcription replaces
-the OCR and the pairs are clean; the OCR ones are not (clean=0). Each town goes to a code by its province,
-with the exceptions in TOWN; versions outside our varieties (Tuscan, Francoprovençal, Albanian, Walser,
-Romansh, the old Salviati texts...) are left out.
+sections ("PROVINCIA DI TERRA DI BARI", "CORSICA") give the province; a town heading the OCR missed, left
+inside the text of the previous version ("... corona. lÀDEBNO — Doca"), starts a version of its own. Where
+wikisource.org has the version (67 transcriptions, mostly northern, "Novella IX della Giornata I del
+Decamerone ..."; 58 match an OCR version), its transcription replaces the OCR text. Each town goes to a
+code by its province, with the exceptions in TOWN; versions outside our varieties (Tuscan, Francoprovençal,
+Albanian, Walser, Romansh, the old Salviati texts...) are left out.
 
 Each version is split into clauses (at . ; : ! ?) and the clauses are aligned in order with the 8 segments of
 Boccaccio's text, a group of clauses with one to three segments, on length and shared letter trigrams; each
-group gives a pair with the modern Italian of its segments. The whole novella is also written as one pair per
-version in docs.tsv. The pairs go to training only, with clean=0 also for the Wikisource versions (docs.tsv
-keeps the flag): build.py draws validation and test from the clean pairs, and these would change the test
-sets of many varieties. --download fetches the hOCR (kept
+group gives a pair with the modern Italian of its segments, unless their length ratio is outside 0.4-2.5.
+The whole novella is also written as one pair per version in docs.tsv. The pairs go to training only, with
+clean=0 also for the Wikisource versions (docs.tsv keeps the flag): build.py draws validation and test from
+the clean pairs, and these would change the test sets of many varieties. --download fetches the hOCR (kept
 gzipped) and the Wikisource pages into raw/, one request a second.
 """
 import difflib, gzip, html, json, math, os, re, sys, time, unicodedata, urllib.parse, urllib.request
@@ -223,8 +224,9 @@ TOWN = [  # (pattern on the town as the OCR reads it, code or None); checked bef
     (r"NOTI LIG|NOVI LIG|GAVI|OBME|ORMEA|TENDA", "lij"), (r"VOGHERA|BOBBIO", "eml"), (r"CREMA", "lmo_east"),
     (r"NOVARA|CASTELLETTO|DOMODOSSOLA|CEFPOMO|CEPPOMO|MAGGIORA", "lmo"),
     (r"MA[RB]+[AÀ]DI|PALAZZ?UOLO|FI[RB]ENZUOLA|XODIGL|MODIGL|BOCCA SAN C|ROCCA SAN C|SANT' AGATA", "eml"),
-    (r"PONTREMOLI", "eml"), (r"CADORE|AURONZO|P[AÀ]DOLA|V[OÓ]DO|ZOLDO|IGOBDO|AGORDO|LIVINAL", "lld_misc"),
+    (r"PONTREMOLI", "eml"), (r"CADORE|AURONZO|P[AÀ]DOLA|V[OÓ]DO|ZOLDO|IGOBDO|AGORDO|^l?[O0I1]{1,2}[BR]DO$|LIVINAL", "lld_misc"),
     (r"CLE8|CLES|CORREDO|FONDO|TU[EÈ]NO", "lld_misc"), (r"MO[EÈ]NA|FASSA", "lld_fassan"),
+    (r"POLESINE|SACILE|^CILE$", "vec"),               # Badia Polesine is not Badia; Sacile writes Venetian
     (r"UDALBIGO|ULDARICO|ULRICO", "lld_gherd"), (r"MAR[EÉ]O|HAB[EÉ]O|LA VALLE|BADIA 1|^BADIA$|CO[BR]YARA|CORVARA", "lld"),
     (r"PORDENONE|TRIESTE", "vec"),
 ]
@@ -340,7 +342,9 @@ def main():
         kept[v["code"], v["clean"]] += 1
         docs.append((v["code"], v["text"], "it", " ".join(ita), "", v["clean"], g))
         for a, b, i, j in beads:
-            rows.append((v["code"], " ".join(clauses[a:b]), "it", " ".join(ita[i:j]), "", 0, g))
+            x, y = " ".join(clauses[a:b]), " ".join(ita[i:j])
+            if 0.4 <= len(x) / len(y) <= 2.5:            # a group much longer or shorter is misaligned
+                rows.append((v["code"], x, "it", y, "", 0, g))
     for name, rr in (("pairs.tsv", rows), ("docs.tsv", docs)):
         with open(os.path.join(D, name), "w", encoding="utf-8") as f:
             f.write("lang\ttext\tpivot\tref\tsplit\tclean\tgroup\n")

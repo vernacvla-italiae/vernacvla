@@ -13,7 +13,9 @@ of "dla", is corrected. Ercolani marks the voiced and voiceless s and z with dia
 Romagnol sides that look Italian (no word unknown to the Italian side of the other sources of data/, or a word in
 -o) and pairs with misread words (a Romagnol word of 3 letters or more read only once in the book, or more than one
 Italian word read fewer than 3 times in the book and in the Italian side of the other sources, none in a rendering
-of 1 to 3 words) are left out. The OCR has errors, so the pairs are not clean; group is the headword.
+of 1 to 3 words) are left out. A second rendering run on without punctuation ("Tramonto Ponente") and the fragments
+of the next entry are cut off the Italian, and pairs whose Italian holds Romagnol forms (unknown accented words: the
+other half of a proverb) are left out. The OCR has errors, so the pairs are not clean; group is the headword.
 """
 import collections, gzip, re, sys, pathlib, urllib.request
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
@@ -40,6 +42,36 @@ STOP = re.compile(r"^(?:P[Il1]\.|F\.|Prt\.|\(|[A-Z]{3,5}$|\d+$)")
 NOT_IT = re.compile(r"(?:V|Vedi|Vale|Modo|Si dice|Dicesi|Detto|Lo stesso|Cioè|Sorta|Specie|Per dire|Alla lettera|"
                     r"Più|Anche|Usato|Termine|Voce|Così|Lat|It|Prov)\b")
 ACC = re.compile(r"[àèéìòóùÀÈÉÌÒÓÙ]")
+FUNC = set("di da a in con su per tra fra o od e ed il lo la i gli le l un uno una del dello della dei degli delle "
+           "al allo alla ai agli alle dal dalla dai nel nella nei sul sulla come che non san santo santa".split())
+
+
+def tidy(a, b, lexicon):
+    """The first rendering of the Italian side b, or None: b is cut where a capital opens a second rendering after a
+    word that is not an article or a preposition (unless the Romagnol side a has proper nouns, capitals inside), and
+    trailing fragments of the next entry (short or accented words unknown to the Italian lexicon) are dropped."""
+    if not re.search(r"[\s'’][A-ZÀ-Ý]", a):
+        m = re.search(r"\b([^\W\d_]+)\s+['’]?\s*[A-ZÀ-Ý]", b)
+        while m and m[1].lower() in FUNC:
+            m = re.compile(r"\b([^\W\d_]+)\s+['’]?\s*[A-ZÀ-Ý]").search(b, m.end() - 1)
+        if m:
+            b = b[:m.start(1) + len(m[1])]
+    ws, cut = b.split(), False
+
+    def junk(t):
+        ws = WORD.findall(t)
+        return all(lexicon[w.lower()] < 3 and (len(w) <= 4 or ACC.search(w[:-1])) for w in ws)
+    while len(ws) > 1 and junk(ws[-1]):
+        ws.pop()
+        cut = True
+    if cut and "".join(WORD.findall(ws[-1])).lower() in FUNC - {"che", "non", "un", "uno", "una", "su"}:
+        return None
+    wb = WORD.findall(" ".join(ws))
+    if any(ACC.search(w[:-1]) and lexicon[w.lower()] < 3 for w in wb):
+        return None                                   # a Romagnol form: the half of a proverb or the next entry
+    if len(wb) >= 2 and not any(lexicon[w.lower()] >= 3 for w in wb if len(w) >= 3):
+        return None
+    return " ".join(ws).strip(" ,'")
 
 
 def fix(s):
@@ -94,7 +126,10 @@ def pairs(text, lexicon):
     freq = collections.Counter(w.lower() for w in WORD.findall(fix(text)))
     for head, seg in segments(text):
         for a, b in split(seg):
-            if NOT_IT.match(b) or not a[:1].isupper() and a[:1] not in "'":
+            if NOT_IT.match(b) or not a[:1].isupper() and a[:1] not in "'" or re.search(r"\bsignifica\b", a):
+                continue
+            b = tidy(a, b, lexicon)
+            if not b:
                 continue
             wa, wb = WORD.findall(a), WORD.findall(b)
             if not (2 <= len(wa) <= 20 and 1 <= len(wb) <= 20) or len(wb) == 1 and len(b) < 4:

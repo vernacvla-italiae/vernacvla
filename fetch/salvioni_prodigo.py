@@ -1,5 +1,5 @@
 """Parable of the Prodigal Son (Luke 15:11-32) in 14 Friulian versions (Udine, Aviano, Cordenons, Talmassons,
-Ampezzo, Luint, Lauco, Ligosullo, Sutrio, Pontebba, Gorizia and three without a place), from C. Salvioni, Versioni
+Ampezzo, Luint (two), Lauco, Ligosullo, Sutrio, Pontebba, Gorizia and two without a place), from C. Salvioni, Versioni
 friulane della Parabola del Figliuol Prodigo tratte dalle carte Biondelli (1913), OCR of the PHAIDRA (Padova) scan
 on the Internet Archive, aligned by verse number with the Diodati 1885 and the KJV.
 
@@ -10,7 +10,7 @@ numbered 11 to 32; a verse runs until the next number in sequence, so that footn
 heads, page numbers, signatures in capitals) in between are dropped, and footnote calls (a lone digit) and the
 editor's queries ("[?]") and notes ("[o alt]", "(NB. ...") are removed, "1'" is read as "l'"; a verse much longer
 than the Italian (a footnote run in) is left out. The two Luint versions (VIII and IX) are told apart by their
-subheading (ceto civile, popolo).
+subheading (ceto civile, popolo); the translator's signature after verse 32 is dropped.
 The Bible texts are read from the ebible.org files of comuni/biondelli-figliol-prodigo/raw (run
 fetch/biondelli_figliol_prodigo.py --download first). The OCR has some errors, so the pairs are not clean; group is
 the version.
@@ -60,7 +60,11 @@ def versions():
         if sub and cur == {}:
             name += f" ({sub[1]})"
             continue
-        if cur is None or not line:
+        if cur is None:
+            continue
+        if not line:
+            if nxt == 33 and re.search(r"[.!?]$", cur[32].rstrip(" _")):    # the parable ends: a signature follows
+                cur[32], nxt = cur[32].rstrip(" _"), 34
             continue
         m = re.match(r"^(\d{2})\s*[.,]\s*(.*)", line)
         if m and int(m[1]) == nxt:

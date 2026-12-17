@@ -12,8 +12,13 @@ in a short line of a table) and runs over the next lines of its column, and the
 examples of the two columns that start at the same height are paired. The Bellunese side is told
 from the Italian by function words and endings (Bellunese drops final vowels); pairs where the
 two sides do not differ clearly are left out. Only the grammar part (before page 70) is used, and pairs
-of more than 30 words (prose) or with headings are left out. The OCR has errors, so the pairs
-are not clean; group is the page.
+of more than 30 words (prose) or with headings are left out. In the verb tables the tense label
+that runs into the Italian ("Erano coloro? perfetto") and stray endings of the Bellunese (" o", a
+lone word after the full stop) are removed, "Clic"/"Cho" is read as "Che", and a table line is
+dropped when it holds two clauses or two persons (two lines merged) or when its person differs from
+that of the Italian (the subjunctive of page 33 lost a line, so the rows below are shifted); an
+example whose Italian ends in a preposition or an article (cut short) is dropped too. The OCR has
+errors, so the pairs are not clean; group is the page.
 """
 import gzip, html, re, sys, pathlib, urllib.request
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
@@ -78,6 +83,30 @@ def belluneseness(s):
     return n
 
 
+PERS_B = {"mi": 1, "ti": 2, "te": 2, "el": 3, "al": 3, "'l": 3, "lu": 3, "noi": 4, "oi": 5, "i": 6, "lori": 6}
+PERS_I = {"io": 1, "tu": 2, "egli": 3, "ella": 3, "lui": 3, "noi": 4, "voi": 5, "coloro": 6, "essi": 6}
+
+
+def persons(s, table):
+    return [table[w] for w in re.findall(r"'?[^\W\d_]+", s.lower()) if w in table]
+
+
+def fix(a, b):
+    """Tidy a table line or an example (a Bellunese, b Italian); None when it is to be dropped."""
+    a = re.sub(r"^(?:Clic|Clio|Cho)\b[;,]?", "Che", a)
+    b = re.sub(r"^(?:Clic|Clio|Cho)\b[;,]?", "Che", b)
+    b = re.sub(r"\s+(?:(?:im)?perfetto|presente|futuro|passato|ini per fello)$", "", b)
+    a = re.sub(r"(?<=[.!?])\s+[^\s.]{1,6}\.?$|,?\s+o$", "", a)
+    if re.search(r"\s(?:di|da|de|a|ad|al|il|la|lo|le|un|una|del|della|con|per|in|e|ed|o)$", b):
+        return None
+    if len(a.split()) <= 10 and not re.search(r"[.!]$", a):     # a line of a verb table
+        pa, pb = persons(a, PERS_B), persons(b, PERS_I)
+        if len(re.findall(r"\b(?:Che|Clic|Clio|Cho)\b", a)) > 1 or len(set(pa)) > 1 \
+                or pa and pb and pa[0] != pb[0]:
+            return None
+    return a, b
+
+
 xml = gzip.open(RAW, "rt", encoding="utf-8").read()
 rows = []
 for pn, page in enumerate(re.findall(r"(?s)<OBJECT.*?</OBJECT>", xml)):
@@ -104,5 +133,6 @@ for pn, page in enumerate(re.findall(r"(?s)<OBJECT.*?</OBJECT>", xml)):
             a, b = b, a
         if belluneseness(a) - belluneseness(b) < 2 or a.lower() == b.lower():
             continue                    # no sign of which side is Bellunese
-        rows.append(("vec", a, "it", b, "", 0, f"p{pn}"))
+        if fix(a, b):
+            rows.append(("vec", *fix(a, b)[:1], "it", fix(a, b)[1], "", 0, f"p{pn}"))
 write(D, rows)

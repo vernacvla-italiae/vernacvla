@@ -11,8 +11,9 @@ labelled dialect or Italian by counting function words of the two (il, che, non,
 nun, cchiù, ca... and the elided forms in an apostrophe); leaves with both, of comparable length, have the
 paragraphs of the dialect columns aligned with those of the Italian columns (Gale-Church, paragraphs then
 sentences, fetch/_align.py). A pair is kept when at least a quarter of the 3-letter word prefixes of the
-shorter side recur on the other side (dialect and Italian share most stems; misaligned pairs do not) and the
-lengths are within a factor 2. Where the book gives a second, phonetic transcription of the dialect it is
+shorter side recur on the other side (dialect and Italian share most stems; misaligned pairs do not), the
+lengths in characters are within 0.7-1.4, neither side ends in a hyphen (cut at a column end), the Italian
+ends in a sentence mark and neither side has 3 or more stray OCR tokens (1’, r°, #). Where the book gives a second, phonetic transcription of the dialect it is
 used only if there is no ordinary one, and blocks whose lines alternate the two
 spellings are dropped. The OCR keeps some noise; clean=0, group = leaf.
 """
@@ -73,6 +74,14 @@ def label(text):
     return None
 
 
+END = tuple(".!?»:;…")
+
+
+def noise(t):
+    """Stray OCR tokens (1’, r°, 1°, I, #, €) between words: left by the interleaved phonetic lines."""
+    return len(re.findall(r"(?<=\s)(?:\d+[’'°]?|\w°|[A-HJ-Z]|I(?=\s+[a-zà-ú])|[^\w\s«»\"'’‘“”(),.;:!?…—–-]+)(?=\s)", t))
+
+
 def prefixes(t):
     return {w[:3] for w in re.findall(r"\w+", t.lower()) if len(w) >= 3}
 
@@ -109,7 +118,8 @@ def pairs(leaves):
         for a, b in align_text(d, i):
             pa, pb = prefixes(a), prefixes(b)
             if len(pa) >= 2 and len(pb) >= 2 and len(pa & pb) / min(len(pa), len(pb)) >= 0.25 \
-                    and 0.5 <= len(a) / len(b) <= 2:
+                    and 0.7 <= len(a) / len(b) <= 1.4 and not a.endswith("-") and not b.endswith("-") \
+                    and b.rstrip("”\"’')").endswith(END) and noise(a) < 3 and noise(b) < 3:
                 yield n, a, b
 
 

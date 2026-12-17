@@ -9,8 +9,12 @@ come uno specchio. — ..."). The pair kept is a segment between dashes that sta
 headword (its first letters) with the segment that follows it, cut at the first full stop, semicolon, colon or
 bracket. Labels ("V.", "Metaf.", "Prov.") on the Italian side, Bolognese sides with words ending in -o or -e (an
 Italian sentence: Bolognese drops these vowels) and pairs with misread words are left out: a Bolognese word of 3
-letters or more read only once in the book, or more than one Italian word read fewer than 3 times in the book and
-in the Italian side of the other sources of data/ (none in a rendering of 1 to 3 words). The OCR has errors, so the
+letters or more read only once in the book, or an Italian word never found in the Italian side of the other sources
+of data/, or one read fewer than 3 times there and ending in a consonant or an accented vowel ("Acer", "ligà": a
+misreading, or Bolognese on the Italian side). Italian sides listing variants ("Affissare e Affisare Affiggere") or
+with a letter after an elision ("un' a faccia") or a word without vowels ("fw"), and Bolognese words with an ending the dialect has not ("sbusamd",
+"fignr", "fets", "ligd") are also left out. Systematic misreadings are mended first (mend()), and Bolognese sides with 2 or more of "il", "della",
+"nella", "che" (Italian) are left out. The OCR has errors, so the
 pairs are not clean; group is the headword.
 """
 import collections, gzip, re, sys, pathlib, unicodedata, urllib.request
@@ -60,10 +64,38 @@ def candidates(text):
                 i += 1
 
 
+OCR = [(r"\beh'", "ch'"), (r"\bdia\b", "dla"), (r"\beun\b", "cùn"), (r"\bdèi\b", "dèl"), (r"\bÀi\b", "Al")]     # misreadings of the Bolognese side
+ITFUNC = {"il", "della", "nella", "che"}
+BAD_BOL = re.compile(r"[^aeiouàèéìòóùíúnrl'\W]d$|gnr$|t[sz]$|^vn$")   # endings and words Bolognese has not (misread)
+VARIANTS = re.compile(r"\b(?:e|ed|ed anche)\s+[A-Z]|re\s+[A-Z]|\w'\s+[a-z]\b")  # "Affissare e Affisare Affiggere", "un' a"
+
+
+def mend(s, bolognese):
+    """Systematic misreadings ("V oste" for "l'oste", and on the Bolognese side "eh'" for "ch'", "dia" for "dla",
+    "eun" for "cùn", "dèi" for "dèl"), spaces before commas, and the commentary after the Italian rendering (", vale ...",
+    ", dice il Magalotti", ", ma meglio ...", ", avv", a trailing ", v")."""
+    s = re.sub(r"\s+,", ",", re.sub(r"\bV\s+(?=\w)", "l'", s))
+    if bolognese:
+        for a, b in OCR:
+            s = re.sub(a, b, s)
+    else:
+        s = re.split(r",\s*(?:vale|cioè|dice|detto|ma meglio)\b", s)[0]
+    return re.sub(r"(?:,\s*(?:avv|agg|\w{1,2})|,?\s+(?:figurat|ironicam))+$", "", s).strip(" ,")
+
+
 def pairs(text, lexicon):
     text = re.sub(r"(\w)[-¬]\s*\n\s*(\w)", r"\1\2", text)              # words cut at the end of a line
     freq = collections.Counter(w.lower() for w in WORD.findall(text))
     for b, it, head in candidates(text):
+        b, it = mend(b, True), mend(it, False)
+        if sum(w.lower() in ITFUNC for w in WORD.findall(b)) >= 2:
+            continue                                                    # an Italian sentence
+        if any(lexicon[w.lower()] == 0 or lexicon[w.lower()] < 3 and w[-1] not in "aeiouAEIOU"
+               for w in WORD.findall(it) if len(w) >= 3):
+            continue                                                    # a misread or non-Italian word ("Acer", "ligà")
+        if VARIANTS.search(it) or any(len(w) > 1 and not re.search("[aeiouàèéìòù]", w.lower())
+                                      for w in WORD.findall(it)) or any(BAD_BOL.search(w) for w in WORD.findall(b.lower())):
+            continue
         nb, ni = len(WORD.findall(b)), len(WORD.findall(it))
         if not (2 <= nb <= 25 and 1 <= ni <= 30) or ni == 1 and len(it) < 4:
             continue

@@ -9,7 +9,10 @@ of each are taken between the title and "FINE", dropping page numbers, canto hea
 the OCR's decorative noise. The two lists of lines are aligned by dynamic programming on a similarity of
 letter trigrams (the version follows the poem line by line and shares many words with it), allowing an
 omitted or split line on either side; runs of one-to-one links are then cut into couplets, and a couplet is
-kept only if both its links are similar enough. The OCR has errors, so the pairs are marked as not clean.
+kept only if both its links are similar enough. The usual misreadings of the Calabrian (Uà for llà, echi for cchi,
+In and hi for lu, min for nun, ii or i! for a final u, ...) are corrected towards the words of the other Calabrian
+sources, and a couplet with more than 1 word in 5 outside that vocabulary (plus the poem's own words that come back
+at least 3 times) is dropped. The OCR still has errors, so the pairs are marked as not clean.
 """
 import gzip, json, re, sys, pathlib, unicodedata, urllib.request
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
@@ -80,6 +83,79 @@ def align(a, b):
     return links[::-1]
 
 
+OCR_JUNK = re.compile(r"[0-9^|<>■\\\[\]{}]|[a-z][A-Z]|[;:)(][a-z]")  # misread letters
+
+
+def mend(t):
+    """The two misreadings that are certain: 1' for l', and 0 / 1 for O / I at the start of a line."""
+    t = re.sub(r"(?<![\w'])1(?=\s?['’])", "l", t)
+    return re.sub(r"(^|/ |— )([01])(?= [A-Za-zÀ-ù])", lambda m: m[1] + "OI"[int(m[2])], t)
+
+WORD = re.compile(r"[^\W\d_]+")
+CLITIC = {"ne", "n", "nde", "le", "li", "lu", "la", "si", "ci", "vo", "fa", "nn"}
+# the OCR's usual confusions of single letters in this print: ii, n, i! for u, e for c, h for l, In and hi
+# for lu, rn for m; a misread word is replaced by the first candidate that is a known Calabrian word
+SUBS = [(r"nnn$", "nnu"), (r"^F(?=pe)", "P"), (r"^X", "N"), (r"^G", "C"), (r"il[iu]$", "iu"), (r"li$", "u"),
+        (r"mi$", "ni"), (r"mi$", "nu"), (r"([^aeiouàèìòùn])n$", r"\1u"), (r"nn$", "nu"), (r"ii", "u"),
+        (r"^e", "c"), (r"e", "c"), (r"c", "e"), (r"h", "l"), (r"li", "h"), (r"cb", "ch"), (r"rn", "m"), (r"n", "u"),
+        (r"u", "n"), (r"I", "l"), (r"!", "")]
+
+
+def vocabulary(data):
+    """Lower-case words of the other Calabrian sources (both sides: the Italian side brings the words the
+    Calabrian of this poem shares with Italian)."""
+    voc = set()
+    for f in (data / "calabrese").glob("*/pairs.tsv"):
+        if f.parent.name == "sisca-ciucciu":
+            continue
+        for l in f.read_text(encoding="utf-8").split("\n")[1:]:
+            c = l.split("\t")
+            if len(c) >= 4:
+                voc.update(w.lower() for w in WORD.findall((c[1] if c[0] != "grk" else "") + " " + c[3]))
+    return voc
+
+
+def fix_word(w, voc, own):
+    """voc: the words of the other sources; own: how often each word comes back in the poem."""
+    if w.lower() in voc:
+        return w
+    if len(w) >= 4 and re.search(r"(ii|i!)$", w):  # always a misread u ("munnii", "diventati!")
+        return w[:-2] + "u"
+    n = own.get(w.lower(), 0)
+    for pat, rep in SUBS:
+        for m in re.finditer(pat, w):
+            c = w[:m.start()] + m.expand(rep) + w[m.end():]
+            if c.lower() in voc or own.get(c.lower(), 0) > max(n, 2):
+                return c
+    return w
+
+
+def correct(c, t, voc, own):
+    """Letter-level correction of the Calabrian line c, with t its Italian line."""
+    c = re.sub(r"^[(']+\s?!?(?=hi\b)|\(\s?!(?=hi\b)", "", c)
+    c = re.sub(r"^hi\b", "Chi", c)
+    c = re.sub(r"\bUà\b", "llà", c)
+    c = re.sub(r"\b[ce]?ec?hi(?=ù)|\b[ce]?echi(?=o?\b)", "cchi", c)
+    c = re.sub(r"ehi", "chi", c)
+    c = re.sub(r"\bciuc(?:c?il[iu]|eiu|cin|ciii)\b", "ciucciu", c)
+    c = re.sub(r"\b(?:In|hi)\b", "lu", c)
+    c = re.sub(r"(?<=\w )Iu\b", "lu", c)
+    c = re.sub(r"\bmin\b", "nun", c)
+    c = re.sub(r"\bime\b", "nue", c)
+    c = re.sub(r"\bMin\b", "Nun", c)
+    if re.search(r"\bun[o']?\b", t) and not re.search(r"\bn[ua]\b", c):
+        c = re.sub(r"\bmi (?=(\w{3,}))", lambda m: m[0] if m[1] in CLITIC else "nu ", c, count=1)
+    if re.search(r"\bnon\b", t, re.I) and not re.search(r"\b[nN]u?n\b", c):
+        c = re.sub(r"\bmi (?=(?:me|te|se|ce|ne|lu|la|li|le|nde)\b)", "nun ", c, count=1)
+    c = re.sub(r"[^\W\d_]+!?(?=[\s,;.:]|$)", lambda m: fix_word(m[0], voc, own), c)
+    return re.sub(r"(?<=\w)!(?=[,;])", "", c)
+
+
+def misread(c, voc):
+    words = WORD.findall(c)
+    return sum(w.lower() not in voc for w in words) > len(words) / 5
+
+
 if __name__ == "__main__":
     data = data_dir()
     out = data / "calabrese" / "sisca-ciucciu"
@@ -96,15 +172,27 @@ if __name__ == "__main__":
     end_i = next(i for i, l in enumerate(text) if i > start_i and l.strip() == "FINE")
     cal, ita = verses(text[start_d + 1:end_d]), verses(text[start_i + 1:end_i])
     links = align(cal, ita)
-    rows, run = [], []
+    voc, own = vocabulary(data), {}
+    for l in cal:
+        for w in WORD.findall(l):
+            own[w.lower()] = own.get(w.lower(), 0) + 1
+    couplets, run = [], []
     for k, (i, j) in enumerate(links):
         if run and (i, j) != (run[-1][0] + 1, run[-1][1] + 1):
             run = []
         run.append((i, j))
         if len(run) == 2:
-            if min(sim(grams(cal[x]), grams(ita[y])) for x, y in run) >= MIN_SIM:
-                rows.append(("cal", " / ".join(cal[x] for x, _ in run), "it", " / ".join(ita[y] for _, y in run),
-                             "", 0, f"verse {run[0][0] + 1}"))
+            c, t = mend(" / ".join(cal[x] for x, _ in run)), mend(" / ".join(ita[y] for _, y in run))
+            if min(sim(grams(cal[x]), grams(ita[y])) for x, y in run) >= MIN_SIM and not OCR_JUNK.search(c + "\n" + t):
+                couplets.append((" / ".join(correct(mend(cal[x]), mend(ita[y]), voc, own) for x, y in run), t, run[0][0] + 1))
             run = []
+    # the words of the poem itself that come back at least 3 times are taken as Calabrian, then a couplet with
+    # more than 1 word in 5 outside the vocabulary is dropped as misread
+    freq = {}
+    for c, _, _ in couplets:
+        for w in WORD.findall(c):
+            freq[w.lower()] = freq.get(w.lower(), 0) + 1
+    voc |= {w for w, n in freq.items() if n >= 3}
+    rows = [("cal", c, "it", t, "", 0, f"verse {v}") for c, t, v in couplets if not misread(c, voc)]
     print(len(cal), "dialect lines,", len(ita), "Italian lines,", len(links), "links", file=sys.stderr)
     write(out, rows)

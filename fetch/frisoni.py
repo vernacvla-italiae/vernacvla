@@ -7,7 +7,8 @@ on the Internet Archive.
 In the Genoese-Italian part the senses of an entry are separated by "||" (which the OCR reads as
 "|j", "jj", "[|", ...), and a phrase is a sense written "Genoese phrase, Italian phrase", where a
 long dash stands for the headword ("Alsà ... || — o gommio, alzare il gomito"); the pair kept is the
-phrase with the first Italian rendering. Senses without the dash (definitions), phrases of one word,
+phrase with the first Italian rendering, after the Genoese variants that may come first ("— de forca,
+de galea, scampaforca"). Senses without the dash (definitions), phrases of one word,
 plurals ("— i") and grammatical notes are left out. The collection of proverbs at the end prints each
 Genoese proverb followed by its Italian equivalent, under a heading word ("Aegua."); a proverb is
 paired with the sentence after it when the first reads as Genoese and the second as Italian (their
@@ -50,6 +51,21 @@ POS = re.compile(r"\b(?:v|s|agg|avv|p|r|n|a|f|m|pl|plur|cong|prep|pron)\s?\.\s")
 BAD = re.compile(r"\bV\.|\bvedi\b|\(|\)|\d|[■|{}\[\]<>^*«»\"%$&#@~\\/=]|\bfig\b|\bmetaf")
 
 
+LIJ = re.compile(r"[^\W\d_]-[aoei]\b|nn-[ae]|x|éu|èu|ëu|æ", re.I)
+ITAW = {"è", "un", "che", "ma", "se", "si", "non", "il", "per"}
+FIRST = {"de", "do", "o", "ùn", "ûn", "ùnn-a", "co", "e", "pe", "in sciò", "in scià"}
+
+
+def variant(it, lij):
+    """A Genoese variant of the phrase instead of its Italian: Genoese letters, a Genoese article or
+    preposition at the start, or a short first word that the phrase has after its own first word
+    ("Caccia a minestra, a pasta")."""
+    ws = [w.lower() for w in re.findall(r"[^\W\d_]+(?:-[^\W\d_]+)?", lij)]
+    w = (re.findall(r"[^\W\d_]+(?:-[^\W\d_]+)?", it.lower()) or [""])[0]
+    return bool(LIJ.search(it) or w in FIRST or re.match(r"(?i)in sci[òà]\b|co-", it)
+                or (len(w) <= 3 and w not in ITAW and w in ws[1:]))
+
+
 def entries():
     head, body = None, []
     for l in LINES[START:END]:
@@ -85,7 +101,9 @@ for head, text in entries():
         # the OCR reads a final "à" (infinitives, "andà") as "d"; Genoese words do not end in "d"
         lij = re.sub(r"(?<=[^\W\d_])d\b", "à", lij)
         it = re.split(r"[;:(]|\|| [VX]\.| — |\bcioè\b|\bossia\b|\bo sia\b", rest)[0]
-        it = re.split(r",|\. ", it)[0].strip(" .»'")
+        # Frisoni often lists Genoese variants before the Italian ("— de forca, de galea, scampaforca"):
+        # the Italian is the first piece that is not a variant
+        it = next((x for x in (x.strip(" .»'") for x in re.split(r",|\. ", it)) if not variant(x, lij)), "")
         it = re.sub(r"(?<=\w) I (?=\w)", " ", it)          # "||" read as "I"
         if not it or BAD.search(it) or POS.search(it + " ") or "—" in it or re.match(r"[Vv]\b", it) \
                 or re.search(r"\bq[cdu]\b", it) or sum(c.isalpha() for c in it) < 4:
@@ -135,6 +153,7 @@ for p in paras:
     else:
         units.append(t)
 
+NPHRASE = len(rows)
 heading, i = None, 0
 while i < len(units) - 1:
     g, it = units[i], units[i + 1]
@@ -159,14 +178,24 @@ while i < len(units) - 1:
     else:
         i += 1
 
+PROVERB = {id(r) for r in rows[NPHRASE:]}
 # the OCR reads the elided article l' as "V " or "T " ("Piggià V àudio"); an Italian side with OCR marks,
 # a word broken at a line end ("Chie- E dere", "Lettiera- J") or a fragment of under 4 letters is dropped
+# (and à as d also before an enclitic, "Torndse", "Ddghe"; "Avef" is "Avei"); a leading bullet is
+# stripped, and a Genoese side with a word the OCR garbled beyond repair (no vowel, q without u, four
+# consonants in a row, a capital inside the word) is dropped, as is an Italian side with Genoese letters
 for r in rows:
     r[1] = re.sub(r"(?<!\S)[VT] (?=[aeiouàèéìòóùAEIOUÀÈÉÌÒÙ])", "l'", r[1])
+    for k in (1, 6):                                   # the phrase and its headword
+        r[k] = re.sub(r"(?<=[^\W\d_])d(?=(?:se|ghe|gbe|lo|la|li|le|ne|ghe|sela|selo|seghe|ghelo)\b|\b)", "à", r[k])
+        r[k] = re.sub(r"\b([Aa])vef\b", r"\1vei", r[k])
+    r[1] = re.sub(r"^[^\w«]+", "", r[1])
     r[1] = r[1][0].upper() + r[1][1:]
+V = "aeiouàèéìòóùâêîôûäëïöüæyAEIOUÀÈÉÌÒÙÂÊÎÔÛÄËÏÖÜÆY"
+GARBLED = re.compile(rf"\b[^\W\d_{V}]{{2,}}\b(?<!\b[cgCG]h)|[qQ](?!u)|[^\W\d_{V}]{{4,}}|[a-zà-ÿ][A-ZÀ-Ý]")
 BROKEN = re.compile(r"[®©™|\[\]{}]|[^\W\d_]- |-\W*$")
-rows = [r for r in rows if not BROKEN.search(r[3]) and not re.search(r"[®©™|\[\]{}]", r[1])
-        and (len(r[3].split()) > 1 or len(r[3]) >= 4)]
+rows = [r for r in rows if r[1] and not BROKEN.search(r[3]) and not re.search(r"[®©™|\[\]{}]", r[1])
+        and (len(r[3].split()) > 1 or len(r[3]) >= 4) and not GARBLED.search(r[1]) and not LIJ.search(r[3])]
 
 seen, out = set(), []
 for r in rows:
@@ -177,4 +206,5 @@ with open(os.path.join(D, "pairs.tsv"), "w", encoding="utf-8") as f:
     f.write("lang\ttext\tpivot\tref\tsplit\tclean\tgroup\n")
     for r in out:
         f.write("\t".join(r) + "\n")
-print(len(out), "pairs ->", os.path.join(D, "pairs.tsv"))
+np = sum(id(r) in PROVERB for r in out)
+print(len(out), "pairs (%d phrases, %d proverbs) ->" % (len(out) - np, np), os.path.join(D, "pairs.tsv"))

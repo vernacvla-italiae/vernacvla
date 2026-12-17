@@ -10,7 +10,8 @@ and are left out). Footnotes (blocks that open with "(1)", "(*)" or "12.") and p
 dropped, and each tale is aligned with its translation by clauses with the length-based aligner,
 merged until both sides end a sentence; since the translation follows the dialect word by word,
 pairs where few dialect words find a word with the same first 3 letters on the Italian side are
-taken as misaligned and dropped.
+taken as misaligned and dropped, as are pairs where one side is over 1.6 times as long as the other.
+Purgineddhu and Scazzamurreddhu are read but not kept (see SKIP).
 """
 import gzip, re, sys, pathlib, urllib.request
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
@@ -88,6 +89,8 @@ def cognates(dia, ita):
 
 
 def good(dia, ita):
+    if not 1 / 1.6 <= len(dia) / len(ita) <= 1.6:          # one side holds an extra sentence
+        return False
     c = cognates(dia, ita)
     if c < 0.2 or c < 0.34 and len(dia.split()) <= 4:
         return False
@@ -97,8 +100,15 @@ def good(dia, ita):
     return w(ita, IT) >= w(ita, SA) and w(dia, SA) >= w(dia, IT)
 
 
+# tales whose translation does not follow the dialect clause by clause (Purgineddhu is a retelling,
+# Scazzamurreddhu's ends in a Latin footnote): the aligner shifts them, so they are left out
+SKIP = {"Lu Cuntu Purgineddhu", "Cuntu De Lu Scazzamurreddhu"}
+
+
 def rows(raw):
     for name, dia, ita in tales(raw):
+        if name in SKIP:
+            continue
         for a, b in align_chunks(dia, ita):
             a, b = a.strip(" —-«»"), b.strip(" —-«»")
             if good(a, b):

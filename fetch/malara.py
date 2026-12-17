@@ -10,7 +10,10 @@ headword ("— i cunti, appurare i conti"), and a proverb follows "Prov." ("Prov
 zoppu a capu i l'annu zoppìa, chi pratica lo zoppo, impara a zoppicare"). Both sides are lowercase,
 so the boundary is the first comma after which the words are Italian rather than Calabrian, told
 apart by their endings (Calabrian words end in -a, -i, -u) and by function words; senses whose
-boundary is unclear are left out. The OCR has errors, so the pairs are marked as not clean.
+boundary is unclear are left out, and so are Italian sides with a stray letter (OCR) and Italian
+sides of one word for a phrase of two or more words, which gloss a sense ("Càsu friscu, fresco"),
+unless both are verbs ("Nèsciri i denti, dentare"). The OCR has errors, so the pairs are marked as
+not clean.
 """
 import json, os, re, sys, unicodedata, urllib.request
 
@@ -140,6 +143,11 @@ for head, body in entries():
         if not prov and (re.match(r"(?i)(?:dà|du|dii|di) ", cal)            # the head noun is missing
                          or re.match(r"(?i)(?:di|da|del|dal)\w*\b", it) and ni < nc):  # or its Italian
             continue
+        if re.search(r"(?<!\S)[^\W\daeiouèàòé](?!\S)|\w[A-Z]", it):
+            continue                                     # OCR: a stray letter or a capital inside a word
+        if ni == 1 and sum(len(w) >= 3 for w in WORD.findall(cal)) >= 2 and not (
+                re.search(r"[aeiìè]ri$", WORD.findall(cal)[0]) and re.search(r"[aei]re$", it)):
+            continue                                     # one Italian word for a phrase: the gloss of a sense
         cal, it = cal[0].upper() + cal[1:], it[0].upper() + it[1:]
         if (cal, it) not in seen:
             seen.add((cal, it))

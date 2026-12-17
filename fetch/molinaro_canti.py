@@ -12,7 +12,9 @@ the Italian side of the other sources (3 times or more, so that misread words ar
 Notes on places and people ("una delle piazze di Napoli") and dialect forms with a word read only
 once in the book (the note repeats a word of the song, so a single reading is an OCR error) are
 dropped too. Comparisons with other dialects are in the body of the book, not in these notes. clean=0,
-group = page of the scan (from the running page numbers, else empty).
+group = page of the book (from the running page numbers; the notes before the first one are on page 3).
+The notes listed in DROP were found misread or not a translation on reading them, and FIX corrects
+three clear misreadings.
 """
 import gzip, os, re, sys, urllib.request
 sys.path.insert(0, os.path.dirname(__file__))
@@ -37,10 +39,14 @@ ITLEX = italian_lexicon(os.path.dirname(os.path.dirname(D)), exclude=[D])
 NOTE = re.compile(r"^\((\d+)\) ([^,\n]{2,45}), ([^\n]{2,90})$")
 SKIP = re.compile(r"^(Variante|Cfr|Vedi|V\.|Canti|Canto|Questo|Questa|Dicesi|Si |È |E'|Nel |Nella |Il |La |"
                   r"Lo |Gli |Le |I |Op\.|Pag|Voi)|\d|[\[\]{}<>^\\/|*«»\"]|\bper\b")
+# notes checked by eye: misread or not a translation ("Lassate", "lasciò"), and clear misreadings
+DROP = {"Nnn", "Di' rane", "Lassate", "Amme", "Piideia", "E minane", "nte", "Spanto", "Cresce",
+        "Ess' 'esse", "Bilie", "Sengo"}
+FIX = {"l'iella": "Tiella", "Morello": "'Mbrello", "Canee": "Cauce"}
 page, rows = "", []
 for ln in text.split("\n"):
     ln = ln.strip()
-    m = re.fullmatch(r"—\s*(\d{1,3})\s*—", ln)
+    m = re.fullmatch(r"[—–-]\s*\W?\s*(\d{1,3})\s*[—–-]", ln)
     if m:
         page = m.group(1)
         continue
@@ -64,7 +70,9 @@ for ln in text.split("\n"):
         continue
     if dia.lower() == it.lower():
         continue
-    rows.append(("nap", dia, "it", it, "", 0, page))
+    if dia in DROP:
+        continue
+    rows.append(("nap", FIX.get(dia, dia), "it", it, "", 0, page or "3"))
 os.makedirs(D, exist_ok=True)
 counts = write(D, rows)
 print(sum(counts.values()), "pairs ->", os.path.join(D, "pairs.tsv"))

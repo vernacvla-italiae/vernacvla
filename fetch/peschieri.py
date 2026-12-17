@@ -11,8 +11,11 @@ with words ending in -o and pairs with misread words are left out: a Parmesan wo
 misread when read fewer than 4 times in the two scans (two copies of the same edition, read separately by the OCR)
 and in the Parmesan side of emiliano/malaspina and emiliano/pariset, an Italian word when read fewer than 3 times in
 the scans and in the Italian side of the other sources of data/ (one allowed in an Italian side of 4 words or more).
-A phrase read in both scans is taken once. The OCR has errors, so the pairs are not clean; group is the headword
-above the phrase.
+Misreadings that recur are mended (see mend, which also drops the part of speech "avv." misread "aw", "avr",
+"ra"), pairs whose Italian ends cut off or in a misread short word, or whose Parmesan has a misread word
+(OCR_PARMESAN, HAND_DROP, checked by hand), are left out, and pairs with a "k" in the Parmesan, a letter tripled or a word of
+consonants alone ("Df", "bd", but "pr") are left out. A phrase read in both scans is taken once. The OCR has errors, so the pairs are not clean;
+group is the last headword the OCR recognised above the phrase, often a neighbouring one.
 """
 import collections, gzip, re, sys, pathlib, time, unicodedata, urllib.request
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
@@ -40,6 +43,9 @@ JOIN = re.compile(r"(\w)[-¬]\s*\n\s*(\w)")            # words cut at the end of
 DASH = re.compile(r"^\W{0,3}[—–]\W{0,3}\s*(?=[A-ZÀ-Ýa-zà-ý'’])")
 HEAD = re.compile(r"^([A-ZÀ-Ý][^\s,.]{1,25})\s*,\s*[A-ZÀ-Ý]")  # "Guarnir , Guarnire v. a."
 POS = re.compile(r"\s(?:s\.|v\.\s*[an]|v\.\s*n|agg\.|avv\.|add\.|prep\.|interj|cong\.|pron\.|part\.|m\.\s*avv)")
+SHORT_END = {"su", "dì", "di", "qui", "giù", "sì", "no", "tu", "me", "te", "sé", "fa", "va", "ve", "ce", "ne"}
+OCR_PARMESAN = {"trir", "coir", "uh", "erica", "crlst"}  # misread Parmesan words the counts let through
+HAND_DROP = {"Cattiva cera", "Ei pu beli dla ea", "Per dir poc bon"}   # checked by hand: garbled or a gloss
 NOT_IT = re.compile(r"(?:V|Y|Vale|Vedi|Si dice|Dicesi|Detto|Lo stesso|Cioè|Sorta|Specie|Modo|Così|Cosi|Figurat|Fig)\b")
 
 
@@ -83,7 +89,22 @@ def phrases(text):
         it = re.split(r",?\s+(?:cioè|e più|e pih|e per|per metaf|figurat)\b", it)[0]
         it = re.sub(r"\s+y\s+", ", ", it.strip(" .,"))                 # "y" is a misread comma
         it = re.sub(r"(?:\s+(?:s|f|m|a|n|v|V|y|T|agg|avv|add|ecc)\b\.?)+\s*$", "", it).strip(" .,")
+        d, it = mend(d, it)
         yield head, d, it
+
+
+def mend(d, it):
+    """Undo the misreadings the OCR makes over and over: Parmesan "dla" (della) read "dia", "ch'" read "eh'";
+    Italian "il" read "U", "delle" read "dette", "dell'" read "delt"; and the tail of the entry left over
+    (", a'" of the feminine, "dicesi")."""
+    d = re.sub(r"\bdia\b", "dla", d)
+    d = re.sub(r"\beh'", "ch'", d)
+    it = re.sub(r"(?<=\s)U(?=\s)", "il", it)
+    it = re.sub(r"\bdette (?=\w+[ie]\b)", "delle ", it)
+    it = re.sub(r"\bdelt (?=[aeiou])", "dell'", it)
+    it = re.sub(r"\s*(?:,\s*a'|\bdicesi)$", "", it).strip(" .,")
+    it = re.sub(r"\s+(?:aw|avr|avv|ra)\.?$", "", it).strip(" .,")       # "avv." read "aw", "avr", "ra"
+    return d, it
 
 
 def good(d, it, lex):
@@ -94,12 +115,21 @@ def good(d, it, lex):
         return False
     if any(len(w) >= 4 and w[-1] == "o" for w in (x.lower() for x in wd)):   # Parmesan drops final -o
         return False
+    if "k" in d.lower() or re.search(r"(\w)\1\1", d + " " + it):      # "Andkr", "cantttccio": misread
+        return False
+    if any(re.fullmatch(r"(?i)[b-df-hj-np-tv-z]{1,3}", w) and w.lower() != "pr" for w in (d + " " + it).split()):
+        return False                                  # a stray "Df rg", "bd": consonants alone (but "pr", per)
     if re.search(r"[^\w\s'!?,]|\d|_|\w[A-Z]|\b(?![AEIOUaeiouòàèé])\w\b(?!')", d + " " + it):
         return False
     if any(not re.fullmatch(r"(?i)(?:d|l|un|de|co|po|pie|e|a|da|ne|su|i|che|quell|dell|nell|all|sull|dall|coll|"
                             r"bell|quest|sant|tutt|nient)'", w) for w in re.findall(r"\S*'\S*", it)):
         return False                                  # an apostrophe the OCR put inside an Italian word
-    if re.search(r"\s(?:in|di|a|da|con|per|il|la|lo|e|o|del|della|che|non)$", it):
+    if re.search(r"\s(?:in|di|a|da|con|per|il|la|lo|le|i|gli|un|una|e|o|del|della|che|non)$", it):
+        return False                                  # cut off after a function word (", una gioja , un")
+    last = WORD.findall(it)[-1].lower()
+    if len(last) <= 2 and last not in SHORT_END or re.search(r"(?:^|\s)é(?:\s|$)", it):
+        return False                                  # a misread tail ("Ce Sembianza di ma", "Ti re", "é è")
+    if any(w.lower() in OCR_PARMESAN for w in WORD.findall(d)) or d in HAND_DROP:
         return False
     unk = sum(lex[w.lower()] < 3 for w in wi if len(w) >= 3)
     return unk <= (1 if len(wi) >= 4 else 0)

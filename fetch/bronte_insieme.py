@@ -11,12 +11,16 @@ lavora sempre non ha riposo"). An italic run counts only if it starts a phrase, 
 start of the paragraph, a "|" or another punctuation mark, or a word such as "si dice", "frase",
 "es.", so that the italic tail of a longer Brontese phrase ("Mintìrisi <i>o friscu</i>") is not
 taken; parentheses holding initials of informants, variants ("o ...") and cross references are left
-out. The aphorism pages (vocabolario_99*) give each saying in bold and a comment after it: the first
-sentence of the comment is kept when it reads as a rendering (not "Si dice di ...", "Detto per ...")
-and has a comparable length. The Italian is often an idiomatic equivalent or a short explanation, so
-clean=0; group = vocabolario-<page> or aforismi-<page>. Research use only.
+out. Kept are only the pairs whose Brontese has no stray "(", ")", "=", "|" or quote left by the
+parser and whose Italian is not cut with "..." alone, each Brontese text once, and a rendering rather
+than an explanation: an example is dropped if the Italian starts with "come dire", "si dice", "il
+tipo" or "se vuoi", holds a digit or a cross reference ("v.", "vedi"), or has more than twice the words and no word stem in common. The aphorism pages
+(vocabolario_99*) give each saying in bold and a comment after it; aphorisms() reads the first
+sentence of the comment, but most of these explain the saying rather than translate it, so they are
+not written. The Italian is often an idiomatic equivalent or a short gloss, so clean=0; group =
+vocabolario-<page>. Research use only.
 """
-import gzip, html, os, re, sys, time, urllib.request, pathlib
+import gzip, html, os, re, sys, time, unicodedata, urllib.request, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from _tsvout import data_dir, write
 
@@ -43,6 +47,25 @@ META = re.compile(r"^(?:si dice|detto|modo di|il modo|un modo|era un|è un|sulla
                   r"si usa|usato|usata|anche|in |nei |nel |quando|per dire|per indicare|credo|saggi|ottim|"
                   r"consiglio|monito|invito)", re.I)
 QUOTES = "«»“”\"„"
+GLOSS = re.compile(r"^(?:come dire|si dice|il tipo|se vuoi)\b|\d|\bv\.\s|\bvedi\b", re.I)
+
+
+def stems(s):
+    """First 4 letters of the words of 4 letters or more, accents and a doubled initial consonant
+    removed ("nnenti" -> "nent"), j read as i: enough to see that a rendering shares a word."""
+    s = unicodedata.normalize("NFD", s.lower().replace("j", "i"))
+    s = "".join(c for c in s if not unicodedata.combining(c))
+    words = re.findall(r"[a-z]{4,}", s)
+    return {(w[1:] if w[0] == w[1] and w[0] not in "aeiou" else w)[:4] for w in words}
+
+
+def keep(d, i):
+    """Not a parser leftover, and a translation rather than an explanation of the phrase."""
+    if re.search(r"[()=|\"“”]", d) or GLOSS.search(i):
+        return False
+    if re.search(r"…|\.\.\.", i) and not re.search(r"…|\.\.\.", d):
+        return False                                # "Capaci chi mancu s'indi ddunà!" / "è probabile che…"
+    return bool(stems(d) & stems(i)) or len(i.split()) <= 2 * len(d.split())
 
 
 def download(raw):
@@ -115,15 +138,23 @@ def aphorisms(t):
 
 
 def rows(raw):
+    seen = set()
+    for d, i, g in pairs(raw):
+        if g.startswith("vocabolario") and keep(d, i) and d not in seen:
+            seen.add(d)
+            yield "scn", d, "it", i, "", 0, g
+
+
+def pairs(raw):
     for p in PAGES:
         t = page(raw, p)
         tag = p.split("_")[1]
         if tag.startswith("99"):
             for d, i in aphorisms(t):
-                yield "scn", d, "it", i, "", 0, "aforismi-" + tag
+                yield d, i, "aforismi-" + tag
         else:
             for d, i in examples(t):
-                yield "scn", d, "it", i, "", 0, "vocabolario-" + tag
+                yield d, i, "vocabolario-" + tag
 
 
 if __name__ == "__main__":

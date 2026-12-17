@@ -15,7 +15,8 @@ Friulian ones come from Bibles already in data/ (ligure/carlini-bibbia, friulano
 are aligned by clauses with _align.align_chunks, and a chunk that does not start at about the same place (within a
 tenth of the length) in both texts is dropped. A version is kept only when its chunks share on average a fifth of
 their word skeletons (first three consonants of the words of 5 letters or more) with the Italian: the retellings and
-the versions that the aligner loses fall below. Ligatures are unfolded, and the editor's "(Segue: ...)", "Omissis"
+the versions that the aligner loses fall below; three more versions that it shifts by one chunk are in SKIP.
+Ligatures are unfolded, and the editor's "(Segue: ...)", "Omissis"
 and the Gospel references "(Mt 9, 18-19)" are removed. clean=0 (the versions are free), group = dialect / page.
 """
 import re, sys, pathlib, unicodedata
@@ -34,6 +35,8 @@ LANG = {"Anconetano": "cit", "Jesino": "cit", "Fabrianese": "cit", "Cingolano": 
         "Romano": "cit", "Romanesco": "cit", "Fanese": "eml", "Senigalliese": "eml", "Riminese": "eml",
         "Guastallese": "eml", "Borghigiano": "eml", "Napoletano": "nap", "Barese": "apu", "Milanese": "lmo",
         "Lodigiano": "lmo", "Atellano": "luc", "Crotonese": "cal", "Patois valdostano": "frp"}
+# versions whose clauses the aligner shifts by one chunk (checked by eye)
+SKIP = {"Napoletano / p103", "Lodigiano / p153", "Crotonese / p29"}
 PAGE = re.compile(r"\s*[–-]\s*\d+\s*[–-]\s*")
 
 
@@ -76,7 +79,7 @@ def text(lines):
         out.append(l)
     t = unicodedata.normalize("NFKC", re.sub(r"(\w)-\s+(\w)", r"\1\2", " ".join(out)))
     t = re.sub(r"\((?:Segue|segue)[^)]*\)|\bOmissis\b|\((?:Mt|Mc|Lc|Gv|At)\s*\d+[^)]{0,20}\)?", " ", t)
-    t = re.sub(r"(?<=\s)1(?=['’][aeiouèé])", "l", t)                # "1'è" for "l'è"
+    t = re.sub(r"(?<![\w'’])1(?=['’]\s*[^\W\d_])", "l", t)        # "1'è", "1’ha", "1’ s’è" for "l'..."
     t = re.sub(r"(?<=[^\W\d_])\d{1,3}\b|(?<=[.,;:!?»”’])\d{1,3}\b", "", t)  # note calls
     return " ".join(t.split())
 
@@ -119,6 +122,8 @@ if __name__ == "__main__":
         td, ti = text(dia_lines), text(it_lines)
         chunks = [(d, i) for d, i in align_chunks(td, ti)       # a chunk far from the same place in the two texts
                   if 0.5 <= len(d) / len(i) <= 2 and abs(td.find(d) / len(td) - ti.find(i) / len(ti)) < 0.1]
+        if f"{name} / p{page}" in SKIP:
+            continue
         if chunks and sum(cognates(d, i) for d, i in chunks) / len(chunks) >= 0.2:
             rows += [(lang, d, "it", i, "", 0, f"{name} / p{page}") for d, i in chunks]
     n = write(D, rows)

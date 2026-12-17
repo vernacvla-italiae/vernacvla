@@ -1,8 +1,14 @@
 """English-Sicilian pairs of the NLLB mined bitext (Meta, 2022) rescored by Project Napizia (HF
 Napizia/Good-Sicilian-in-NLLB, ODC-BY): the 50,000 pairs with the best Napizia score, of which only
 those with score below MAX_SCORE are kept (the score is the negative log probability of the Sicilian
-given the English under a Napizia model, so lower is better; above 2.5 about one pair in three is a
-loose or wrong translation). Pairs whose "Sicilian" side is Corsican (hè, sò, cù, nantu) are dropped.
+given the English under a Napizia model, so lower is better; between 1.75 and 2 about one pair in four
+is loose or wrong, between 2 and 2.5 about two in five). A Sicilian sentence mined many times keeps only
+the English with the best score. Pairs whose "Sicilian" side is Corsican (hè, sò, cù, nantu, "di i") are dropped, and so
+are pairs whose numbers differ and pairs whose English starts with a quote or a lowercase connective
+("and", "but") while the Sicilian does not (a fragment of another sentence). A word repeated by the
+mining ("Fu fu funnatu", "The the result") is written once, and dropped are the category labels with a
+count ("Arti marziali (17)") and the texts of 1 or 2 words whose English starts lowercase or ends in
+"into", "of", "the" (pieces of a longer sentence).
 
     python fetch/nllb_napizia.py <data> [--download]
 """
@@ -15,18 +21,37 @@ URL = ("https://huggingface.co/datasets/Napizia/Good-Sicilian-in-NLLB/resolve/ma
        "Napizia-scored-NLLB.en-scn/Napizia-scored-NLLB-en-scn_50k-w-scores.csv.gz")
 D = data_dir() / "siciliano" / "nllb-napizia"
 RAW = D / "raw" / "top50k.csv.gz"
-MAX_SCORE = 2.5
-CORSICAN = re.compile(r"\b(?:hè|sò|cù|nantu|chì|ghjè|ùn)\b", re.I)
+MAX_SCORE = 1.75
+CORSICAN = re.compile(r"\b(?:hè|sò|cù|nantu|chì|ghjè|ùn|di i)\b", re.I)
+NUM = re.compile(r"\d+")
+QUOTE = "\"'“”«»‘’"
+CONNECTIVE = re.compile(r"(?:and|but|or|so|then|which|that|because|who|when|where|of|to)\b")
+DOUBLED = re.compile(r"(?<![\w'’-])(?!that |had )([^\W\d_]+) \1(?![\w'’-])", re.I)
+COUNT = re.compile(r"\(\d+\)\W*$")
+OPEN_END = re.compile(r"\b(?:into|of|the)\W*$", re.I)
+
+
+def fragment(scn, en):
+    """The English is a piece of another sentence: it opens with a quote or a lowercase connective."""
+    if en[:1] in QUOTE and scn[:1] not in QUOTE:
+        return True
+    if CONNECTIVE.match(en) and scn[:1].isupper():
+        return True
+    return len(scn.split()) <= 2 and (en[:1].islower() or bool(OPEN_END.search(en)))
 
 if "--download" in sys.argv:
     RAW.parent.mkdir(parents=True, exist_ok=True)
     RAW.write_bytes(urllib.request.urlopen(urllib.request.Request(URL, headers=UA), timeout=300).read())
 
-rows = []
+best = {}
 with gzip.open(RAW, "rt", encoding="utf-8") as f:
     for r in csv.DictReader(f, delimiter="\t", quoting=csv.QUOTE_NONE):
-        en, scn, score = r["English"], r["Sicilian"], float(r["napizia_score"])
-        if score >= MAX_SCORE or CORSICAN.search(scn) or en.strip().lower() == scn.strip().lower():
+        en, scn, score = r["English"].strip(), r["Sicilian"].strip(), float(r["napizia_score"])
+        en, scn = DOUBLED.sub(r"\1", en.lstrip("> ")), DOUBLED.sub(r"\1", scn)
+        if score >= MAX_SCORE or COUNT.search(scn) or CORSICAN.search(scn) or en.lower() == scn.lower():
             continue
-        rows.append(("scn", scn, "en", en, "", 0, "nllb-napizia"))
-write(D, rows)
+        if sorted(NUM.findall(scn)) != sorted(NUM.findall(en)) or fragment(scn, en):
+            continue
+        if scn not in best or score < best[scn][0]:
+            best[scn] = (score, en)
+write(D, [("scn", scn, "en", en, "", 0, "nllb-napizia") for scn, (score, en) in best.items()])

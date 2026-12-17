@@ -12,7 +12,13 @@ word coordinates of the OCR of the Google scan on the Internet Archive (djvu.xml
 the gutter, cuts each column into items at the indented lines, pairs the left and right items that
 start at the same height, and drops Rosa's comments (in parentheses, or after "Ed i", "dicono"),
 the origin labels ("berg.", "bres.") and the footnotes. All the pairs are lmo_east (Bergamasque and
-Brescian, written in Rosa's spelling). The OCR has errors: clean=0, group = section.
+Brescian, written in Rosa's spelling). Only the proverbs are written: the phrases mostly get an Italian
+explanation rather than a translation, and a proverb whose dialect ends with a comma or has fewer than
+half the words of the Italian is cut and dropped. The OCR damages about 2 proverbs in 5, so every
+proverb kept was checked by hand against the page images of the scan: corrections.tsv, next to
+pairs.tsv, maps the dialect side as the OCR reads it to the text and translation as printed (an empty
+text drops the pair: an Italian dialect column, or an explanation instead of a translation).
+clean=0, group = rosa-proverbi.
 --download fetches the djvu.xml into raw/ (gzipped).
 """
 import gzip, re, sys, pathlib, urllib.request
@@ -24,6 +30,7 @@ UA = {"User-Agent": "VernacvlaItaliae/0.1 (https://github.com/vernacvla-italiae/
 IA = "dialetticostumi00rosagoog"
 D = data_dir() / "lombardo" / "rosa-proverbi"
 RAW = D / "raw" / "rosa_djvu.xml.gz"
+FIX = D / "corrections.tsv"                # hand corrections against the scan: ocr, text, ref
 FIRST, PHRASES, LAST = 211, 247, 253     # leaves: proverbs from FIRST, phrases begin on PHRASES
 
 if "--download" in sys.argv or not RAW.exists():
@@ -167,22 +174,21 @@ for leaf in range(FIRST, LAST + 1):
     items(right, R, leaf)
     items(wide, W, leaf, hanging=True)
 
+fix = {}
+for ln in FIX.read_text(encoding="utf-8").splitlines()[1:]:
+    ocr, text, ref = ln.split("\t")
+    fix[ocr] = (text, ref)
 rows = []
 for (leaf, y), ts in L:
     cand = [t for (lf, yy), t in R if lf == leaf and abs(yy - y) < 45]
     if len(cand) != 1:
         continue
     d, i = clean_dial(join(ts)), clean_it(join(cand[0]))
+    if d.endswith(",") or len(d.split()) < len(i.split()) / 2:
+        continue                                    # an item cut on the dialect side
     if good(d, i) and 0.6 <= len(i.split()) / len(d.split()) <= 1.8:
-        rows.append(("lmo_east", d, "it", i, "", 0, "rosa-proverbi"))
-for _, ts in W:
-    t = join(ts)
-    parts = re.split(r"\s*-\s+|\s+-\s*", re.sub(r",?\s*\b" + LABEL + r"\s*-", " -", t))
-    if len(parts) != 2:
-        continue
-    d, i = clean_dial(parts[0]), clean_it(re.split(r"(?<=\w)\.\s", parts[1])[0])
-    if good(d, i) and len(d.split()) <= 12:
-        rows.append(("lmo_east", d, "it", i, "", 0, "rosa-frasi"))
-
+        d, i = fix.get(d, (d, i))
+        if d:
+            rows.append(("lmo_east", d, "it", i, "", 0, "rosa-proverbi"))
 D.mkdir(parents=True, exist_ok=True)
 print(sum(write(D, rows).values()), "pairs ->", D / "pairs.tsv")

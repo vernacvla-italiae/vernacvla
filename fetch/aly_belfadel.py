@@ -9,10 +9,12 @@ terra come le zucche)". Only examples after a list number ("4. -"),
 an "Es." or a colon are taken: the Piedmontese runs from there to the "(", the Italian is the content of the
 parentheses. Kept only if both sides have 2 to 20 words, the Italian is not a note ("letterale", "vedi", a language
 name), the Piedmontese has no Italian word of the grammar's prose, no list of single words, no "/" or stray capitals
-left by the OCR. The OCR writes ii for ü and a final h for n (bih = bin), fixed here; it also reads some v as o or u
-(Traoajé), left as is: clean=0, group = page.
+left by the OCR, and only if the Italian shares a word root with the Piedmontese (comments of the witticisms and
+grammar notes do not) and does not repeat it; an explanation after "cioè" or ";" is cut. The OCR writes ii for ü,
+an h after a vowel for n (bih = bin, 'h = 'n), rri for m (curri = cum) and u or o for v (Traoajé, Auar), fixed in fix();
+other misreadings remain: clean=0, group = page.
 """
-import gzip, re, sys, pathlib, urllib.request
+import difflib, gzip, re, sys, pathlib, unicodedata, urllib.request
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from _tsvout import data_dir, write
 
@@ -41,10 +43,37 @@ DIAL = re.compile(r"\b(?:borgognone|monferrino|fiorentino|francese|provenzale|lo
                   r"letteralmente|sottointeso|sottinteso|dialetto|vale|significa)\b|=", re.I)
 
 
+V = "aeiouàèéìòóù"
+
+
 def fix(s):
-    """Systematic misreadings of the OCR: ii for ü, a final h for n (bih = bin, nèh = nèn)."""
+    """Systematic misreadings of the OCR: ii for ü, an h after a vowel for n (bih = bin, Luhghin = Lunghin, 'h = 'n), m read as rri
+    (curri = cum), v read as u or o between vowels or before a vowel at the start of a word (Traoajé = Travajé,
+    Auar = Avar, ua = va)."""
     s = s.replace("ii", "ü").replace("iì", "ü")
-    return re.sub(r"(?<=[aeiouàèéìòóùü])h\b", "n", s)
+    s = re.sub(r"(?<=[aeiouàèéìòóùü])h(?=\b|[bcdfgklmnpqrstvz])", "n", s)
+    s = re.sub(r"([’'])\s*h\b", r"\1n", s)
+    s = re.sub(r"\bcurri\b", "cum", s)
+    s = re.sub(rf"(?<=[{V}{V.upper()}])[uo](?=[{V}])", "v", s)
+    return re.sub(rf"\b([uoUO])(?=[{V}])", lambda m: "v" if m[1].islower() else "V", s)
+
+
+def plain(s):
+    return "".join(c for c in unicodedata.normalize("NFD", s.lower()) if c.isalpha() and ord(c) < 128)
+
+
+def related(pms, it):
+    """The Italian translates the Piedmontese: some word of 3 letters or more of the Italian shares its first
+    letters or most letters with a word of the Piedmontese (Pjèn cum n'ou, pieno come un uovo); a comment ("Doro
+    dormìa, ...", "su cui son molti orefici") shares none. An Italian that repeats the Piedmontese (a sa è strasà,
+    sa e strasà) is not a translation either."""
+    pw = [plain(w) for w in WORD.findall(pms) if len(plain(w)) >= 2]
+    iw = [plain(w) for w in WORD.findall(it) if len(plain(w)) >= 3]
+    if len(iw) >= 2 and sum(w in pw for w in iw) >= 2 / 3 * len(iw):
+        return False
+    pw = ["come" if w in ("cum", "cume") else w for w in pw]
+    return any(p[:min(3, len(p), len(q))] == q[:min(3, len(p), len(q))] or
+               len(p) >= 3 and difflib.SequenceMatcher(None, p, q).ratio() >= 0.6 for p in pw for q in iw)
 
 
 pages = re.split(r"\n\s*-\s*\d+\s*-\s*\n", text)
@@ -72,5 +101,9 @@ for n, page in enumerate(pages):
             continue                                   # Italian prose of the grammar, not a Piedmontese example
         if "/" in pms or re.search(r"\w[A-ZÀ-Ü]", pms) or ITONLY.search(pms) or DIAL.search(it) or pms.count(",") >= 2 or re.search(r"\s-\s|=|\bm\. e f|\bf\.|\bm\.$", pms + " " + it):
             continue
-        rows.append(("pms", fix(pms), "it", it, "", 0, f"p{n}"))
+        it = re.split(r",?\s+(?:cioè|il che)\b|\s*;", it)[0].strip(" ,")       # explanation after the rendering
+        pms = fix(pms)
+        if len(WORD.findall(it)) < 2 or re.search(r"[.,]\s*[.,]|\b(?:invece di|ecc)\b", it) or not related(pms, it):
+            continue
+        rows.append(("pms", pms, "it", it, "", 0, f"p{n}"))
 write(OUT, rows)

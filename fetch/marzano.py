@@ -12,7 +12,8 @@ interleaves, so a block is kept only when (i) neither side holds the start of an
 (ii) the two sides have a similar number of lines, and (iii) the Italian side looks more Italian than the
 Calabrian one by its word endings (Calabrian has -u and -i where Italian has -o and -e), and (iv) the two
 sides start and end with similar letter trigrams (cognates), which drops most pairs where one side lost
-lines to the other column. OCR errors stay:
+lines to the other column. The Italian rendering is prose: its line breaks (those of the column) are
+removed, and pairs with page debris on either side are dropped. Other OCR errors stay:
 clean=0. The Dante quotations rendered in Calabrian by V. Gallo, where the Italian side is Dante's text,
 are kept as well.
 """
@@ -67,10 +68,35 @@ def matched(cal, ita):
             and dice(cal[-30:], ita[-30:]) >= 0.1)
 
 
+JUNK = re.compile(r"[|°\\^]|(?<!\S)(?:[B-DF-HJ-NP-TV-Z]|[A-Z]{2,}|\d+)(?![\w’'])")  # page debris, other column
+JUNK_IT = re.compile(r"(?<![\w’'])[b-df-hj-np-tv-z](?![\w’'])")  # a stray letter: Italian has no such word
+
+
+def mend(s):
+    """The misreadings of l' and il that are certain (P, F, V, 1 before a vowel or an apostrophe, 11 for il),
+    and words cut at a line end."""
+    s = re.sub(r"(?<![\w’'])(?:[PFV1] |1 ?[’'] ?)(?=[aeiouàèéìòùAEIOU])", "l'", s)
+    s = re.sub(r"(?<![\w’'])1(?=\s?[’'])", "l", s)
+    s = re.sub(r"(?<=[a-zà-ù])- (?=[a-zà-ù])", "", s)  # a word cut at the end of a line
+    return re.sub(r"(^|(?<=/ )|(?<=[.!?] ))11(?= [a-z])|(?<![\w’'])11(?= [a-z])",
+                  lambda m: "Il" if m[1] is not None else "il", s)
+
+
+def prose(s):
+    """Marzano's rendering is prose: its line breaks are those of the printed column, not verse breaks, and a
+    word may be cut across them."""
+    s = re.sub(r"(?<=\w)[|-] (?:/ )?(?=\w)", "", s)
+    return " ".join(s.replace(" / ", " ").split())
+
+
+def debris(cal, ita):
+    return bool(JUNK.search(cal) or JUNK.search(ita) or JUNK_IT.search(ita))
+
+
 def clean(lines):
     s = " / ".join(" ".join(l.split()) for l in lines)
     s = s.replace("¬ / ", "").replace("- / ", "")
-    return s.strip(" /")
+    return mend(s.strip(" /"))
 
 
 def paragraphs(lines, k, step):
@@ -139,12 +165,12 @@ if __name__ == "__main__":
     lines = gzip.decompress(raw.read_bytes()).decode("utf-8").split("\n")
     rows = []
     for cal, ita, src in blocks(lines):
-        if ok(cal, ita) and matched(clean(cal), clean(ita)):
+        if ok(cal, ita) and matched(clean(cal), clean(ita)) and not debris(clean(cal), prose(clean(ita))):
             group = "C. pop." if POP.match(src) else re.sub(r"\s*[—–-].*", "", src).strip("() ")
-            rows.append(("cal", clean(cal), "it", clean(ita), "", 0, "quotation " + group))
+            rows.append(("cal", clean(cal), "it", prose(clean(ita)), "", 0, "quotation " + group))
     text = " ".join(" ".join(lines).split()).replace("¬ ", "")
     for m in INLINE.finditer(text):
-        c, i = m.group(1).strip(" ,"), m.group(2).strip(" ,")
-        if italian_side(c, i) and matched(c, i):
-            rows.append(("cal", c, "it", i, "", 0, "proverb"))
+        c, i = mend(m.group(1).strip(" ,")), mend(m.group(2).strip(" ,"))
+        if italian_side(c, i) and matched(c, i) and not debris(c, prose(i)):
+            rows.append(("cal", c, "it", prose(i), "", 0, "proverb"))
     write(out, rows)

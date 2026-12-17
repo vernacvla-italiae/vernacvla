@@ -14,7 +14,8 @@ Italian of the Diodati Bible (the ebible.org file downloaded by bonaparte_matteo
 and is not a Bergamasque headword, as Bergamasque if it is a headword not found in that Italian or has ö or ü. A cut is kept only if the Bergamasque side has no Italian-only word and at
 least two words, one of them Bergamasque-only, the Italian side has no Bergamasque-only word and at least one
 Italian-only word, and no other cut scores as well. Diminutive and feminine forms, cross references and the
-explanations after the Italian rendering (after its first comma, unless the Bergamasque has one too) are left out.
+explanations after the Italian rendering (after its first comma, unless the Bergamasque has one too) are left out, and
+so are cuts that leave a Bergamasque word on the Italian side and Italian that explains rather than translates.
 clean=0, group = headword.
 """
 import collections, gzip, html, re, sys, time, urllib.request, zipfile, pathlib
@@ -85,6 +86,13 @@ def split(seg):
     return " ".join(toks[:k]), " ".join(toks[k:])
 
 
+# cuts that leave a Bergamasque word on the Italian side ("làder de | mar corsaro", "a caàl coi gambe | a piedi"),
+# Italian that explains instead of translating, and proverbs whose Italian has a comma the Bergamasque lacks
+BADCUT = re.compile(r"\s(?:de|di)$")
+BADCUT_IT = re.compile(r"(?:ai|coi|mai) ")
+EXPLAIN = re.compile(r"(?:modo ironico|modo di dire|quella in cui|quello in cui|si dice|detto di|scherzosamente|per indicare|parlando)\b")
+WHOLE = {"paese che vai"}
+
 rows = []
 for h, b in entries:
     for seg in b.split(";")[1:]:
@@ -98,9 +106,11 @@ for h, b in entries:
         if not r:
             continue
         bg, it = r
-        if "," not in bg:
+        if "," not in bg and it.split(",")[0] not in WHOLE:
             it = it.split(",")[0]
         it = it.strip(" .:")
+        if BADCUT.search(bg) or BADCUT_IT.match(it) or EXPLAIN.match(it) or re.search(r"[öü]|gh['’]a", it):
+            continue
         if len(it.split()) >= 1 and len(bg.split()) >= 2:
             rows.append(("lmo_east", bg.strip(" ,.:"), "it", it, "", 0, h.split(",")[0].split("(")[0].strip()))
 print(len(entries), "entries", file=sys.stderr)

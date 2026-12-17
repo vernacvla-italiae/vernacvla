@@ -7,8 +7,11 @@ Italian translation given by the page. The "Proverbi <demonym>" pages are in wik
 
 An item is a list line "*'''dialect'''" (a leading {{NDR|...}} note and dash are dropped) and its
 translation the first following line ":''Italian''" before the next item; items with only an explanation
-({{spiegazione|...}}) are left out. When the note is the start of the saying ("{{NDR|Un uomo con}}
-'''quatte rétele de fronte'''") the same words are dropped from the start of the translation.
+({{spiegazione|...}}) are left out, and so are translations that are glosses (starting "Verso con cui",
+"Nella parlesia", "Alla lettera") or explanations (more than 6 words and 3 times the words of the saying).
+A footnote <ref> between two words is replaced by a space. When the note is the start of the saying
+("{{NDR|Un uomo con}} '''quatte rétele de fronte'''") the same words are dropped from the start of the
+translation.
 --download fetches the wikitext of every page (one request a second) into raw/ (gzipped).
 """
 import gzip, re, sys, time, pathlib, urllib.parse, urllib.request
@@ -32,34 +35,40 @@ PAGES = {  # page: code (the place in the comment)
 }
 
 
+GLOSS = re.compile(r"(Verso con cui|Nella parlesia|Alla lettera)")  # a sense or a gloss, not a rendering
+
+
 def get(url):
     return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60).read()
 
 
 def plain(s):
-    s = re.sub(r"(?s)<ref[^>/]*/>|<ref[^>]*>.*?</ref>", "", s)
+    s = re.sub(r"(?s)<ref[^>/]*/>|<ref[^>]*>.*?</ref>", " ", s)
     s = re.sub(r"\{\{spiegazione\|[^{}]*\}\}", "", s)
     s = re.sub(r"\[\[(?:[^|\]]*\|)?([^\]]*)\]\]", r"\1", s)
     s = re.sub(r"\{\{[^{}|]*\|([^{}]*)\}\}", r"\1", s)
     s = re.sub(r"\{\{[^{}]*\}\}|<[^>]*>|'''?", "", s)
     s = s.replace(" | ", " / ").replace("|", " / ")
-    return " ".join(s.split()).strip(" .,;:").lstrip("—–- ").strip()
+    s = re.sub(r"\s+([.,;:!?])", r"\1", " ".join(s.split()))
+    return s.strip(" .,;:").lstrip("—–- ").strip()
 
 
 def pairs(text):
     """(dialect, Italian) of a page."""
     dial = note = None
     for line in text.split("\n"):
-        line = re.sub(r"(?s)<ref[^>/]*/>|<ref[^>]*>.*?</ref>", "", line.strip())
+        line = re.sub(r"(?s)<ref[^>/]*/>|<ref[^>]*>.*?</ref>", " ", line.strip()).strip()
         if line.startswith("*"):
             m = re.match(r"\*+\s*(?:\{\{NDR\|([^{}]*)\}\})?\s*(?:[–-]\s*)?'''(.+?)'''", line)
             dial, note = (plain(m.group(2)), plain(m.group(1) or "")) if m else (None, None)
         elif dial and re.match(r":+\s*''[^']", line):
             it = plain(re.sub(r"^:+\s*", "", line))
-            it = re.sub(r"^(Letteralmente|Lett\.)\s*:?\s*", "", it)
+            it = re.sub(r"^(Letteralmente|Lett\.|Parola per parola)\s*:?\s*", "", it)
             if note and it.lower().startswith(note.lower()):
                 it = it[len(note):].strip()
-            yield dial, it
+            if not GLOSS.match(it) and it.lower() != dial.lower() and not (
+                    len(it.split()) > 6 and len(it.split()) >= 3 * len(dial.split())):
+                yield dial, it
             dial = None
         elif not line.startswith(":"):
             dial = None

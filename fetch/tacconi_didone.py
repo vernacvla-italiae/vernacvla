@@ -10,8 +10,9 @@ l'affare proprio per il suo verso", "30 Pijaleve er sgarbello e spiferate - Sied
 from its number to the next number; the pair is the text before the first dash and the gloss after it up to the next
 dash. Notes that explain rather than translate (a place, a theatre, "Esclamazione romanesca", "Termine di ...") and
 glosses that are a single word for a phrase of four words or more are left out. Note 28, which quotes Metastasio's
-couplet and its parody, is taken as two pairs. The OCR misreads some letters, so the pairs are not clean; group is
-the list and the number of the note.
+couplet and its parody, is taken as two pairs. The OCR misreads some letters: the misread words were corrected by hand
+(OCR), and the notes still garbled or whose gloss does not translate the phrase are left out (DROP). The pairs are not
+clean; group is the list and the number of the note.
 """
 import gzip, re, sys, pathlib, urllib.request
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
@@ -32,6 +33,25 @@ if "--download" in sys.argv:
 NUM = re.compile(r"^\W{0,2}(\d{1,3}|HO|Ì7|S)\s*[°*s#]?\s+(?=\S)")
 SKIP = re.compile(r"^(?:Una? (?:festa|esclamazione|termine|condanna|pisto)|Esclamazione|Termine|Sono termini|Luogo|"
                   r"Antico|Nome|S'intende|E il Tevere|Banco|Come per dire|Facilità|Si esprime|Cn termine)", re.I)
+# words misread by the OCR, corrected by hand (on both sides)
+OCR = {"compilo": "compito", "O terminato": "Ho terminato", "funlana": "funtana", "galliue": "galline",
+       "spenlia": "spenta", "Moschicra": "Moschiera", "uun": "nun", "slrommolo": "strommolo",
+       "insincnta": "insinenta", "chi c più": "chi è più", "m'inqnieto": "m'inquieto", "Dcreto": "Dereto",
+       "soverchialo": "soverchiato", "Sbrilluccicanle": "Sbrilluccicante", "carselta": "carsetta",
+       "pinnicbino": "pinnichino", "nn panzanera": "un panzanera", "rimpicciarao": "rimpicciamo",
+       "stancalo": "stancato", "Inlrappolalla": "Intrappolalla", "Collaudarsene": "Coll'andarsene",
+       "Moscbiera": "Moschiera", "sciorlo": "sciorto", "Moscheggiale": "Moscheggiate", "bruito": "brutto",
+       "gabbolotlo": "gabbolotto", "doppio faro": "doppio fare", "puree": "purce", "ribarlala": "ribartata",
+       "Tala mio": "Tata mio", "stalo": "stato", "Dall'inside": "Dall'insidie", "grngnetto": "grugnetto",
+       "Li foglio": "Il foglio", "Beggcrsi": "Reggersi", "Scanncme": "Scanneme", "Uucciditni": "Uccidimi",
+       "l'ara serena": "l'aria serena", "che ai nel": "che hai nel", "DI fretta": "Di fretta",
+       "guainclla": "guainella", "Se le fornata": "Se l'è fumata", "E partilo": "È partito", "Scmo": "Semo",
+       "D'uccidcrmi": "D'uccidermi", "pajonc": "pajone", "ingannalo": "ingannato",
+       "rebbrividire": "rabbrividire"}
+# notes still garbled, or whose gloss explains or does not translate the phrase
+DROP = {"A' chi a Picciò", "Oh da fa cr battuto", "Starno mejo de la palatana", "Ch'er pajaccio nummai m' abrucerebbe",
+        "Ciurcinata e scontenta", "Un cinico", "Abbonnato", "E guidareilo", "Varila faccia! Acquavita che birbone",
+        "De miodinc", "Fo mosca e bur umbella", "Io spago"}
 
 
 def notes(text):
@@ -70,8 +90,10 @@ def clean(s):
 
 
 def add(rows, lst, num, d, it):
-    if not d or not it or SKIP.match(it) or re.search(r"\d|[^\w\s'!?,]", d + it):
+    if not d or not it or SKIP.match(it) or re.search(r"\d|[^\w\s'!?,]", d + it) or d in DROP:
         return
+    for a, b in OCR.items():
+        d, it = (re.sub(r"(?<!\w)" + re.escape(a) + r"(?!\w)", b, x) for x in (d, it))
     if len(d.split()) >= 4 and len(it.split()) == 1:
         return
     num = {"HO": "110", "Ì7": "17", "S": "8"}.get(num, num)

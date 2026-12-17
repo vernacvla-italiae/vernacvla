@@ -10,7 +10,8 @@ example being the text before the parenthesis or the line above it; (ii) the Pie
 proverbs in bold italics followed by "letteralm." and the literal translation, which is the one taken;
 (iii) the bullet lists "*Italian = ''dialect''" or "*''dialect'' = Italian" (one side in italics);
 (iv) the phrasebook lines "; English : Piedmontese (''pronunciation'')". Markup, colour spans, labels
-("Affermativa:"), notes in parentheses and alternatives after "/" are dropped. Lombard books (mostly
+("Affermativa:"), grammaticality marks ("(SI)"), notes in parentheses and alternatives after "/" are
+dropped, and so are the idioms that end in a dangling preposition or conjunction ("esse bon a"). Lombard books (mostly
 Milanese, in the New Lombard Orthography or in the classical Milanese spelling): lmo; Piedmontese: pms.
 clean=0, group = site/book page. --download fetches the wikitext of every page into raw/pages.json.gz.
 """
@@ -71,12 +72,15 @@ LABEL = re.compile(r"^(?:\(\w\)|\d+\.|Affermativa:|Negativa:|Interrogativa:|Esem
                    r"Negative:|Interrogative:)\s*", re.I)
 NOISE = re.compile(r"(?i)\b(?:tradott|traduz|translat|esempi|example|dialett|dialect|soggetto|subject|pronom|"
                    r"verbo|verb|particell|particle)\w*")
+DANGLE_D = re.compile(r"(?:\s|')(?:'d|ëd|d|a|che|un|ant)$")
+DANGLE_I = re.compile(r"\s(?:di|a|che|uno|il|in|da|del)$")
 
 
 def dialect(t):
     t = LABEL.sub("", strip(t).lstrip(":*#; "))
     t = LABEL.sub("", t)
     t = t.split("→")[-1].replace("...", " ").replace("…", " ")
+    t = re.sub(r"\s*\((?:SI|\s*)\)", "", t)          # grammaticality mark, emptied template
     t = re.sub(r"\s+", " ", t).strip(" :")
     if not t or ":" in t or "=" in t or "+" in t or NOISE.search(t):
         return ""
@@ -109,7 +113,9 @@ def main():
                 prev = line
             m = re.match(r"\s*" + Q5 + r"(.+?)" + Q5 + r"\s*[:.]?\s*letteralm\.?\s*'{2,5}(.+?)'{2,5}", line, re.I)
             if m:                                   # (ii) Piedmontese idioms, literal translation
-                rows.append((lang, first(strip(m.group(1))), "it", first(strip(m.group(2))), "", 0, group))
+                d, ref = first(strip(m.group(1))), first(strip(m.group(2)))
+                if not (DANGLE_D.search(d) or DANGLE_I.search(ref)):    # not a fragment ("esse bon a")
+                    rows.append((lang, d, "it", ref, "", 0, group))
                 continue
             m = re.match(r"\s*\*+\s*(.+?)\s+=\s+(.+)$", line)
             if m:                                   # (iii) bullet lists, one side in italics
@@ -121,8 +127,9 @@ def main():
                 else:
                     continue
                 d = re.match(r"''(.+?)''", d)
-                if d:
-                    rows.append((lang, first(strip(d.group(1))), "it", first(strip(ref)), "", 0, group))
+                if d:                               # the en.wikibooks lists gloss in English
+                    piv = "en" if site.startswith("en.") else "it"
+                    rows.append((lang, first(strip(d.group(1))), piv, first(strip(ref)), "", 0, group))
                 continue
             m = re.match(r";\s*(.+?)\s+:\s+(.+?)\s*\(''.*''\)\s*$", line)
             if m and site.endswith("wikivoyage"):   # (iv) phrasebook

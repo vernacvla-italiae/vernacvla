@@ -71,6 +71,7 @@ def sections(text, heads):
         s = re.sub(r"^(?:Art\. \d\s*|\d\. \w+.*|[IV]+ª tlassa|[IV]+ classe|Indicazioni programmatiche|Top|"
                    r"Il comma 1 .*|Publicada .*|\d\)\s*|ALLEGATO A|Programma di ladino .*)$", " ", s, flags=re.M)
         s = re.sub(r"(?<=[\w.])\d\)", " ", s)                              # note calls 1) 2)
+        s = re.sub(r"([a-zà])\.([A-ZÈÉ])", r"\1. \2", s)                      # sentences glued without a space
         out.append(" ".join(s.split()))
     return out
 
@@ -91,7 +92,7 @@ for name, ta, tb in zip(NAMES, A, B):
 t = " ".join(raw("dlgs262-lld_gherd").split())
 for m in re.finditer(r'"([A-Z][^"]{30,}?)"\s*(?:\.\s*)?\(((?:Articul [\w-]+\.\s*)?[A-Z][^()]{30,}?)\)', t):
     it_, lld = m[1].strip(), m[2].strip()
-    it_ = re.sub(r"^Art\.\s*[\w-]+\.\s*", "", it_)
+    it_ = re.sub(r"^Art\.\s*[\w-]+(?:\.|\s*–)\s*", "", it_)
     lld = re.sub(r"^Articul\s*[\w-]+\.\s*", "", lld)
     for xa, xb, cost in gale_church(sentences(lld), sentences(it_)):
         if xa and xb and cost <= 6:

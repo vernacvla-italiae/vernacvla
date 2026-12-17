@@ -7,7 +7,8 @@ characteristic expressions, months and seasons, numbers and nursery words.
 
 Each table row is a pair; rows whose Pontese side is a single word or a list of synonyms (the
 bulk of the vocabulary) are left out, except on the page of expressions, so that the pairs are
-phrases. clean=0, group = page.
+phrases. Bracketed dictionary notes are resolved by unbracket(), and rows with an ellipsis, a
+question mark or an "=" note are left out. clean=0, group = page.
 """
 import gzip, html, json, re, sys, time, urllib.request, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
@@ -43,6 +44,27 @@ def cell(s):
     return " ".join(html.unescape(re.sub(r"<[^>]+>", " ", s)).replace("\xa0", " ").split())
 
 
+DOTS = re.compile(r"\.\.|…|\?|=")
+LINK = {"a", "ad", "in", "di", "da", "con", "per", "su", "la", "il", "lo", "le", "i", "gli", "l'", "al",
+        "alla", "all'", "allo", "sul", "sulla", "nel", "nella", "dal", "dalla", "del", "della", "un", "una"}
+
+
+def unbracket(s, italian):
+    """Dictionary notes in brackets: "fauda (an fauda)" -> "an fauda" (the bracket holds the full
+    phrase), "crepapelle (ridere a)" -> "ridere a crepapelle" (Italian inverted lemma, the bracket
+    ends in a preposition), anything else is a note and is dropped ("ditatur (sùpèrbe)")."""
+    m = re.fullmatch(r"([^()]+?)\s*\(\s*([^()]*?)[\s.]*\)", s)
+    if m:
+        head, br = m.group(1).strip(), m.group(2).strip()
+        if br and re.search(r"(?<!\w)%s(?!\w)" % re.escape(head), br) and not br.endswith(":"):
+            return br
+        last = br.split()[-1].lower() if br else ""
+        if italian and br and (last in LINK or last.endswith("'")) \
+                and not re.search(r"[.:=]", br):
+            return br + ("" if br.endswith("'") else " ") + head
+    return " ".join(re.sub(r"\([^()]*\)", " ", s).split())
+
+
 rows = []
 for l in gzip.open(RAW, "rt", encoding="utf-8"):
     p = json.loads(l)
@@ -59,8 +81,11 @@ for l in gzip.open(RAW, "rt", encoding="utf-8"):
             it_col = up.index(True)
             continue
         if it_col is None:
-            it_col = 0 if "vocabolario-a-moda-at-punt-italiano" in p["path"] else 1
+            it_col = 1 if "vocabolario-a-moda-at-punt-italiano" in p["path"] else 0
         it, frp = cells[it_col], cells[1 - it_col]
+        frp, it = unbracket(frp, False), unbracket(it, True)
+        if DOTS.search(frp + " " + it):
+            continue
         if (len(frp.split()) < 2 or "," in frp or ";" in frp) and not expressions:
             continue
         rows.append(("frp", frp, "it", it, "", 0, page))

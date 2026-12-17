@@ -7,7 +7,8 @@ share enough character trigrams (accents removed), which the many cognates make 
     python fetch/noarese_prosa.py <data> [--download]
 
 --download stores the wikitext of each text and of its Italian subpage in raw/pages.json.gz. lang lmo (all are in
-the categories Noarèis or Massranèis), clean=0, group = text.
+the categories Noarèis or Massranèis), except Quiga's "Doi sigion d'amor", set in the Biellese and written in Piedmontese
+(nen, ëd, a l'heva), which is pms. clean=0, group = text.
 """
 import functools, gzip, json, re, sys, time, pathlib, unicodedata, urllib.parse, urllib.request
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
@@ -18,6 +19,7 @@ UA = {"User-Agent": "VernacvlaItaliae/0.1 (https://github.com/vernacvla-italiae/
 API = "https://pms.wikisource.org/w/api.php?"
 D = data_dir() / "lombardo" / "noarese-prosa"
 LOMBARD = {"Noarèis", "Massranèis"}
+PIEDMONTESE = {"Antonio Quiga/Doi sigion d'amor"}          # categorised Massranèis, but Biellese Piedmontese
 MIN_DICE = 0.3
 
 
@@ -74,7 +76,7 @@ for title, p in json.loads(gzip.decompress((D / "raw" / "pages.json.gz").read_by
     for xa, xb, _ in gale_church(a, b, LOOSE):
         x, y = " ".join(xa).strip(" —-–"), " ".join(xb).strip(" —-–")
         if xa and xb and dice(x, y) >= MIN_DICE and 0.5 <= len(x) / len(y) <= 2:
-            rows.append(("lmo", x, "it", y, "", 0, title))
+            rows.append(("pms" if title in PIEDMONTESE else "lmo", x, "it", y, "", 0, title))
             n += 1
     print(title, len(a), len(b), n, file=sys.stderr)
 write(D, rows)

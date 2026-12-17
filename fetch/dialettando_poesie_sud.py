@@ -15,7 +15,8 @@ when they have as many non-empty lines, otherwise aligned in order on letter tri
 confident one-to-one links (as in poetidelparco.py). Puglia gives apu, or sal when the description or
 the title names a town or province of the Salento or when at least 12% of the words of 3+ letters end in
 -u (0.14-0.41 in the Salentine items, under 0.1 in the others), or alt for Altamura; Calabria gives cal. Items with
-no translation are left out. Spelling and translations are the senders': clean=0; group = item id.
+no translation are left out, and so is item 77 (see SKIP). The pages are decoded as cp1252, and footnotes
+(after a "-----" line or opening with "(1)") and their calls are dropped. Spelling and translations are the senders': clean=0; group = item id.
 """
 import gzip, hashlib, html, json, os, re, sys, time, unicodedata, urllib.error, urllib.parse, urllib.request
 sys.path.insert(0, os.path.dirname(__file__))
@@ -143,6 +144,8 @@ def text_lines(raw):
     t = re.sub(r"(?s)<script.*?</script>|<style.*?</style>|<!--.*?-->", "", t)
     t = re.sub(r"<br\s*/?>|</p>|</tr>|</td>|</div>|</h\d>", "\n", t, flags=re.I)
     t = html.unescape(re.sub(r"<[^>]+>", " ", t)).replace("\xa0", " ")
+    # the pages are cp1252 under a latin-1 label: U+0080-U+009F are its quotes, apostrophes and dashes
+    t = re.sub("[\x80-\x9f]", lambda m: bytes([ord(m.group())]).decode("cp1252", "ignore"), t)
     return [" ".join(l.split()) for l in t.split("\n")]
 
 
@@ -151,6 +154,22 @@ def ufinal(lines):
     ws = [w for l in lines for w in re.findall(r"[^\W\d_]{3,}", l.lower())]
     return sum(w[-1] in "uù" for w in ws) / (len(ws) or 1)
 
+
+def notes(lines):
+    """Non-empty lines up to the "-----" that opens the footnotes, without note lines and note calls."""
+    out = []
+    for l in lines:
+        if re.match(r"^-{5,}$", l):
+            break
+        if re.match(r"^\(\d{1,2}\)", l):
+            continue
+        l = re.sub(r"\s*\(\d{1,2}\)", "", l).strip()
+        if l:
+            out.append(l)
+    return out
+
+
+SKIP = {"77"}      # the Prodigal Son of Montalto Uffugo: one paragraph off against the CEI Italian
 
 rows = []
 items = os.path.join(RAW, "items")
@@ -166,8 +185,9 @@ for f in sorted(os.listdir(items) if os.path.isdir(items) else [], key=lambda x:
     if region not in ("Puglia", "Calabria"):
         continue
     head = " ".join(L[max(0, r - 4):r])                # title and description
-    dia = [l for l in L[r + 1:t] if l]
-    ita = [l for l in L[t + 1:e] if l]
+    if f.split(".")[0] in SKIP:
+        continue
+    dia, ita = notes(L[r + 1:t]), notes(L[t + 1:e])
     if len(dia) > 1 and len(ita) > 1 and sim(dia[0], ita[0]) < 0.5 and len(dia[0]) < 60:
         dia, ita = dia[1:], ita[1:]                   # the title repeated over each side
     if region == "Calabria":
