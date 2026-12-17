@@ -7,12 +7,13 @@ Every /cm/ URL of the sitemaps is paired with the Italian page its hreflang="it-
 content block (title and .content-text) is kept, gzipped. Tables with a Cimbrian and an Italian column (the
 proverbs) give one pair per row; the poems page holds the Cimbrian and the Italian text one after the other
 and is paired line by line; the other pages are paired by paragraphs when both versions have the same
-number of them, otherwise by the length-based aligner.
+number of them, and left out otherwise (the length-based aligner paired unrelated lines), as is the list of
+credits (/libadar/); a paragraph in capitals, one with Italian function words, or one whose numbers differ
+from the Italian (prices, dates of another year) is dropped.
 """
 import gzip, html, os, re, sys, time, urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _align import align_text  # noqa: E402
 from _tsvout import write  # noqa: E402
 
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
@@ -22,7 +23,8 @@ SITE = "https://www.istitutocimbro.it"
 UA = {"User-Agent": "VernacvlaItaliae/0.1 (https://github.com/vernacvla-italiae/vernacvla)"}
 
 
-JUNK = re.compile(r"@|\btel\.|Download|\bnews\b|NAÜGE|Mehr Infos|approfondisci", re.I)
+ITALIAN = re.compile(r"\b(?:il|della|del|dei|per|di|che)\b", re.I)  # a "Cimbrian" side left in Italian
+JUNK = re.compile(r"@|Datum|\bVon:|evento|\bore \d|\btel\.|Download|\bnews\b|NAÜGE|Mehr Infos|approfondisci", re.I)
 
 
 def get(url):
@@ -104,12 +106,11 @@ def rows():
         pc, pi = paras(c), paras(gzip.open(fi, "rt", encoding="utf-8").read())
         if not pc or not pi:
             continue
-        if len(pc) == len(pi):
-            pairs = zip(pc, pi)
-        else:
-            pairs = align_text(pc, pi)
-        for a, b in pairs:
-            if not JUNK.search(a + " " + b):
+        if len(pc) != len(pi) or "/libadar/" in c.split("\n", 1)[0]:
+            continue                                  # the length aligner pairs unrelated lines; credits
+        for a, b in zip(pc, pi):
+            if not JUNK.search(a + " " + b) and not ITALIAN.search(a) and not a.isupper() \
+                    and sorted(re.findall(r"\d+", a)) == sorted(re.findall(r"\d+", b)):
                 yield ["cim", a, "it", b, "", 0, doc]
 
 

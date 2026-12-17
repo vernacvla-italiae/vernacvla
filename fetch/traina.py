@@ -7,8 +7,9 @@ as {{Sc|...}} and the Italian equivalents in italics.
 Within a sense (senses are separated by "||"), a phrase is written "{{Sc|Sicilian phrase}},
 explanation: ''Italian equivalent''" or "{{Sc|Sicilian phrase}}: ''Italian equivalent''"; the pair
 kept is the phrase with the italic equivalent at the end of the sense. Cross references ("V.
-{{Sc|...}}") and phrases of one word are left out. --download fetches the wikitext of every page
-(one request a second) into raw/pages; pages already there are not fetched again.
+{{Sc|...}}"), phrases of one word and equivalents with "..." (cut quotations) are left out.
+--download fetches the wikitext of every page (one request a second) into raw/pages; pages already
+there are not fetched again.
 """
 import json, os, re, sys, time, urllib.parse, urllib.request
 
@@ -77,6 +78,8 @@ for name in sorted(os.listdir(P)):
                     continue
                 scn = head + " " + scn.lstrip("–—- ")
             if len(WORD.findall(scn)) < 2 or not it or scn.lower() == it.lower() or (scn, it) in seen:
+                continue
+            if "..." in it:                                 # a cut quotation, not an equivalent
                 continue
             seen.add((scn, it))
             rows.append(["scn", scn, "it", it, "", "0", name[:4]])

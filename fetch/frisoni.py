@@ -70,8 +70,8 @@ def entries():
 
 
 for head, text in entries():
-    if not re.fullmatch(r"[^\W\d_][^\W\d_'’-]*", head):
-        continue                                       # headword garbled by the OCR ("È$8")
+    if not re.fullmatch(r"[^\W\d_][^\W\d_'’-]*", head) or re.search(r".[A-ZÀ-ÝÆ]", head):
+        continue                                       # headword garbled by the OCR ("È$8", "BaQssou")
     hw = head.lower()
     for sense in SEP.split(text)[1:]:
         sense = sense.strip(" .;")
@@ -158,6 +158,15 @@ while i < len(units) - 1:
         i += 2
     else:
         i += 1
+
+# the OCR reads the elided article l' as "V " or "T " ("Piggià V àudio"); an Italian side with OCR marks,
+# a word broken at a line end ("Chie- E dere", "Lettiera- J") or a fragment of under 4 letters is dropped
+for r in rows:
+    r[1] = re.sub(r"(?<!\S)[VT] (?=[aeiouàèéìòóùAEIOUÀÈÉÌÒÙ])", "l'", r[1])
+    r[1] = r[1][0].upper() + r[1][1:]
+BROKEN = re.compile(r"[®©™|\[\]{}]|[^\W\d_]- |-\W*$")
+rows = [r for r in rows if not BROKEN.search(r[3]) and not re.search(r"[®©™|\[\]{}]", r[1])
+        and (len(r[3].split()) > 1 or len(r[3]) >= 4)]
 
 seen, out = set(), []
 for r in rows:

@@ -2,8 +2,8 @@
 the Italian of it.wikisource: Inferno I in Milanese by Giacomo Rotondi (1861) and Inferno XXXIII 1-75 in Milanese by
 Alfonso Porro-Schiaffinati, both by tercet; Ugolino (Inferno XXXIII 1-78) in the Ticinese of Cavergno by Emilio
 Zanini, by tercet; the argument and the first 11 octaves of Gerusalemme liberata I in rustic Bergamasque by Carlo
-Assonega (1660s), by octave. A text is used only if its line count matches the Italian passage. Run with --download
-first."""
+Assonega (1660s), by octave (he leaves out Tasso's stanzas I 4-5, so his stanza n >= 4 is Tasso's n + 2). A text is
+used only if its line count matches the Italian passage. Run with --download first."""
 import gzip, html, json, re, sys, time, urllib.parse, urllib.request, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from _tsvout import write
@@ -75,7 +75,9 @@ def main():
             from gerusalemme_zeneize import stanzas
             st = stanzas(DATA / "ligure/gerusalemme-zeneize/raw/it01.html.gz")
             print(name, len(dia), "lines", file=sys.stderr)
-            pairs = [(dia[i:i + unit], st.get(i // unit), f"{name}-{i // unit}") for i in range(0, len(dia), unit)]
+            # Assonega skips Tasso's two stanzas to Alfonso (I 4-5): his stanza n >= 4 is Tasso's n + 2
+            pairs = [(dia[i:i + unit], st.get(i // unit + (2 if i // unit >= 4 else 0)), f"{name}-{i // unit}")
+                     for i in range(0, len(dia), unit)]
         for a, b, g in pairs:
             if b and len(a) == unit:
                 rows.append((lang, " ".join(a), "it", b, "", 0, g))

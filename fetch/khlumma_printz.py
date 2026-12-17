@@ -7,7 +7,8 @@ Translation in copyright, owner Kulturinstitut Lusérn; research use only.
 
 The text of the talking book is the transcript of the read-along files (one .srt.json per chapter, segments
 of a clause or two); the chapter is the number in the file name. Each chapter is aligned with the same
-chapter of the French text clause by clause (Gale and Church) and merged back into sentence chunks.
+chapter of the French text clause by clause (Gale and Church) and merged back into sentence chunks; a chunk
+that starts lowercase on either side, or whose length ratio is outside 0.6-1.7, is dropped as a partial pair.
 """
 import gzip, html, json, os, re, sys, time, urllib.request, zipfile
 
@@ -88,6 +89,9 @@ def rows():
         a = " ".join(cim[ch])
         a = re.sub(r"^\s*(Kapitl|Kapìtl|Kapitel)?\s*[\dIVX]+\s*[.:]?\s+", "", a)  # spoken chapter number
         for x, y in align_chunks(a, fr[ch].replace("\n", " ")):
+            # a chunk that starts inside a sentence, or whose sides differ much in length, is a partial pair
+            if any(re.match(r"[^\w]*[a-zà-ÿ]", z) for z in (x, y)) or not 0.6 <= len(x) / len(y) <= 1.7:
+                continue
             yield ["cim", x, "fr", y, "", 0, "ch%02d" % int(ch)]
 
 

@@ -6,10 +6,16 @@
 Each paragraph of the OCR is an entry or a phrase; a phrase is written "Bolognese phrase — literal
 Italian rendering = meaning" ("Meters a lét — Cadere a letto = Ammalarsi"), and the pair kept is the
 Bolognese phrase with the literal rendering, which follows its words. Headwords (with their part of
-speech), cross references ("— V. ...") and paragraphs that continue a previous one are left out.
-The OCR has errors, so the pairs are marked as not clean.
+speech), cross references ("— V. ...") and paragraphs that continue a previous one are left out,
+and so are the pairs the OCR damaged (digits or stray marks in the Bolognese, the next headword
+in the Italian), explanations instead of renderings ("dicesi", "vale", "cioè"), Italian sides of
+one word, pairs whose sides differ in length more than 4 times and pairs with a word read only
+once in the book (and, for the Italian, fewer than 3 times in the other sources of data/), which
+is most often misread. The OCR still has errors, so the pairs are marked as not clean.
 """
-import os, re, sys, urllib.request, json
+import collections, json, os, re, sys, urllib.request
+
+from _periodvocab import italian_lexicon
 
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
 D = os.path.join(args[0] if args else "data", "emiliano", "coronedi-berti")
@@ -24,6 +30,13 @@ if "--download" in sys.argv:
 
 POS = re.compile(r"[,.]\s*(?:s\s*[.,]|v\.\s*[an]|[aà]dd\.|avv\.|prep\.|cong\.|inter\w*\.|pron\.|part\.)")
 WORD = re.compile(r"[^\W\d_]+", re.U)
+HEAD = re.compile(r", [svamf5]\. |, V\. ")                      # a headword with its part of speech
+BADTEXT = re.compile(r"[\d^/»*~€<>()%•\\&\"-]|\bff?\b| [A-ZÈÉ]| \w$|^\w ")  # OCR marks, stray letters
+MIXED = re.compile(r"[a-zà-ú][A-Z]|[A-Z]{2}")                       # OCR: capitals inside a word
+BADREF = re.compile(                                               # OCR, next headword, labels, explanations
+    r"[\d*=^~€•<>%\\&\"]|\w- |\b[A-Z]\b|\bff?\b|\bij\b|^[a-z]|, s\. [mf]|\b(?:prov|mod|avv|add|fig|sost)\b|"
+    r"\bmetaf|signif|avverb|[Ee]sclamazione|[Ll]ocuzione|[Ff]rase|[Dd]iciamo|suol|dic[eè]si|si dice|si usa|\bvale\b|"
+    r"\bcioè\b|, è\b")
 
 
 def paragraphs(text):
@@ -49,12 +62,29 @@ def pairs(text):
             continue
         if sum(c.isdigit() or c in "^*|{}[]<>" for c in left + right) > 1:
             continue
+        if HEAD.search(left) or BADTEXT.search(left) or BADREF.search(right) or MIXED.search(left + " " + right):
+            continue
+        if nr < 2 or max(nl, nr) > 4 * min(nl, nr) or right.endswith("-"):
+            continue
         yield left, right
 
 
+texts = [open(os.path.join(D, "raw", v + ".txt"), encoding="utf-8", errors="replace").read() for v in VOLS]
+freq = collections.Counter(w.lower() for t in texts for p in paragraphs(t) for w in WORD.findall(p))
+lexicon = italian_lexicon(os.path.dirname(os.path.dirname(D)), [D])
+
+
+def misread(s, italian=False):
+    """A word of 3 letters or more read once in the book (in the other sources too, for the Italian)."""
+    ws = [w.lower() for w in WORD.findall(s) if len(w) >= 3]
+    return any(freq[w] < 2 and (not italian or lexicon[w] < 3) for w in ws)
+
+
 seen, rows = set(), []
-for v in VOLS:
-    for a, b in pairs(open(os.path.join(D, "raw", v + ".txt"), encoding="utf-8", errors="replace").read()):
+for v, t in zip(VOLS, texts):
+    for a, b in pairs(t):
+        if misread(a) or misread(b, True):
+            continue
         if (a, b) not in seen and a.lower() != b.lower():
             seen.add((a, b))
             rows.append(["eml", a, "it", b, "", "0", v])

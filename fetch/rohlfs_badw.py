@@ -14,7 +14,8 @@ start of the next phrase; a "-" stands for the headword. Only phrases of 2 words
 "f.", "ag.") are glosses of a single word and are left out. The letter of the siglum gives the
 variety: in the Calabrian volumes B is the Greek of Bova (grk), C, M and R the provinces of
 Cosenza, Catanzaro and Reggio (cal), L and P Lucania (left out); in the Salentine volumes L, B and
-T are the provinces of Lecce, Brindisi and Taranto. The OCR has errors: clean=0.
+T are the provinces of Lecce, Brindisi and Taranto. The OCR has errors: phrases with damage that
+cannot be mapped back and renderings that are descriptions are left out (ocr_check), clean=0.
 """
 import gzip, os, re, subprocess, sys, tempfile, time, unicodedata, urllib.request
 
@@ -156,6 +157,34 @@ def clean_it(s):
     return s if 1 <= len(WORD.findall(s)) <= 25 else None
 
 
+# OCR damage that cannot be mapped back: "à"/"ò" read as "d"/"b" next to consonants or at the end
+# of a word ("mdnciu", "pbzzanu", "dggiu", "serd"), Greek chi and theta read as "%" and "&" ("i%e",
+# "me&èmu"), stray capitals and single consonants ("pelVamore", "terra ranazza f"), and in the
+# Romance varieties the schwa or a final vowel read as "s" ("cambs vets"), "c" read as "e" and "à"
+# as "d" after a vowel ("nee", "chidngana").
+OCR_BAD = re.compile(r"(?<=[bcdfghlmnpqrstvzj])[db](?=[bcfghlmnpqstvz])|(?<=[bcfghmpqrstvzj])d(?=r)"
+                     r"|(?<=[cfghjkmpqtvw])[db]|\b[db][cfgkmnpqstvz]|(?<=[^\W\d_]{2})[db]\b(?!')"
+                     r"|(?<!\S)[b-dfghj-np-tv-z](?!\S|')|[^\W\d_A-Z][A-Z]|qud\b|db|bd|lh|[%&?—–]|[^\w\s'-]")
+ROMANCE_BAD = re.compile(r"[^\W\d_]s\b(?!')|\bn?e[ei]\b|[aeiouàèìòù]d[nmcgpfvqk]")  # "nee" for "nce"
+DESCR = re.compile(r"(?:si dice|dett[aeio] (?:di|da|dai|dall\w*|quando)|versi|formula|voce|esclamazione|"
+                   r"espressione)\b")
+
+
+def ocr_check(lang, d, it):
+    """The pair with the tags of the rendering stripped, or (None, None) if either side is OCR junk
+    or the rendering is a description rather than a translation."""
+    it = re.sub(r"^(?:imprec|imper|congz?|onom|escl|pl)[.-]\s*", "", it).strip(" -")
+    it = re.sub(r"\btè\b", "te", re.sub(r"\balia\b", "alla", it))
+    it = re.split(r"\.\s", it)[0]                       # "... vendemmia. cruffu Vento'"
+    if lang != "grk":
+        d = re.sub(r"\balia\b", "alla", d)
+    if OCR_BAD.search(d) or DESCR.match(it) or re.search(r"[^\W\d_A-Z][A-Z]|(?<!\w)'\w|[^\w\s',!?-]", it):
+        return None, None
+    if lang != "grk" and ROMANCE_BAD.search(d):
+        return None, None
+    return d, it
+
+
 def pairs(volume, path):
     for head, greek, text in entries(lines(path)):
         text = re.sub(r"\s+([,;:])", r"\1", text)
@@ -177,6 +206,8 @@ def pairs(volume, path):
                 after = after[:cut] if cut >= 0 else ""
             after = after.split(";")[0]
             d, it = clean_dial(dial, head), clean_it(after)
+            if d and it:
+                d, it = ocr_check(lang, d, it)
             if d and it and d.lower() != it.lower():
                 yield lang, d, it, m.group(1)
 

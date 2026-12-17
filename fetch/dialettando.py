@@ -106,7 +106,8 @@ LEAD = re.compile(r"^(?:(?:letteralmente|lett\.?|ad litteram|in italiano|traduzi
 
 
 def plain(s):
-    s = html.unescape(re.sub(r"<[^>]*>", " ", s)).replace("�", "'").replace("’", "'")
+    s = html.unescape(re.sub(r"<[^>]*>", " ", s))
+    s = re.sub(r"[\x91\x92‘’`´]", "'", s).replace("�", "'")
     return " ".join(s.split())
 
 
@@ -139,11 +140,43 @@ def italian(dia, it):
     return " ".join(SENT.split(it)[:n]).strip()
 
 
+PAREN = re.compile(r"(?:^|(?<=\s))\([^()]*\)|\([^()]*\s[^()]*\)"
+                   r"|\([A-ZÀ-Ú][^()]*\)(?=[\s.!?]*$)")      # a note, not a letter "dr(o)mi"
+TAIL = re.compile(r"[\s,;:.]*[-–]?\s*\b(?:cio[eè]'?|ossia|ovvero|vale a dire|con riferimento|riferito|nel senso|id est)\b.*$"
+                  r"|\s*[;:]\s*(?:si dice|si diceva|significa|vuol dire)\b.*$|\s*\([^)]*$", re.I)
+EXPLAIN = re.compile(r"^(?:e'|è|é)\s+(?:un|una|uno|il|la|detto|riferito)\b|^(?:si dice|significa|vuol dire|riferito"
+                     r"|detto|si usa|modo di dire|indica|allude|come dire|nel senso|in senso|si riferisce|proverbio)\b",
+                     re.I)
+FRENCH = {"est", "une", "il", "les", "pour", "dans", "avec", "sans", "sur", "nous", "toujours", "pluie", "faut", "jamais",
+          "quand", "des", "soir", "rien", "sec", "beau", "aura", "chaque", "celle", "dont", "santé", "avril", "chaleur",
+          "heure", "repas", "fromage", "épargné", "pleut"}   # none of them is Francoprovençal
+GERMAN = {"der", "wer", "ist", "hat", "und", "nie", "noch", "am", "zu", "morgen", "abend"}
+
+
+def tidy(s):
+    s = PAREN.sub("", s)
+    s = re.sub(r"\s+([,.;:!?])", r"\1", " ".join(s.split()))
+    return s.strip(" -–:;,(")
+
+
+def bad(code, dia, it):
+    """A ref that explains rather than translates, or a dialect side that is French or German."""
+    if EXPLAIN.search(it) or it.startswith(("...", "…")) or len(it.split()) > 2 * len(dia.split()) + 4:
+        return True
+    if it.startswith("Quando") and not re.match(r"[qckv]u?w?[aà]n|co\b|co'", dia.lower()):
+        return True
+    if code == "frp":
+        w = re.findall(r"(?<!['’])\b[^\W\d_]+", dia.lower())
+        if any(x in FRENCH or x in GERMAN for x in w):
+            return True
+    return False
+
+
 def pairs():
     for name in sorted(os.listdir(P)):
         page = gzip.open(os.path.join(P, name)).read().decode("utf-8", "replace")
-        if "�" in page:
-            page = gzip.open(os.path.join(P, name)).read().decode("latin-1")
+        if "�" in page:     # pages in Windows-1252: its curly quotes are the apostrophes of the dialect
+            page = gzip.open(os.path.join(P, name)).read().decode("cp1252", "replace")
         for a, b, r in ITEM.findall(page):
             region = plain(r)
             if region not in REGION:
@@ -152,6 +185,9 @@ def pairs():
             it, town, pr = sender(plain(b))
             code = TOWN.get(town.lower()) or PROVINCE.get((region, pr)) or REGION[region]
             it = italian(dia, it)
+            dia, it = tidy(dia), tidy(TAIL.sub("", re.sub(r"\s*\([^()]*\)\s*", " ", it)))
+            if not dia or not it or bad(code, dia, it):
+                continue
             if not dia or not it or len(WORD.findall(dia)) < 2 or dia.lower() == it.lower():
                 continue
             if re.search(r"https?:|www\.", dia + it):

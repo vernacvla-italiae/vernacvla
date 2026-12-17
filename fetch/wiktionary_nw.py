@@ -7,10 +7,11 @@ Wiktionary contributors.
 
 Only examples that carry a translation are kept; a placeholder ("please add an English
 translation") or a translation that is a source reference (an unbalanced parenthesis) is dropped.
-The Lombard entries mix western Lombard with old texts (the Classical Milanese of Bonvesin): all
-lmo. clean=0, group = headword.
+A trailing " (KJV)" is stripped from the English. The Lombard quotations older than 1500 (Old
+Milanese of Bonvesin and Barsegapè, whose English is loose) are left out, and the Bergamasque ones
+are lmo_east; the other Lombard rows are lmo. clean=0, group = headword.
 """
-import gzip, json, sys, time, pathlib, urllib.request
+import gzip, json, re, sys, time, pathlib, urllib.request
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from _tsvout import data_dir, write
 
@@ -44,6 +45,14 @@ for name, (lang, pivot, folder, url) in DUMPS.items():
                 if not tr or tr.count("(") != tr.count(")") or "please add" in tr.lower():
                     continue
                 text = x.get("text", "").split("\n")[-1]     # a quotation opens with its source
-                rows[folder].append((lang, text, pivot, tr, "", 0, e["word"]))
+                tr = re.sub(r"\s*\(KJV\)$", "", tr)
+                src, code = x.get("ref") or "", lang
+                if lang == "lmo":
+                    year = re.match(r"\D{0,3}(\d{3,4})\b|(\d+)(?:th|st|nd|rd)\b", src)
+                    if year and (int(year[1]) < 1500 if year[1] else int(year[2]) < 16):
+                        continue                              # Old Lombard
+                    if "bergamasc" in src.lower():
+                        code = "lmo_east"
+                rows[folder].append((code, text, pivot, tr, "", 0, e["word"]))
 for folder, r in rows.items():
     write(DATA / folder / "wiktionary-esempi", r)

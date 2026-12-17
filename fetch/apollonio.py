@@ -10,9 +10,11 @@ that crosses the middle of the page with no wide gap is prose and is dropped; th
 at the widest gap into the two columns. An example starts at a line that begins with a capital,
 and runs over the following lines of its column; the examples of the two columns that start at
 the same height are paired. Word lists and paradigms (lowercase) are not kept, nor pairs whose right side has an
-accent inside a word or many words ending in a consonant (Ampezzan, as in the tables of
-singular and plural). The OCR has errors,
-so the pairs are not clean; group is the page.
+accent inside a word, many words ending in a consonant, Ampezzan words or the Ampezzan plural of the left side (the
+tables of singular and plural, affirmative and negative), nor headings (grammar terms) and pairs whose lengths differ
+by more than 1.6 times (one side cut short or with a sentence more). The notes "(non: ...)", "(pron.: ...)" are
+removed and a few frequent OCR misreadings are corrected (OCR above). The OCR has other errors, so the pairs are not
+clean; group is the page.
 """
 import gzip, html, re, sys, pathlib, urllib.request
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
@@ -68,6 +70,36 @@ def tidy(s):
     return re.sub(r"\s+([,.;:?!])", r"\1", " ".join(s.split())).strip()
 
 
+NOTE = re.compile(r"\s*\((?:non|pron\.?):[^)]*\)")      # "(non: r' é ra)", "(pron.: Ctòsto)"
+AMP = re.compile(r"(?i)(?<!\w)(?:t' ?as|r' ?[éa]|ch' ?i|no te|no sta|lore|ra|res|'l)(?!\w)")  # Ampezzan words
+GRAMMAR = re.compile(r"(?i)\b(?:indicativo|congiuntivo|condizionale|imperativo|infinito|participio|gerundio|presente|"
+                     r"futuro|imperfetto|passato|remoto|numero|genere|nomi|verbi|coniugazione|plurale|singolare|"
+                     r"alterazione|cambiamento|maschile|femminile|aggettivi|pronomi|irregolari|impersonali)\b")
+# evident OCR misreadings, as (wrong, right) substrings
+OCR = [("slato", "stato"), ("siala", "stata"), ("amilo", "avuto"), ("nel inno", "nel vino"),
+       ("islaie lutto", "istate tutto"), ("Xon ", "Non "), ("J,asciani", "Lasciamo"), ("ritornale", "ritornate"),
+       ("che tri'", "che m'"), ("ini tocca", "mi tocca"), ("di le.", "di te."), ("buon presso", "buon prezzo"),
+       ("portali", "portati"), ("abbiavi", "abbiamo"), ("EU ' era", "Ell'era"), ("cosa li metti", "cosa ti metti"),
+       ("li sei caricato", "ti sei caricato"), ("che li portava", "che ti portava"), ("Che (' importa", "Che t'importa"),
+       ("stalla. *", "stalla."), ("ciani* panin", "ciampanin"), ("ra s* a", "ra s' a"), ("ciarnpe", "ciampe"),
+       ("campì.", "campi."), ("fémena P é", "fémena l' é")]
+
+
+def ocr(s):
+    for w, r in OCR:
+        s = s.replace(w, r)
+    return s
+
+
+def plural_table(a, b):
+    """The right side is the plural of the left one, both Ampezzan ("Un libro strazà" / "Libre strazade.")."""
+    A = [w.lower() for w in re.findall(r"[^\W\d_]+", a)]
+    B = [w.lower() for w in re.findall(r"[^\W\d_]+", b)]
+    n = sum(1 for w in B if w.endswith("e")
+            and any(len(v) >= 3 and w != v and (w[:len(v) - 1] == v[:-1] or w.startswith(v)) for v in A))
+    return n and n >= len(B) / 2
+
+
 xml = gzip.open(RAW, "rt", encoding="utf-8").read()
 rows = []
 for pn, page in enumerate(re.findall(r"(?s)<OBJECT.*?</OBJECT>", xml)):
@@ -82,10 +114,15 @@ for pn, page in enumerate(re.findall(r"(?s)<OBJECT.*?</OBJECT>", xml)):
         m = [u for u in ex[1] if abs(u[0] - y) < 45]
         if len(m) != 1:
             continue
-        a, b = tidy(" ".join(t)), tidy(" ".join(m[0][1]))
+        a, b = ocr(NOTE.sub("", tidy(" ".join(t)))), ocr(tidy(" ".join(m[0][1])))
+        b = re.sub(r"(?<=[.!?]) \w+:$", "", b)          # a word of the next line ("... del paese. direbbe:")
         if len(a.split()) < 2 or len(b.split()) < 2 or re.search(r"\d|[§{}\[\]|■]|—", a + b):
             continue
         if re.search(r"[àèéìíòóùú](?=\w)", b) or not italian(b) or (a.split()[0] == b.split()[0] and len(a.split()) <= 3):
             continue                    # two Ampezzan columns (singular, plural), or two headings
+        if AMP.search(b) or GRAMMAR.search(a + " " + b) or plural_table(a, b):
+            continue                    # the same, caught by Ampezzan words on the right or by grammar terms
+        if not 0.65 <= len(b) / len(a) <= 1.6:
+            continue                    # one side cut short, or with a sentence more
         rows.append(("lld_misc", a, "it", b, "", 0, f"p{pn}"))
 write(D, rows)

@@ -142,6 +142,24 @@ def versions():
 ALT = re.compile(r"[({\[][^)}\]]{0,80}?(?:o[vwt][vwet]+[eo]r|avvero|oppure|o anche|per |cioè|vale|plur)[^)}\]]*[)}\]]", re.I)
 
 
+# a town heading the OCR did not see as one, inside the text of the previous version: "... corona. lÀDEBNO — Doca"
+INHEAD = re.compile(r"(?<=[.;:!?] )(?:[a-zA-Z]\s?)?\W{0,3}([A-ZÀ-Ü][A-ZÀ-Ü' ]{2,40}?)\s?—\s")
+
+
+def split_heads(vs):
+    """Split each version at the town headings inside its text: the second part is a version of its own."""
+    out = []
+    for v in vs:
+        parts = INHEAD.split(v["text"])
+        if len(parts) == 1 or not all(re.search(r"[A-ZÀ-Ü]{3}", n) for n in parts[1::2]):
+            out.append(v)
+            continue
+        out.append(dict(v, text=parts[0].strip()))
+        for name, text in zip(parts[1::2], parts[2::2]):
+            out.append(dict(v, name=name.strip(), sub="", text=text.strip()))
+    return out
+
+
 def clean_ocr(body):
     s = ""
     for l in body:
@@ -286,7 +304,10 @@ def main():
     assert len(boc) == len(ita) == 8
     vs = versions()
     for v in vs:
-        v["text"], v["clean"], v["code"] = clean_ocr(v["body"]), 0, code(v["section"], v["name"], v["sub"])
+        v["text"] = clean_ocr(v["body"])
+    vs = split_heads(vs)
+    for v in vs:
+        v["clean"], v["code"] = 0, code(v["section"], v["name"], v["sub"])
     # a Wikisource transcription replaces the OCR version it matches best (letter trigrams)
     ws, matched = wikisource(), {}
     G = [grams(v["text"]) for v in vs]

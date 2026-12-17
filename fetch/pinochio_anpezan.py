@@ -1,9 +1,10 @@
 """Pinocchio in Ampezzan Ladin ("Pinochio par anpezan. Ra storia de un buratin de len", translated by Ernesto Majoni
 Coleto, 2008) from it.wikisource, aligned with Collodi's Italian (Le avventure di Pinocchio, 1883, also from
-it.wikisource) chapter by chapter, then sentence by sentence. The Ampezzan version is abridged and free, so a
+it.wikisource) chapter by chapter, then sentence by sentence (each line of dialogue apart). The Ampezzan version is abridged and free, so a
 length-based aligner fails; sentences are aligned instead by the Dice coefficient of their character trigrams
 (accents removed), which the many cognates make reliable, and a bead is kept only if that coefficient is at least
-0.3 and the lengths differ by less than a factor 2.
+0.3, the lengths differ by at most a factor 1.5 (beyond it one side has a sentence or a clause more) and neither
+side is longer than 400 characters.
 
     python fetch/pinochio_anpezan.py <data> [--download]
 
@@ -17,6 +18,8 @@ from _align import sentences
 import functools, unicodedata
 
 MIN = 0.3
+RATIO = 1.5     # beyond it one side has a clause or a sentence more
+LONG = 400      # beads of many sentences are left out
 
 UA = {"User-Agent": "VernacvlaItaliae/0.1 (https://github.com/vernacvla-italiae/vernacvla)"}
 TITLES = {"lld": "Pinochio par anpezan/Capitolo {}", "it": "Le avventure di Pinocchio/Capitolo {}"}
@@ -42,15 +45,24 @@ if "--download" in sys.argv:
 def paragraphs(f):
     s = gzip.decompress(f.read_bytes()).decode()
     s = re.sub(r"<style.*?</style>|<sup[^>]*class=\"reference\".*?</sup>|<ol class=\"references\".*?</ol>", "", s, flags=re.S)
-    s = re.sub(r'<span[^>]*class="[^"]*numeropagina[^"]*".*?</span>', "", s, flags=re.S)
+    # the page numbers, "[p. 8 modifica]", with nested spans
+    s = re.sub(r'<span[^>]*class="[^"]*numeropagina[^"]*".*?\]</span>', "", s, flags=re.S)
     out = []
     for p in re.findall(r"<p>(.*?)</p>", s, flags=re.S):
         t = html.unescape(re.sub(r"<[^>]+>", "", p)).replace("\xa0", " ")
-        t = re.sub(r"\[p\.\s*\d+\s*modifica\]|\[\d+\]", " ", t)
+        t = re.sub(r"\[p\.\s*\d+\s*modifica\]|\[\d+\]|\[sic\]|^[IVXL]+\.\s+", " ", t)   # also "XIX." of the summaries
         t = " ".join(t.split())
         if t and "dc:" not in t and not re.fullmatch(r"(?i)cap(itolo)?\.?\s*[IVXL\d]+\.?|[\W\d]*", t):
             out.append(t)
     return out
+
+
+TURN = re.compile(r"(?<=[.!?…:])\s*[-–—―]\s*(?=[«“\"A-ZÀ-ÚÈÉÌÒÙ])")   # "? - Tendi", "— Bada": a new line of dialogue
+
+
+def units(p):
+    """The sentences of a paragraph, each line of dialogue apart, so that a line one side leaves out is not merged."""
+    return [y.strip(" —-–―") for x in sentences(p) for y in TURN.split(x) if y.strip(" —-–―")]
 
 
 @functools.lru_cache(maxsize=None)
@@ -102,9 +114,9 @@ for c in range(1, 37):
     if not a or not b:
         print("chapter", c, "missing", file=sys.stderr)
         continue
-    sa = [x for p in a for x in sentences(p)]
-    sb = [x for p in b for x in sentences(p)]
+    sa = [x for p in a for x in units(p)]
+    sb = [x for p in b for x in units(p)]
     for x, y in lexalign(sa, sb):
-        if dice(x, y) >= MIN and 0.5 <= len(x) / len(y) <= 2:
+        if dice(x, y) >= MIN and 1 / RATIO <= len(x) / len(y) <= RATIO and max(len(x), len(y)) <= LONG:
             rows.append(("lld_misc", x.strip(" —-―"), "it", y.strip(" —-―"), "", 0, f"cap-{c}"))
 write(D, rows)
