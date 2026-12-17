@@ -13,8 +13,9 @@ junk (brackets, slashes, unbalanced parentheses, stray digits, a colon or a lone
 or an Italian cut short are left out, and so are the fragments of 1-2 words; Gentile's remarks after the Italian (a
 second sentence, a clause after a semicolon or colon, a gloss in parentheses, a trailing "ecc.") are removed. Last,
 an entry is kept only if every Piedmontese word occurs in the other Piedmontese sources of data/ (and every Italian
-word in their Italian side), which drops most of the remaining misread words: run it after them. clean=0, group =
-initial letter of the entry.
+word in their Italian side), which drops most of the remaining misread words: run it after them. The misreadings found in a review are corrected
+(PMS_FIXES, IT_FIXES: "dia" for "dla", "mori" for "mort", "De" for "Dè") and the entries misread beyond repair left
+out (DROP). clean=0, group = initial letter of the entry.
 """
 import collections, csv, gzip, os, re, sys, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -103,6 +104,21 @@ def fix_it(t, pms):
     return re.sub(r"(?<!\.)\.\.(?!\.)", ".", " ".join(t.split()).strip(" ,"))
 
 
+# misreadings found in a review, checked on the scan where they were doubtful ("dla", "sla", "sì", "mort", "Dè",
+# "ment", "prest"): Piedmontese side, then Italian side, and the entries misread beyond repair
+PMS_FIXES = [(re.compile(a), b) for a, b in [
+    (r"\bdia\b", "dla"), (r"\bsìa\b", "sla"), (r"^All si\b", "An sì"), (r"\b(an) si\b", r"\1 sì"), (r"\bditi pe\b", "dui pe"),
+    (r"\bmori\b", "mort"), (r"^Mori\b", "Mort"), (r"^De\b", "Dè"), (r"\bmeni\b", "ment"), (r"\bPoss\b", "l’oss"),
+    (r"\bpresi\b", "prest"), (r"\bparie\b", "parlè"), (r"^Parie\b", "Parlè"), (r"\bfeti\b", "feu"), (r"^Test parèj\b", "Lest parèj"),
+    (r"\bau su\b", "al su"), (r"\bla baia al\b", "la bala al"), (r"\bbasi neuv\b", "bast neuv"), (r"^Faus dime\b", "Faus cume"),
+    (r"^Grani cume\b", "Gram cume"), (r"^Cantò\b", "Cantè"), (r"^Mandò\b", "Mandè"), (r"\ba voi$", "a vol"),
+    (r"^Parte\b", "Porte"), (r"\bcas vedd\b", "ca ’s vedd"), (r",,", ","), (r",-$", "."), (r":$", "")]]
+IT_FIXES = [(re.compile(a), b) for a, b in [(r"\bdella['’]", "della"), (r" ‘cose\b", " cose"), (r"\s+(?:--|~)\s.*$", "."),
+                                           (r"\btino\b", "uno"), (r"(?<!\.)\.\.$", ".")]]
+DROP = {"D'sicur i'e mach la mort", "Fè nen da devi", "Avei l’oss", "Lu a mangia nen lu", "Un vini lire", "Una die due o",
+        "Vada SII que per hi là", "Vai a tai", "Festa adòss", "Ma., d’ cui", "Tue i fium a van al mar", "Fè gnune reuse sensa spine",
+        "Pi s'viv, e pi sna seni", "Piè na gaia a piè", "Fè na scampa guada", "Frust cume un sante"}
+
 rows = []
 for p in paragraphs():
     p = p.replace(" ■ ", " - ")
@@ -136,6 +152,12 @@ for p in paragraphs():
         continue                           # a fragment cut short: "Fè pa. - Far pa."
     if re.search(r"\w:\w|ii|\w\.\s[a-zàèéìòù]|(?<=\s)[A-Z](?=\s)|(?<!\S)[b-df-hj-np-tv-zìíî](?!\S)", pms + " " + it):
         continue                           # misread letters: "i:n", "Esii", "la. mala", "un P punta", "ani f eui"
+    for bad, good in PMS_FIXES:
+        pms = bad.sub(good, pms)
+    for bad, good in IT_FIXES:
+        it = bad.sub(good, it)
+    if pms.rstrip(" .!?") in DROP:
+        continue
     rows.append(("pms", pms, "it", it, "", 0, pms[:1].upper()))
 
 

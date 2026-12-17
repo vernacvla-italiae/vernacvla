@@ -13,7 +13,7 @@ the same height are paired. Word lists and paradigms (lowercase) are not kept, n
 accent inside a word, many words ending in a consonant, Ampezzan words or the Ampezzan plural of the left side (the
 tables of singular and plural, affirmative and negative), nor headings (grammar terms) and pairs whose lengths differ
 by more than 1.6 times (one side cut short or with a sentence more). The notes "(non: ...)", "(pron.: ...)" are
-removed and the OCR misreadings found in a review are corrected (OCR and OCR_RE above). Some remain, so the pairs are not
+removed and the OCR misreadings found in a review are corrected (OCR, OCR_RE and OCR_W below). Some remain, so the pairs are not
 clean; group is the page.
 """
 import gzip, html, re, sys, pathlib, urllib.request
@@ -99,10 +99,35 @@ OCR_RE = [(r"\beh era\b", "chera"), (r"\beh(?=['’]|e(?:ra|sòutres|sto|sta|l)\
           (r"\b([rnmtsl])\* ", r"\1' "), (r" \*\)", "")]          # "r* a" for "r' a", footnote marks
 
 
+# second review, all rows read, the doubtful ones checked on the scan. Italian: "t" read as "l" (fascialo, muoverli,
+# orlo, mollo), stray accents and marks (dì mille, sì patisca, Vi, -parlare); Ampezzan: "Ch" read as "Ol"/"Ob", final
+# "à" as "ò" (parlò, rovinò), "pì" without its accent, "alòlo" as "aiòlo", single words
+OCR_W = [(r"\bfascialo\b", "fasciato"), (r"\bmuoverli\b", "muoverti"), (r"\bparlarli\b", "parlarti"),
+         (r"\bprendili\b", "prenditi"), (r"\bfermalo\b", "fermato"), (r"\borlo\b", "orto"), (r"\bmollo\b", "molto"),
+         (r"\bTuli'", "Tutt'"), (r"\bcerio\b", "certo"), (r"\bispavenlatev[iì]\b", "ispaventatevi"), (r"\bSla'", "Sta'"),
+         (r"\bQuest\.'", "Quest'"), (r"\bpovef\b", "pover"), (r"\bottani'", "ottant'"), (r"\bSua sia\b", "Sua zia"),
+         (r"\bama' ", "ama "), (r"^V avremmo", "L'avremmo"), (r"\bquello Vi ", "quello "), (r" -parlare", " parlare"),
+         (r",,", ","), (r"\bdì (?=mille|pane)", "di "), (r"\bsì patisca", "si patisca"), (r"\blì (?=ho|han)", "li "),
+         (r"(?<=\? )lo devo", "Io devo"), (r"\bNon le ne\b", "Non te ne"), (r"\bStaitene\b", "Stattene"),
+         (r"\bQuali, avete", "Quali avete"), (r"sicuramente,$", "sicuramente."), (r"\b(Quell|n) ' ", r"\1' "),
+         (r"^O(?:liera|bera)\b", "Chera"), (r"\bistvuìde\b", "istruìde"), (r"\bconienteza\b", "contenteza"),
+         (r"\bzentomiie\b", "zentomile"), (r"^V é\b", "L' é"), (r"^Te!' ", "Te l' "), (r"^I Io\b", "I lo"),
+         (r"\bfinirò»", "finirón"), (r"\bp\) ", "pì "), (r"\bgenerai\b", "general"), (r"\boirtro\b", "outro"),
+         (r"^Darcs\b", "Dares"), (r"òutrotam to\b", "òutrotanto"), (r"\bbu ria\b", "bu da"), (r"^Si' ari\b", "St' an"),
+         (r"\bte parlò\b", "te parlà"), (r"\bèa tornò\b", "èa tornà"), (r"\bcan che torn[òa]\b", "can che tornà"),
+         (r"\brovinò\b", "rovinà"), (r"\brimediò\b", "rimedià"), (r"\bló 'ei\b", "Ió 'ei"), (r"\br èa ome\b", "l' èa ome"),
+         (r"\bladra sun\b", "laóra sun"), (r"\bste ladre\b", "ste laóre"), (r"^A sto modo ea\b", "A sto modo ca"),
+         (r"'l é sia tanto\b", "'l é sta tanto"), (r"^I carde a ch'", "I cardéa ch'"), (r"\baiòlo\b", "alòlo"),
+         (r"\bde ine da'", "de me da'"), (r"\bvose (?=ciampanin|paés)", "vosc "), (r"\btornèi\b", "fornèl"),
+         (r"\bsona\?", "sonà?"), (r"^L' ava sóli\b", "L' avasón"), (r"\bcon lo re;", "con lore;"),
+         (r"\bconsumè\?", "consumà?"), (r"\barmental$", "armenta!"), (r"\bàio stà\b", "àlo stà"),
+         (r"^Quest anno\b", "Quest' anno"), (r"\bpi\b", "pì"), (r"digrazià,$", "digrazià."), (r"\bsofrìl$", "sofrì!")]
+
+
 def ocr(s):
     for w, r in OCR:
         s = s.replace(w, r)
-    for w, r in OCR_RE:
+    for w, r in OCR_RE + OCR_W:
         s = re.sub(w, r, s)
     return s
 

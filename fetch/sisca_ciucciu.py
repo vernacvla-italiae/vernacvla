@@ -12,11 +12,17 @@ omitted or split line on either side; runs of one-to-one links are then cut into
 kept only if both its links are similar enough. The usual misreadings of the Calabrian (Uà for llà, echi for cchi,
 In and hi for lu, min for nun, ii or i! for a final u, ...) are corrected towards the words of the other Calabrian
 sources, and a couplet with more than 1 word in 5 outside that vocabulary (plus the poem's own words that come back
-at least 3 times) is dropped. The OCR still has errors, so the pairs are marked as not clean.
+at least 3 times) is dropped. Misread words found by hand are mended on both sides (WORDFIX, IT_FIX: "curau" ->
+"cumu", "nuilu" -> "nullu", "Ina" -> "Era"), and couplets with other debris (debris(): a full stop or hyphen inside
+a word, a stray capital, an unknown word of 1 or 2 letters or with a doubled vowel, a split elision, a bracket) or
+with a rare Italian word are dropped. In the couplets kept (tidy()) the accents written with an apostrophe become
+accents ("e'" -> "è", "piu'" -> "più", "cca'" -> "ccà"), a few more misread words are mended by hand (HAND) and
+the punctuation is set against its word. The OCR still has errors, so the pairs are marked as not clean.
 """
 import gzip, json, re, sys, pathlib, unicodedata, urllib.request
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from _tsvout import data_dir, write
+from _periodvocab import italian_lexicon
 
 UA = {"User-Agent": "VernacvlaItaliae/0.1 (https://github.com/vernacvla-italiae/vernacvla)"}
 ID = "luciucciupoemain00sisc"
@@ -151,6 +157,89 @@ def correct(c, t, voc, own):
     return re.sub(r"(?<=\w)!(?=[,;])", "", c)
 
 
+# misread Calabrian words the letter rules above do not reach, checked against the Italian of the couplet
+WORDFIX = {"curau": "cumu", "Curau": "Cumu", "Cimiu": "Cumu", "ia": "la", "Sii": "Sti", "toossico": "tossicu",
+           "poita": "porta", "vitine": "vinne", "nuilu": "nullu", "euru": "curu", "punì": "pure", "Punì": "Pure",
+           "Pcnzannu": "Penzannu", "pcnzannu": "penzannu", "chimi": "chinu", "aniatu": "amatu", "Cebi": "Cchi",
+           "esilili": "esiliu", "scurii": "scuru", "tardili": "tardu", "scassatili": "scassatu", "niienzu": "mienzu",
+           "Nim": "Nun", "rliciennu": "diciennu", "pourcu": "puorcu", "Qnann": "Quann", "ciucoiu": "ciucciu",
+           "mimmi": "munnu", "Nini": "Nun", "nini": "nun", "nin": "nun", "lia": "ha", "Duye": "Duve", "ino": "mo",
+           "oumu": "cumu", "ragiunel": "ragiune", "statm": "statu", "stientn": "stientu", "carricatn": "carricatu",
+           "ncappatn": "ncappatu", "moriennn": "moriennu", "eapurale": "capurale", "accoglictte": "accogliette",
+           "elicette": "dicette", "inalu": "malu", "rimedili": "rimediu", "ufficili": "ufficiu", "Raglili": "Ragliu",
+           "scauzi": "scanzi", "Ja": "la",
+           "strami": "strani", "pam": "puru", "pilorci": "porci", "mutui": "mutu",
+           "ciarlatami": "ciarlatanu", "portarli": "portaru", "girarmu": "giranmu"}
+# and of the Italian version
+IT_FIX = {"Ina": "Era", "ina": "ma", "queir": "quell", "Itene": "bene", "Noli": "Non", "Pei": "Poi",
+          "inondo": "mondo"}
+
+
+def wordfix(c, fix=WORDFIX):
+    if fix is IT_FIX:
+        c = re.sub(r"\bconi' ", "com'", re.sub(r"\bqueir\s", "quell'", c)).replace("niente fina", "mente fina")
+        return re.sub(r"[^\W\d_]+", lambda m: IT_FIX.get(m[0], m[0]), c)
+    c = re.sub(r"\.-curu\b", "scuru", c).replace("cchin'", "cchiù")
+    c = re.sub(r"\beco(?= chill)", "ccu", c)
+    c = re.sub(r"\bn umani\b", "numani", re.sub(r"\bu rise\b", "nu se", c))
+    return re.sub(r"[^\W\d_]+", lambda m: WORDFIX.get(m[0], m[0]), c)
+
+
+def debris(c, known, first_ok=False):
+    """OCR debris left in a line: a word with a full stop or a hyphen between letters ("me-vinne", ".-curu",
+    "Strauiat.u"), a lone capital other than "E", "O", "A" ("ti T ha", "mannatu I", "L chi"; at the start of a line
+    too unless first_ok, for the Italian "I"), an apostrophe before a vowel ("chi 'ave", "ce 'è"),
+    a word of 1 or 2 letters or with a doubled vowel that known (a set of lower-case words) has not ("tp", "up",
+    "niienzu"), ";;", a bracket, a bullet or a guillemet ("( 'api" for "Capi", "«le" for "de") and an elision split
+    from its word ("L 'nutra")."""
+    if re.search(r"\w[.\-]+\w|(?:^|\s)[.\-]+\w|;;|\b\w '\w|\w '[aeiouàèéìòù]|[()•«»]|-'", c):
+        return True
+    for line in c.split(" / "):
+        ws = WORD.findall(line)
+        if any(re.fullmatch(r"[A-ZÀ-Ý]", w) and w not in "EOA" and (k or not first_ok or w != "I")
+               for k, w in enumerate(ws)):
+            return True
+        if any((len(w) <= 2 or re.search(r"([aeiou])\1", w.lower())) and w.lower() not in known for w in ws):
+            return True
+    return False
+
+
+# the Italian words of 1 or 2 letters (any other is a misreading: "ri ii smania", "a riti")
+IT_SHORT = set("a e i o è ad ed di da in su al ai il lo la le gli un ne ci si mi ti vi ma se no sì né tu io ei "
+               "me te sé or ha ho fa va sa sta do re po' de' ch' l' d' s' c' m' t' v' n'".replace("'", "").split())
+
+
+# the print writes the accents with an apostrophe ("e'", "piu'", "citta'", "farà'"): the words of either side
+# that end so are written with their accent; po', vo', de' and the other truncations stay
+ACC = {"e": "è", "E": "È", "piu": "più", "pili": "più", "puo": "può", "Puo": "Può", "perche": "perché",
+       "Perche": "Perché", "che": "ché", "cosi": "così", "la": "là", "qua": "qua", "Qua": "Qua", "si": "sì",
+       "ne": "né", "va": "va", "fa": "fa", "sa": "sa", "Pero": "Però", "cchiu": "cchiù", "cca": "ccà",
+       "Cca": "Ccà"}
+# misread words found by hand in the couplets that are kept, side by side with their Italian
+HAND = [("eh' era", "ch'era"), ("ce' è", "c'è"), ("nati' '", "nati"), ("e echio", "e cchiù"),
+        ("mali echio", "mali cchiù"), ("n'novo", "n'uovo"), ("de maini", "de mani"), ("l' nutre", "l'autre"),
+        ("crede Manco", "crede bianco"), ("tremi'/", "tremi?"), ("paura'.'", "paura?"), ("lente/'", "lente"),
+        ("clu l'ha", "chi l'ha"), ("I lento altri", "Cento altri"), ("'lutti", "Tutti"),
+        ("lupo, lo non", "lupo, io non"), ("sta. finta", "sta finta"), ("che lai", "che fai"),
+        ("nel l'ondo", "nel fondo"), ("ha l'atto la", "ha fatto la"), ("/ lene", "/ Jene"), ("Manna,,", "Manna,"),
+        ("l' amine", "l'amure"), ("Ci— viltate", "Civiltate"), ("Ci- viltà", "Civiltà"), ("un' ora", "un'ora")]
+DROP = {647, 785, 1337}  # "chille e' bau pilli", "vue e' hai", "lu vii e": no reading fits the Italian
+
+
+def tidy(s):
+    """Accents for the apostrophes, the hand fixes, and the punctuation set against its word (" !", " ;",
+    "dissi :", ". . .", "..,")."""
+    for a, b in HAND:
+        s = s.replace(a, b)
+    s = re.sub(r"\b([lLnN]') (?=[aeiouAEIOU])", r"\1", s)  # "l' affanni", "n' uomu"
+    s = re.sub(r"(?<=[àèéìòùÈ])'+(?!\w)", "", s)
+    s = re.sub(r"(?<!\w)([^\W\d_]+)'(?![\w'])",
+               lambda m: ACC.get(m[1], m[1][:-1] + "àèìòù"["aeiou".index(m[1][-1])]
+                                 if len(m[1]) >= 4 and m[1][-1] in "aeiou" else m[0]), s)
+    s = re.sub(r"\.(?:\s*\.)*\s+\.(?:\s*\.)*|\.\.,", "...", s)
+    return " ".join(re.sub(r"(?<!/)\s+(?=[!?;:,.])", "", s).split())
+
+
 def misread(c, voc):
     words = WORD.findall(c)
     return sum(w.lower() not in voc for w in words) > len(words) / 5
@@ -184,7 +273,8 @@ if __name__ == "__main__":
         if len(run) == 2:
             c, t = mend(" / ".join(cal[x] for x, _ in run)), mend(" / ".join(ita[y] for _, y in run))
             if min(sim(grams(cal[x]), grams(ita[y])) for x, y in run) >= MIN_SIM and not OCR_JUNK.search(c + "\n" + t):
-                couplets.append((" / ".join(correct(mend(cal[x]), mend(ita[y]), voc, own) for x, y in run), t, run[0][0] + 1))
+                couplets.append((wordfix(" / ".join(correct(mend(cal[x]), mend(ita[y]), voc, own) for x, y in run)),
+                                 wordfix(t, IT_FIX), run[0][0] + 1))
             run = []
     # the words of the poem itself that come back at least 3 times are taken as Calabrian, then a couplet with
     # more than 1 word in 5 outside the vocabulary is dropped as misread
@@ -193,6 +283,18 @@ if __name__ == "__main__":
         for w in WORD.findall(c):
             freq[w.lower()] = freq.get(w.lower(), 0) + 1
     voc |= {w for w, n in freq.items() if n >= 3}
-    rows = [("cal", c, "it", t, "", 0, f"verse {v}") for c, t, v in couplets if not misread(c, voc)]
+    # double quotes are dropped (a plain csv reader would split the row on them); a couplet with OCR debris is
+    # dropped, on the Italian side also when a word of 3 letters or more is read fewer than 3 times in the Italian
+    # side of the other sources ("eumolo", "dimazzate")
+    lex = italian_lexicon(data, [out])
+    known_it = {w for w, n in lex.items() if n >= 3 and len(w) > 2} | IT_SHORT
+    def bad_it(t):
+        return debris(t, known_it, True) or re.search(r"\behi\b", t) or \
+            any(lex[w.lower()] < 3 for w in WORD.findall(t) if len(w) >= 3)
+    def unquote(x):
+        return " ".join(re.sub(r"\(\s*\"\s*\)|\"|''", " ", x).split())
+    couplets = [(unquote(c), unquote(t), v) for c, t, v in couplets]
+    rows = [("cal", tidy(c), "it", tidy(t), "", 0, f"verse {v}") for c, t, v in couplets
+            if not misread(c, voc) and not debris(c, voc) and not bad_it(t) and v not in DROP]
     print(len(cal), "dialect lines,", len(ita), "Italian lines,", len(links), "links", file=sys.stderr)
     write(out, rows)

@@ -10,11 +10,13 @@ Only the two lists of the preface (words that differ in form, and latinisms) and
 the glossary of regional Italian in the preface pairs Italian with Italian, and in the morphology the order is
 dialect first and the examples are phrases, which the OCR does not let one split safely. An item (between dashes,
 commas, semicolons or "||") is kept when it is one Italian word with a capital, found 3 times in the Italian side
-of the other sources, followed by one or two dialect words that start with a small letter or an apostrophe ("Uccèllo
-'cèlle"); items with a second Italian variant ("Nuòvo Nòvo nòve"), grammatical labels ("f.", "m.", "sing.") and
-characters of OCR debris are left out. Every dialect word must be found, accents aside, in the OCR of Finamore's
-own Vocabolario dell'uso abruzzese (abruzzese/finamore/raw) or twice in this book, which drops most misreadings
-("eucchiare" for "cucchiare"). Single words; clean=0, group = section (pref, fon).
+of the other sources, followed by one dialect word that starts with a small letter or an apostrophe ("Uccèllo 'cèlle"); items with a
+second Italian variant or two dialect variants ("Nuòvo Nòvo nòve", "Capo càopo cópe"), names, grammatical labels
+("f.", "m.", "sing.") and characters of OCR debris are left out, and so is a dialect side without accents or
+apostrophes that is a common Italian word (the "pair" is then a phrase of the text: "Al contrario"). Every dialect
+word must be found, accents aside, in the OCR of Finamore's own Vocabolario dell'uso abruzzese
+(abruzzese/finamore/raw), which drops most misreadings ("eucchiare" for "cucchiare"). The pronunciation accents Finamore puts on the Italian words ("Parròcchia", "Provvedére") are removed but
+on a final vowel. Single words; clean=0, group = section (pref, fon).
 """
 import collections, gzip, re, sys, unicodedata, urllib.request
 from pathlib import Path
@@ -31,7 +33,7 @@ RAW = OUT / "raw" / "dialetto-lingua.txt.gz"
 IA = "FinamoreDialettoLingua"
 VOCAB = DATA / "abruzzese" / "finamore" / "raw"
 LABELS = {"f", "m", "sing", "pl", "agg", "ni", "in", "ecc", "num", "pr", "pers", "proti", "assol", "s"}
-BAD = re.compile(r"[\d^*«»<>{}\[\]|\\/@#$%&=~_:!?()\"]")
+BAD = re.compile(r"[\d^*«»<>{}\[\]|\\/@#$%&=~_!?\"]")
 
 
 def fold(w):
@@ -60,8 +62,8 @@ def sections(text):
 
 def items(s):
     s = re.sub(r"^Pcrcs\.\s*", "", s)
-    for it in re.split(r"\s*(?:—|–|\|\||;|,|\.\s|\s-\s)\s*", s):
-        it = it.strip(" .'")
+    for it in re.split(r"\s*(?:—|–|\|\||;|:|,|\(|\)|\.\s|\s-\s)\s*", s):
+        it = it.strip(" .")
         if it:
             yield it
 
@@ -76,27 +78,29 @@ def main():
     vocab = collections.Counter()
     for f in VOCAB.glob("*.txt"):
         vocab.update(fold(w) for w in WORD.findall(f.read_text(encoding="utf-8", errors="replace")))
-    itlex = italian_lexicon(DATA, exclude=[OUT])
+    itlex = collections.Counter()
+    for w, n in italian_lexicon(DATA, exclude=[OUT]).items():
+        itlex[fold(w)] += n
     rows = []
     for name, s in sections(text):
         for it in items(s):
             toks = it.split()
-            if len(toks) < 2 or len(toks) > 3 or BAD.search(it):
+            if len(toks) != 2 or BAD.search(it):
                 continue
             ita, dia = toks[0], toks[1:]
-            if not re.fullmatch(r"[A-ZÀ-Ý][a-zà-ÿ]+", ita) or itlex[ita.lower()] < 3:
+            if not re.fullmatch(r"[A-ZÀ-Ý][a-zà-ÿ]+", ita) or itlex[fold(ita)] < 3:
                 continue
             if any(fold(t).strip("'.") in LABELS for t in dia):
                 continue
             if not all(re.fullmatch(r"'?[a-zà-ÿ][a-zà-ÿ']*", t) for t in dia):
                 continue
             words = [w for t in dia for w in WORD.findall(t)]
-            if not words or any(vocab[fold(w)] < 1 and book[fold(w)] < 2 for w in words if len(w) >= 3):
+            if not words or any(vocab[fold(w)] < 1 for w in words if len(w) >= 3):
                 continue
             d = " ".join(dia)
-            if fold(d) == fold(ita):
+            if fold(d) == fold(ita) or ("'" not in d and d == fold(d) and itlex[d] >= 3):
                 continue
-            rows.append(("abr", d, "it", ita, "", 0, name))
+            rows.append(("abr", d, "it", fold(ita[:-1]).capitalize() + ita[-1], "", 0, name))
     OUT.mkdir(parents=True, exist_ok=True)
     counts = write(OUT, rows)
     print(sum(counts.values()), "pairs ->", OUT / "pairs.tsv")

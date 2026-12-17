@@ -13,10 +13,16 @@ regioni/pages/detail.lasso?id=N; one request every 4.5 seconds.
 Lang, from the region and from the title, the description and the sender's note: Veneto vec; Friuli Venezia
 Giulia fur, vec when the item names Trieste, Muggia, Grado, Marano, the Bisiacaria (Monfalcone), Istria or
 Fiume (Venetian-speaking); Trentino-Alto Adige vec (Trentino), lld_fassan for Fassa, lld_gherd for Gardena,
-lld for Val Badia and Marebbe, cim for Luserna, mhn for the Mòcheno valley. Items that name a German,
+lld for Val Badia and Marebbe, cim for Luserna, mhn for the Mòcheno valley, lld_misc for the Nones and Solandro
+of the Val di Non and Val di Sole (named, or written with ö/ü). In Friuli Venezia Giulia a text is filed as fur
+or vec only when a list of Friulian marker words (lis, cun, une, ancje, cj, gj, â...) or of Venetian ones (xe,
+el, sto, go, ga, 'na...) outnumbers the other by two to one; the rest, and three items in Old Ragusan, Vegliote
+and Istriot, are left out. Pages not in UTF-8 are read as cp1252. Items that name a German,
 Slovene or Walser speech (Sudtirolese, Sauris, Timau, Sappada, Resia, Val Canale, Valli del Natisone) are left
 out. Spelling and translations are the senders'. The prose items written as one paragraph keep only the
-clause chunks whose lengths and letter trigrams are close. clean=0; group = item id. The rest as in
+clause chunks whose lengths and letter trigrams are close; poems with as many lines on both sides are paired
+line by line only where the two lines share at least 20% of their letter trigrams and their length ratio is
+between 0.5 and 2 (several senders give a free version, not a translation). clean=0; group = item id. The rest as in
 dialettando_poesie_centro.py.
 """
 import gzip, hashlib, html, json, os, re, sys, time, unicodedata, urllib.error, urllib.parse, urllib.request
@@ -37,6 +43,10 @@ GHERD = r"gardena|gherd|ortisei|urtij|s[eë]lva gardena|santa cristina"
 BADIA = r"\bbadia\b|badiot|marebb|mareo|corvara|la val\b|la valle di badia|san martin de tor|san martino in badia"
 CIM = r"luserna|lus[eé]rn|cimbr"
 MHN = r"m[oò]chen|fersina|palù|fierozzo|frassilongo|bersntol"
+FURW = re.compile(r"(?i)\b(lis|cun|tal|tai|une|jo|je|nol|cumò|ancje|ce|cuant|vê|jê|o soi|al è|sù|che al)\b|cj|gj|[âêîôû]")
+VECW = re.compile(r"(?i)\b(xe|ze|el|sto|sta|co|go|ga|gh[eo]|'?na|semo|xera|iera|zera|sora|cossa)\b")
+NON = r"anauni|nones|solandr|val di non|val di sole"
+SKIP_IDS = {"371", "372", "377"}   # Old Ragusan (1397), Vegliote and Istriot items filed under Friuli Venezia Giulia
 SKIPNE = r"tedesc|sudtirol|s[uü]dtirol|altoatesin|bolzan|merano|sauris|timau|sappad|resia|resian|sloven|val canale|natison|walser|tirolese"
 DESC = re.compile(r"^(dialetto|vernacolo|lingua|parlata)\b[^.:]{0,80}[.:]\s*(__)?", re.I)
 ITDESC = re.compile(r"^(italiano|traduzione)\b[^.:]{0,40}:\s*(__)?", re.I)
@@ -149,7 +159,7 @@ def good(d, i):
 
 
 def text_lines(raw):
-    t = raw.decode("utf-8") if b"charset=utf-8" in raw[:3000].lower() else raw.decode("latin-1")
+    t = raw.decode("utf-8") if b"charset=utf-8" in raw[:3000].lower() else raw.decode("cp1252", "replace")
     t = re.sub(r"(?s)<script.*?</script>|<style.*?</style>|<!--.*?-->", "", t)
     t = re.sub(r"<br\s*/?>|</p>|</tr>|</td>|</div>|</h\d>", "\n", t, flags=re.I)
     t = html.unescape(re.sub(r"<[^>]+>", " ", t)).replace("\xa0", " ")
@@ -180,12 +190,21 @@ for f in sorted(os.listdir(items) if os.path.isdir(items) else [], key=lambda x:
     if ita:
         ita[0] = ITDESC.sub("", ita[0])
     ita = [re.sub(r"\s*\(=[^()]*\)", "", l) for l in ita]   # glosses of the dialect word: "ora (=aûa)"
-    if re.search(SKIPNE, head, re.I):
+    if re.search(SKIPNE, head, re.I) or f.split(".")[0] in SKIP_IDS:
         continue
     if region == "Veneto":
         lang = "vec"
     elif region.startswith("Friuli"):
-        lang = "vec" if re.search(VENFVG, head, re.I) else "fur"
+        txt = " ".join(dia)
+        nf, nv = len(FURW.findall(txt)), len(VECW.findall(txt))
+        if re.search(VENFVG, head, re.I) or nv >= 2 * nf + 2:
+            lang = "vec"
+        elif nf >= 2 * nv + 2:
+            lang = "fur"
+        else:
+            continue                                  # neither clearly Friulian nor clearly Venetian
+    elif re.search(NON, head, re.I) or re.search(r"[öü]", " ".join(dia)):
+        lang = "lld_misc"                             # Nones and Solandro (Val di Non, Val di Sole)
     elif re.search(FASSA, head, re.I):
         lang = "lld_fassan"
     elif re.search(GHERD, head, re.I):
@@ -205,7 +224,7 @@ for f in sorted(os.listdir(items) if os.path.isdir(items) else [], key=lambda x:
         pairs = [(x, y) for x, y in align_chunks(" ".join(dia), " ".join(ita)) if len(x) <= 400 and len(y) <= 400
                  and 0.75 <= len(x) / len(y) <= 1.33 and sim(x, y) >= 0.3]   # prose: only close chunks
     elif len(dia) == len(ita):
-        pairs = [(x, y) for x, y in zip(dia, ita) if 0.4 <= len(x) / max(len(y), 1) <= 2.5]
+        pairs = [(x, y) for x, y in zip(dia, ita) if 0.5 <= len(x) / max(len(y), 1) <= 2 and sim(x, y) >= 0.2]
     else:
         pairs = [(x, y) for x, y in align(dia, ita) if good(x, y)]
     rows += [(lang, x, "it", y, "", 0, f.split(".")[0]) for x, y in pairs
