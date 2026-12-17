@@ -171,6 +171,7 @@ TABLES = [
     ("veneto/weblate", "weblate", "free software licenses"),
     ("veneto/pajello", "pajello", "public domain"),
     ("veneto/boerio", "boerio", "public domain"),
+    ("veneto/boerio-indice", "boerio-indice", "public domain"),
     ("veneto/kosovitz", "kosovitz", "CC BY-SA 4.0"),
     ("friulano/pontoon", "pontoon", "MPL 2.0"),
     ("friulano/weblate", "weblate", "free software licenses"),
