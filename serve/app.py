@@ -3,6 +3,7 @@ export.py (NLLB-200 3.3B with the joint adapter merged, int8 weights), baked int
 MODEL_DIR, answers POST /translate {text, src, tgt} with the codes of vernacvla/varieties.py, and
 GET /languages with the codes and names it accepts."""
 import os
+import unicodedata
 
 import ctranslate2
 from fastapi import FastAPI, HTTPException
@@ -11,6 +12,8 @@ from pydantic import BaseModel
 from transformers import AutoTokenizer
 
 from varieties import VARIETIES
+
+APOSTROPHES = str.maketrans({"’": "'", "‘": "'", "‛": "'", "ʼ": "'"})
 
 MODEL_DIR = os.environ.get("MODEL_DIR", "/model")
 BEAM = int(os.environ.get("BEAM", "5"))
@@ -48,7 +51,9 @@ def languages():
 def translate(r: Req):
     if r.src not in LANG or r.tgt not in LANG or r.src == r.tgt:
         raise HTTPException(400, f"src and tgt must be two of {list(LANG)}")
-    text = r.text.strip()[:1000]
+    # the normalisation of the training data (NFKC, straight apostrophes): a typographic apostrophe,
+    # the default of iOS and macOS keyboards, would otherwise become <unk>
+    text = unicodedata.normalize("NFKC", r.text).translate(APOSTROPHES).strip()[:1000]
     if not text:
         return {"translation": ""}
     tokenizer.src_lang = LANG[r.src]

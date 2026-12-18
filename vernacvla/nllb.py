@@ -23,6 +23,16 @@ from .varieties import LANG, NEW
 DEFAULT_MODEL = "facebook/nllb-200-1.3B"
 
 
+APOSTROPHES = str.maketrans({"’": "'", "‘": "'", "‛": "'", "ʼ": "'"})
+
+
+def clean(s: str) -> str:
+    """The normalisation that build.py applies to the training data (NFKC, straight apostrophes): the
+    input of a translation must get it too, or a typographic apostrophe becomes <unk>."""
+    import unicodedata
+    return unicodedata.normalize("NFKC", s).translate(APOSTROPHES).strip()
+
+
 def _free():
     gc.collect()
     if torch.cuda.is_available():
@@ -98,15 +108,22 @@ def attach_lora(model, r: int = 32, alpha: int = 64, dropout: float = 0.05,
     return ft
 
 
-def build_dataset(tok, directions, max_len: int = 128, seed: int = 13):
-    """directions: list of (src_lines, tgt_lines, src_code, tgt_code). Concatenated+shuffled."""
+def build_dataset(tok, directions, max_len: int = 256, seed: int = 13):
+    """directions: list of (src_lines, tgt_lines, src_code, tgt_code). Concatenated+shuffled.
+    A pair whose source or target is longer than max_len tokens is dropped, not truncated: truncating
+    the two sides separately leaves two halves that do not correspond."""
     from datasets import Dataset, concatenate_datasets
-    parts = []
+    parts, dropped = [], 0
     for src, tgt, sc, tc in directions:
         tok.src_lang, tok.tgt_lang = LANG[sc], LANG[tc]
-        parts.append(Dataset.from_dict({"src": src, "tgt": tgt}).map(
-            lambda b: tok(b["src"], text_target=b["tgt"], max_length=max_len, truncation=True),
-            batched=True, remove_columns=["src", "tgt"]))
+        d = Dataset.from_dict({"src": src, "tgt": tgt}).map(
+            lambda b: tok(b["src"], text_target=b["tgt"]), batched=True, remove_columns=["src", "tgt"])
+        n = len(d)
+        d = d.filter(lambda x: len(x["input_ids"]) <= max_len and len(x["labels"]) <= max_len)
+        dropped += n - len(d)
+        parts.append(d)
+    if dropped:
+        print(f"{dropped} pairs longer than {max_len} tokens dropped")
     return concatenate_datasets(parts).shuffle(seed=seed)
 
 
@@ -131,6 +148,7 @@ def finetune(ft, tok, dataset, out_dir: str, epochs: int = 2, lr: float = 2e-4,
         per_device_train_batch_size=batch_size, gradient_accumulation_steps=grad_accum,
         gradient_checkpointing=True, gradient_checkpointing_kwargs={"use_reentrant": False},
         learning_rate=lr, seed=seed, fp16=torch.cuda.is_available(), logging_steps=100,
+        group_by_length=True,   # batches of similar lengths: far less padding, more steps per hour
         save_strategy=save, save_steps=save_steps,
         save_total_limit=keep if save == "steps" else None, report_to=[],
         **(dict(eval_strategy=save, eval_steps=save_steps, per_device_eval_batch_size=batch_size,
@@ -150,21 +168,23 @@ def finetune(ft, tok, dataset, out_dir: str, epochs: int = 2, lr: float = 2e-4,
 
 
 @torch.no_grad()
-def translate(model, tok, texts, src: str, tgt: str, bs: int = 8, max_len: int = 160, beams: int = 5):
+def translate(model, tok, texts, src: str, tgt: str, bs: int = 8, max_len: int = 256, beams: int = 5):
     tok.src_lang = LANG[src]
     tgt_id = tok.convert_tokens_to_ids(LANG[tgt])
     device = next(model.parameters()).device
+    texts = [clean(t) for t in texts]
     out = []
     for i in range(0, len(texts), bs):
         enc = tok(texts[i:i+bs], return_tensors="pt", padding=True, truncation=True,
                   max_length=max_len).to(device)
-        gen = model.generate(**enc, forced_bos_token_id=tgt_id, max_length=max_len, num_beams=beams)
+        gen = model.generate(**enc, forced_bos_token_id=tgt_id, num_beams=beams,
+                             max_new_tokens=min(2 * max_len, 2 * enc["input_ids"].shape[1] + 10))
         out += tok.batch_decode(gen, skip_special_tokens=True)
     _free()
     return out
 
 
-def translate_mbr(model, tok, texts, src: str, tgt: str, n: int = 8, bs: int = 8, max_len: int = 160):
+def translate_mbr(model, tok, texts, src: str, tgt: str, n: int = 8, bs: int = 8, max_len: int = 256):
     """Minimum Bayes risk decoding: the n best of a beam of width n are the candidates, and the one
     with the highest mean chrF against the others is kept. bs is scaled down so that the
     sequences in flight are about those of translate() with 5 beams."""
@@ -174,12 +194,13 @@ def translate_mbr(model, tok, texts, src: str, tgt: str, n: int = 8, bs: int = 8
     tgt_id = tok.convert_tokens_to_ids(LANG[tgt])
     device = next(model.parameters()).device
     bs = max(1, bs * 5 // n)
+    texts = [clean(t) for t in texts]
     out = []
     for i in range(0, len(texts), bs):
         enc = tok(texts[i:i+bs], return_tensors="pt", padding=True, truncation=True,
                   max_length=max_len).to(device)
-        gen = model.generate(**enc, forced_bos_token_id=tgt_id, max_length=max_len,
-                             num_beams=n, num_return_sequences=n)
+        gen = model.generate(**enc, forced_bos_token_id=tgt_id, num_beams=n, num_return_sequences=n,
+                             max_new_tokens=min(2 * max_len, 2 * enc["input_ids"].shape[1] + 10))
         cand = tok.batch_decode(gen, skip_special_tokens=True)
         for j in range(0, len(cand), n):
             c = cand[j:j+n]
