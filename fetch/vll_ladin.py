@@ -20,7 +20,7 @@ Valleys: gad. mar. Badia (Val Badia and Marebbe) -> lld, grd. -> lld_gherd, fas.
 fod. col. amp. -> lld_misc; LD and MdR (Micurá de Rü's spelling) are not kept. clean=0, group = page and
 headword. The quotations have no translation and are not used as pairs.
 """
-import gzip, json, re, sys, time, pathlib, urllib.parse, urllib.request
+import gzip, json, re, sys, time, unicodedata, pathlib, urllib.parse, urllib.request
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from _tsvout import data_dir, write
 
@@ -61,12 +61,17 @@ for p in range(FIRST, LAST + 1):
     text += f"\n@@PAGE {p}@@\n" + t
 text = text.replace("&lt;", "<<").replace("&gt;", ">>").replace("&amp;", "&")
 text = re.sub(r"(\w)-\n(\w)", r"\1\2", text)          # words split at a line end ("da-\nvert")
+# and at a page end ("col. bon-" / "danza"): join the word, the page mark goes after it
+text = re.sub(r"(\w)-[ \t]*\n(@@PAGE \d+@@)\n\s*(\w+)", r"\1\3\n\2\n", text)
 
 
 def plain(s):
     s = re.sub(r"\{\{lemma\|([^|}]*)\|?[^}]*\}\}", r"\1", s)
     s = re.sub(r"<[^>]*>", "", s)
-    return re.sub(r"\s+", " ", s).strip()
+    s = re.sub(r"\s+", " ", s).strip()
+    # a hyphen left by a line break inside a word ("elemo- sina"), not "ante- o post-"
+    s = re.sub(r"(?<=[^\W\d_])- (?!(?:e|o|und|oder)\b)(?=[a-zà-ÿ])", "", s)
+    return re.sub(r"(?<=[^\W\d_])- (?=[A-ZÄÖÜ])", "-", s)            # "Hunds- Veilchen"
 
 
 def qual(s):
@@ -124,10 +129,22 @@ for e in entries:
             for f in forms[code]:
                 rows.append((code, f, it, de, grp))
 
+def fold(s):
+    return unicodedata.normalize("NFD", s.lower()).encode("ascii", "ignore").decode()
+
+
+def refs(f, it, de):
+    """The Italian and German equivalents, without the German one when it repeats the Italian (a place name) and
+    without an equivalent that is the form itself up to accents ("Cianton de Bértol" / "Cianton de Bertol")."""
+    for piv, ref in (("it", it), ("de", "" if de == it else de)):
+        if ref and fold(ref) != fold(f):
+            yield piv, ref
+
+
 out = {"lexicon.tsv": [], "pairs.tsv": []}
 for code, f, it, de, grp in rows:
     name = "pairs.tsv" if " " in f else "lexicon.tsv"
-    for piv, ref in (("it", it), ("de", de)):
+    for piv, ref in refs(f, it, de):
         if ref:
             out[name].append((code, f, piv, ref, "", 0, grp))
 nloc = 0
@@ -138,7 +155,7 @@ for loc, tags, it, de, grp in locs:
     if not all(w.lower() in vocab.get(code, ()) for w in re.findall(r"\w+", loc)):
         continue
     nloc += 1
-    for piv, ref in (("it", it), ("de", de)):
+    for piv, ref in refs(loc, it, de):
         if ref:
             out["pairs.tsv"].append((code, loc, piv, ref, "", 0, grp + " ◆"))
 print("locutions kept", nloc, "of", len(locs), file=sys.stderr)

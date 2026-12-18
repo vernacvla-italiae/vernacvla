@@ -8,7 +8,10 @@ The book prints the Venetian phrase in the left column and the Tuscan one in the
 --download fetches the word coordinates of the OCR (_djvu.xml) into raw/ (gzipped). Each line of the right column
 is attached to the last left line that starts at most 25 pixels below it, so that a Tuscan rendering running over
 two lines is joined ("convincere; mettere in sacco al- / cuno"); left lines without a right partner (letter
-headings, page numbers) are dropped. OCR errors are left in. clean=0, group = page.
+headings, page numbers) are dropped. Glosses in brackets are removed from the Venetian; pairs with a side ending
+on a function word or a broken word (wraps not joined) and pairs of 4 or more words on both sides that share no
+word beginning (a Tuscan proverb of the same meaning, not a translation) are dropped. OCR errors are left in.
+clean=0, group = page.
 """
 import gzip, html, re, sys, time, pathlib, urllib.request
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
@@ -25,6 +28,19 @@ def download():
     RAW.parent.mkdir(parents=True, exist_ok=True)
     url = "https://archive.org/download/%s/%s_djvu.xml" % (ID, ID)
     RAW.write_bytes(gzip.compress(urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120).read()))
+
+
+FUNC = set("el la chi che di e a de per il i al da in con ad un una le lo o".split())
+
+
+def cut(s):
+    """A side whose line wrap was not joined: it ends on a function word or on a word broken by a hyphen."""
+    w = re.findall(r"[\w']+", s.lower())
+    return not w or w[-1] in FUNC or re.search(r"\w-$", s)
+
+
+def stems(s):
+    return {w[:3] for w in re.findall(r"[a-zàèéìòù]{3,}", s.lower())}
 
 
 def join(parts):
@@ -58,6 +74,12 @@ def rows():
                 pairs.setdefault(cand[-1], []).append(t)
         for i, ts in sorted(pairs.items()):
             v, it = left[i][1].strip(" .;,"), re.sub(r"\s*FINE$", "", join(ts).strip(" .;,"))
+            v = re.sub(r"\s*[(\[][^)\]]*[)\]]?", "", v).strip(" .;,")  # editorial glosses ("( modo averbiale)")
+            it = re.sub(r"\s+-$", "", it)
+            if cut(v) or cut(it):
+                continue
+            if len(v.split()) >= 4 and len(it.split()) >= 4 and not stems(v) & stems(it):
+                continue  # a Tuscan proverb of the same meaning, not a translation
             if re.search(r"[a-z]", v) and not re.fullmatch(r"[\W\d]+", it):
                 yield "vec", v, "it", it, "", 0, "p%02d" % n
 

@@ -13,8 +13,12 @@ centred, a wide line with the gutter of the two columns inside it, or a line in 
 dropped, a chapter heading ("CAP. IV.") starts a new paragraph and its rubric is a paragraph of its own. Each
 Sardinian page is paired with the Italian page after it (the translation follows the original page by page) and
 the two texts are aligned by clauses with the length-based aligner, merged into chunks that end a sentence on both
-sides. Pages where the OCR has merged the whole text into a few scrambled lines are lost. The language is 14th
-century Sardinian in Mameli's spelling and the OCR errors stay: clean=0; group = carta-de-logu-p<page>.
+sides. Pages where the OCR has merged the whole text into a few scrambled lines are lost. OCR junk before the first
+word, note calls and chapter headings read into the text are cut, drop capitals read as lost are put back
+("olemus" -> "Volemus"), and a chunk is dropped when the lengths of its sides differ by more than 25%, when its first
+or last 5 words share no trigram with the other side (a clause more on one side) or when it is over 150 words. The
+language is 14th century Sardinian in Mameli's spelling and the other OCR errors stay: clean=0;
+group = carta-de-logu-p<page>.
 --download keeps only the lines with their boxes (raw/lines.json.gz).
 """
 import gzip, html, json, re, sys, urllib.parse, urllib.request
@@ -147,15 +151,60 @@ def dice(x, y):
     return 2 * len(a & b) / (len(a) + len(b) or 1)
 
 
-JUNK = re.compile(r"^(?:[^\w\s]+\s*|[A-Z]{1,4}\s+(?=[a-zA-Z]))+")  # drop capitals read as letters ("SSR onstituiamo")
 CAP = re.compile(r"\s*\b(?:CAP\w*|GAP|G?CA ?[PRB]\w*|C\. ?A ?P)\b[\s.,:;\-\w]{0,14}$|^[CXLVI]{2,}[.,]?\s+(?=[A-Z])")
+TAIL = re.compile(r"[\s,;]+(?:\S{0,3}\s?A ?P\b\.*[\s.,]*[CXLVIG]*\.?|[A-Z][A-Z@o]?\.?)\s*$")  # "C AP. XIX.", ", C"
+DROPCAP = [(r"olemus", "V"), (r"ogliamo", "V"), (r"onstitu\w*", "C"), (r"onsider\w*", "C"), (r"onciossia\w*", "C"),
+           (r"rdin\w*", "O"), (r"tem", "I"), (r"noltre", "I"), (r"tendat\w*", "In"), (r"upra", "S"), (r"erchè", "P")]
+
+
+def junky(tok):
+    return len(tok) <= 5 or not re.search(r"[a-zà-ù]", tok) or re.search(r"[^\w’',.;:]", tok)
+
+
+def head(t):
+    """Drop the OCR junk before the first word ("RESTA |", "B.FIL", "LUZS)") and put back a drop capital read as
+    lost ("olemus" -> "Volemus", "noltre" -> "Inoltre")."""
+    t = re.sub(r"^(.{0,12}?)\bsem(?= ordinamus)", r"\1tem", t)
+    t = re.sub(r"^oltre(?= ordin)", "noltre", t)
+    t = re.sub(r"(?<=[.,;:] )(?:[A-Z]{1,3} )?(olemus|ogliamo|onstitu\w+|noltre)\b",
+               lambda m: ("C" if m[1][:3] == "ons" else "I" if m[1][0] == "n" else "V") + m[1], t)  # in the text
+    ws = t.split()
+    for k, w in enumerate(ws[:4]):
+        for frag, cap in DROPCAP:
+            m = re.search(frag + r"[,;.:]?$", w)
+            if not m:
+                continue
+            pre = w[:m.start()]
+            if pre[-len(cap):].lower() == cap.lower():
+                return t  # the word is whole ("Item", "Inoltre")
+            if all(junky(x) for x in ws[:k]) and (not pre or re.search(r"[^a-zà-ù]", pre)):
+                return " ".join([cap + w[m.start():]] + ws[k + 1:])
+            return t
+    k = 0
+    while k < len(ws) - 1 and not ws[k].startswith("ORDINAMENT") and (
+            not re.search(r"[a-zà-ù]", ws[k]) or re.search(r"[\d|=%()»<>+*]", ws[k])):
+        k += 1
+    return " ".join(ws[k:])
 
 
 def tidy(t):
-    """Drop capitals, chapter numbers and headings read into the text at either end."""
-    t = CAP.sub("", JUNK.sub("", t.strip()))
-    t = re.sub(r"\s+[*'‘“\"]*[\d#°*%>]{1,3}(?=[\s,.:;]|$)", "", t)  # note calls ("berlina '#8", "*°")
-    return re.sub(r"\s+([,.:;])", r"\1", t).strip()
+    """Junk and drop capitals at the start, chapter numbers and headings read into the text at either end, note
+    calls and digits read inside the words."""
+    t = CAP.sub("", head(t.strip()))
+    t = re.sub(r"(?<=[^\W\d])0(?=[^\W\d])|\b0(?=[a-z])", "o", t)  # "0ver", "v0lemus"
+    t = re.sub(r"[!?*+=»>°#%]+[\d°'\"’”*!?]*|(?<=\w)[:,]?\d{1,3}(?=[\s,.;:]|$)", "", t)  # "!7", "*!", "?°", "saltu*5"
+    t = re.sub(r"\s+[*'‘“\"]*\d{1,4}[’”'\"%]?(?=[\s,.;:]|$)", "", t)  # note calls ("berlina '8", "7”")
+    t = re.sub(r"\s+['‘’\"]+(?=\s)", "", t)
+    t = TAIL.sub("", t)
+    return re.sub(r"\s+", " ", re.sub(r"\s+([,.:;])", r"\1", t)).strip(" |")
+
+
+def edges(x, y, n=5):
+    """The first and the last n words of the two sides share 2 trigrams within words (no clause more on one side)."""
+    a, b = x.split(), y.split()
+    def common(u, v):
+        return len({g for g in tri(" ".join(u)) & tri(" ".join(v)) if " " not in g})
+    return common(a[:n], b[:n]) >= 1 and common(a[-n:], b[-n:]) >= 1
 
 
 def rows():
@@ -171,6 +220,8 @@ def rows():
         for x, y in align_chunks(ta, tb, max_len=160):
             x, y = tidy(x), tidy(y)
             d = dice(x, y)
+            if not (0.8 <= len(y) / max(len(x), 1) <= 1.25 and edges(x, y) and len(x.split()) <= 150):
+                continue  # a clause more on one side, or an overlong chunk
             if d >= (0.37 if min(len(x), len(y)) >= 150 else 0.3 if min(len(x), len(y)) >= 80 else 0.15):
                 yield "srd", x, "it", y, "", 0, f"carta-de-logu-p{n}"
 

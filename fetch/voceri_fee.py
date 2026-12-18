@@ -13,10 +13,13 @@ dropped) are cut into stanzas at the wider vertical gaps, as in fetch/voceri.py,
 line is matched to the French line at its height (after the shift of the whole page). A stanza is
 kept only when each of its lines has its French line and these make up one French stanza of the
 same size; a stanza of 4 lines or more is then paired by couplets, a shorter one whole.
-The OCR misreads some accents and letters ("iii" for "u", "rn" for "m"), so the pairs are not clean;
-group is the page (scan index) of the Corsican text.
+The OCR misreads many letters on both pages ("ii" for "u", "rn" for "m", "l" for "t", "c" for "e"). Each word
+missing from a lexicon (the Corsican text and the French translations of the other sources in data/corso) is
+replaced by the most frequent lexicon word that one or two of these typical misreadings give (names found on the
+other side are left alone); a pair is kept only if, after this, at most 1 word in 10 on each side is still unknown
+or garbled. The pairs are not clean; group is the page (scan index) of the Corsican text.
 """
-import gzip, os, re, sys, time, urllib.request
+import collections, csv, glob, gzip, os, re, sys, time, unicodedata, urllib.request
 import xml.etree.ElementTree as ET
 
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
@@ -95,6 +98,66 @@ def bad(s):
     return re.search(r"[\d\\^*%$#@<>{}\[\]|~=+/_»«■•]|[a-zà-ÿ][A-ZÀ-Ý]", s) or len(re.findall(r"[^\W\d_]+", s)) < 3
 
 
+WORD = re.compile(r"[^\W\d_]+")
+SUBS = [("iii", "u"), ("ii", "u"), ("ìi", "u"), ("iì", "u"), ("rn", "m"), ("ni", "m"), ("in", "m"), ("ra", "m"),
+        ("rr", "m"), ("m", "rn"), ("l", "t"), ("t", "l"), ("u", "n"), ("n", "u"), ("ii", "n"), ("ii", "ll"),
+        ("c", "e"), ("e", "c"), ("c", "o"), ("cc", "oe"), ("ce", "oe"), ("cc", "ce"), ("lc", "le"), ("rc", "re"),
+        ("i", "l"), ("l", "i"), ("f", "t"), ("f", "l"), ("l", "f"), ("h", "b"), ("b", "h"), ("cb", "ch"),
+        ("li", "h"), ("ll", "h"), ("h", "li"), ("h", "n"), ("lh", "th"), ("ft", "q"), ("fi", "q"), ("d", "u"),
+        ("i", "t"), ("t", "i"), ("ì", "t"), ("í", "l"), ("i", ""), ("y", ""), ("j", "i"), ("ì", "i"), ("í", "i"),
+        ("r", "n"), ("n", "r"), ("v", "u"), ("p", "n"), ("e", "é"), ("c", "é"), ("o", "ò"), ("fe", "le")]
+SHORT = set("a e i o u y à è ò ù l d s n m t c j".split())
+JUNK = {"fr": set("lc dc cc ies ia ie iu ii iii tn anx sout uue snis daus".split()), "cos": set("ii iii iu ni".split())}
+GARBLED = re.compile(r"\w[()!|\[\]]\w|[()|][a-z]|\bI\)|\b[IJ][a-z]?[A-Z]|ii|\b[IR]{2}")
+
+
+def plain(w):
+    return "".join(c for c in unicodedata.normalize("NFD", w.lower()) if not unicodedata.combining(c))
+
+
+def lexicons():
+    """Word counts (lower case, no accents) of the Corsican and French sides of the other Corsican sources."""
+    lex = {"cos": collections.Counter(), "fr": collections.Counter()}
+    for p in glob.glob(os.path.join(DATA, "corso", "*", "pairs.tsv")):
+        if os.sep + "voceri" in p:
+            continue
+        for r in csv.reader(open(p, encoding="utf-8"), delimiter="\t", quoting=csv.QUOTE_NONE):
+            if len(r) >= 4 and r[0] != "lang":
+                for side, txt in (("cos", r[1]), (r[2], r[3])):
+                    if side in lex:
+                        lex[side].update(plain(w) for w in WORD.findall(txt))
+    for k in lex:
+        for j in JUNK[k]:
+            lex[k].pop(j, None)
+    return lex
+
+
+def variants(w):
+    return {w[:m.start()] + b + w[m.end():] for a, b in SUBS for m in re.finditer(re.escape(a), w)}
+
+
+def correct(text, lex, other):
+    """The text with its unknown words corrected, and the share of words still unknown or garbled."""
+    out, pos, n, unknown = [], 0, 0, 0
+    for m in WORD.finditer(text):
+        w, s = m.group(), plain(m.group())
+        n += 1
+        if not (s in lex or s in SHORT or s in other and len(s) > 3):
+            one = variants(s)
+            ok = [c for c in one if lex.get(c, 0) >= 2] or \
+                 [c for c in set().union(*map(variants, one)) if lex.get(c, 0) >= 5]
+            if ok:
+                c = max(ok, key=lex.get)
+                w = c[:1].upper() + c[1:] if w[:1].isupper() else c
+            else:
+                unknown += 1
+        out += [text[pos:m.start()], w]
+        pos = m.end()
+    out.append(text[pos:])
+    t = "".join(out)
+    return t, (unknown + len(GARBLED.findall(t))) / max(n, 1)
+
+
 def main():
     if "--download" in sys.argv:
         download()
@@ -130,6 +193,13 @@ def main():
                     continue
                 rows.append(("cos", co, "fr", fr, "", "0", f"fee-p{i}"))
         kept += len(rows) > n0
+    lex, fixed = lexicons(), []
+    for r in rows:
+        oc, of = ({plain(w) for w in WORD.findall(x)} for x in (r[1], r[3]))
+        (co, uc), (fr, uf) = correct(r[1], lex["cos"], of), correct(r[3], lex["fr"], oc)
+        if uc <= 0.1 and uf <= 0.1:
+            fixed.append((r[0], co, r[2], fr) + r[4:])
+    rows = fixed
     out = os.path.join(DATA, "corso", FOLDER)
     seen, n = set(), 0
     with open(os.path.join(out, "pairs.tsv"), "w", encoding="utf-8") as f:

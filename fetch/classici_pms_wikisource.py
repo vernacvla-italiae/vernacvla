@@ -1,17 +1,17 @@
 """Piedmontese verse translations of Italian classics on pms.wikisource, aligned with the Italian originals of
-it.wikisource: the Divina Commedia of Luigi Riccardo Piovano (Inferno I-IV, Purgatorio I,
-Paradiso I; Inferno V is left out, as it skips tercets here and there), poems of
-Leopardi, Pascoli and Carducci translated by Rino Serra, and Leopardi's "La sera del dì di festa" translated by
-Rino Costa. Originals public domain; translations and transcriptions CC BY-SA 4.0 (pms.wikisource, it.wikisource).
+it.wikisource: poems of Leopardi, Pascoli and Carducci translated by Rino Serra, and Leopardi's "La sera del dì di
+festa" translated by Rino Costa. Originals public domain; translations and transcriptions CC BY-SA 4.0
+(pms.wikisource, it.wikisource).
 
     python fetch/classici_pms_wikisource.py <data> [--download]
 
-Both sides are cut into stanzas (tercets for Dante) and lines. Almost every translation keeps the line count of
-the original, and then the lines are paired in order and grouped by the Italian stanzas (stanzas longer than 4
-lines are cut into chunks of at most 4 lines that end at a punctuation mark on both sides). Otherwise (the last
-lines of Inferno I) the stanzas are
-paired in order from the start and from the end, as long as the paired stanzas have as many lines. Lines of
-dots, speaker names (Leopardi's dialogue) and the author's signature are dropped. clean=0, group = pms page title.
+Both sides are cut into stanzas and lines. Almost every translation keeps the line count of the original, and then
+the lines are paired in order and grouped by the Italian stanzas (stanzas longer than 4 lines are cut into chunks of
+at most 4 lines that end at a punctuation mark on both sides). Otherwise the stanzas are paired in order from the
+start and from the end, as long as the paired stanzas have as many lines. Lines of dots, speaker names (Leopardi's
+dialogue), the author's signature and stray footnote marks are dropped. clean=0, group = pms page title.
+Luigi Riccardo Piovano's Divina Commedia (pms.wikisource) is not used: it is a free, humorous rewriting in terza
+rima, and about 1 tercet in 3 does not translate Dante's even after a letter-trigram overlap filter.
 --download fetches the pms wikitext and the rendered Italian pages into raw/pages.json.gz.
 """
 import gzip, html, json, re, sys, time, pathlib, urllib.parse, urllib.request
@@ -21,14 +21,7 @@ from _tsvout import data_dir, write
 UA = {"User-Agent": "VernacvlaItaliae/0.1 (https://github.com/vernacvla-italiae/vernacvla)"}
 D = data_dir() / "piemontese" / "classici-wikisource"
 RAW = D / "raw" / "pages.json.gz"
-DC = "Luigi Riccardo Piovano/La Divin-a Comedia/"
 WORKS = {  # pms.wikisource page: it.wikisource page
-    DC + "Inferno/Canto01": "Divina Commedia/Inferno/Canto I",
-    DC + "Inferno/Canto02": "Divina Commedia/Inferno/Canto II",
-    DC + "Inferno/Canto03": "Divina Commedia/Inferno/Canto III",
-    DC + "Inferno/Canto04": "Divina Commedia/Inferno/Canto IV",
-    DC + "Purgatorio/Canto01": "Divina Commedia/Purgatorio/Canto I",
-    DC + "Paradiso/Canto01": "Divina Commedia/Paradiso/Canto I",
     "Rino Serra/L'anfinì": "Canti (Leopardi - Donati)/XII. L'infinito",
     "Rino Serra/Ël Saba dël vilagi": "Canti (Leopardi - Donati)/XXV. Il sabato del villaggio",
     "Rino Serra/Frament": "Canti (Leopardi - Donati)/XXXVII",
@@ -68,7 +61,7 @@ def stanzas_pms(wt):
     body = re.sub(r"'{2,}", "", re.sub(r"<[^>]+>|\{\{[^}]*\}\}", "", body))
     out = []
     for st in re.split(r"\n\s*\n", body):
-        ls = [" ".join(l.split()) for l in st.split("\n")]
+        ls = [" ".join(re.sub(r"\(\w+ – [^()]*\)|(?<=\w) \d+(?= )", "", l).split()) for l in st.split("\n")]  # "(Coefa – Velo)", "dòna 1"
         ls = [l for l in ls if l and not SKIP.match(l)]
         if ls:
             out.append(ls)

@@ -7,10 +7,12 @@ Italian gloss of its sheet.
 Every proverb sheet gives the dialect text, a literal Spanish translation, the Italian "Gloss", the
 place ("Territory") and the printed source. The varieties taken are the ParemioRom categories
 Calabrian (cal), Pugliese and Salentine; a Pugliese proverb of the provinces of Lecce or Brindisi or
-of the Salento is sal, one of Altamura alt, the others apu. The gloss sometimes gives the sense
-rather than the words (the sheet then says so in its comment, and such sheets are left out); the
-explanations in brackets and the references to the printed source that the gloss adds are cut.
-clean=0; group = place. --download fetches the lists and the sheets (one request a second) into
+of the Salento is sal, one of Altamura alt (none so far), the others apu. The gloss sometimes gives
+the sense rather than the words: sheets whose comment says so, glosses cut short ("[...]"), glosses
+that explain ("indica", "nel senso", ...) and the paraphrases listed in PARAPHRASE (checked by hand
+among the glosses sharing few word stems with the proverb) are left out; the explanations in
+brackets, a trailing moral added as a second sentence and the references to the printed source
+that the gloss adds are cut. clean=0; group = place. --download fetches the lists and the sheets (one request a second) into
 raw/ as one gzipped JSON line a sheet; it resumes where it stopped.
 """
 import gzip, html, json, os, re, sys, time, pathlib, urllib.request
@@ -80,6 +82,13 @@ def lang_of(cat, where):
 
 CITE = re.compile(r"\s*\(?\b(?:Spezzano|Giovine|Lapucci|Schwam+enthal(?:/Straniero)?)\s*,?\s*\(?\d{4}[^)]*\)\)?\.?\s*$")
 BAD = re.compile(r"no da una traducción literal|malinterpretar|no incluye glosa")
+EXPLAINS = re.compile(r"\[\.\.\.\]|\bindica\b|si prevede|è sempre la benvenuta|possono distruggere")
+PARAPHRASE = (   # start of the proverbs whose gloss tells the sense, not the words (checked by hand)
+    "'A neglia vascia", "Ce ccamàine a vàele", "Ce merz vol", "L'ecqu a stzzchedd", "Quannu lampa / scampa",
+    "Trupji dua o trjia", "La Ngannelóre o che néveche o ce chióve, mèzza vernéte è assute fóre: ou",
+    "Aprile acqua senza fine", "Quanne i'èsse u sàole", "Abbrile chiove chiove, Maggie",
+    "Cambéne a llunghe", "Natàle da nande", "Marzu, marzicchiu", "Agustu porta littari",
+    "Quanne nderlambàesce")
 
 
 def clean(s):
@@ -104,6 +113,14 @@ def rows():
         if "(" not in dial:                          # explanations the gloss adds in brackets
             gloss = " ".join(re.sub(r"\([^()]*\)", "", gloss).split()).replace(" .", ".").replace(" ,", ",")
         gloss = re.sub(r"\.{2}$", ".", gloss)
+        gloss = re.sub(r",?\s*\[sic\]", "", gloss)
+        gloss = re.sub(r":\s*nel senso\b.*$", ".", gloss)                    # "...: nel senso che ..."
+        gloss = re.sub(r"\.\s*\([^()]*\)\.?$", ".", gloss)                # a final remark in brackets
+        if not re.search(r"[./;:]", dial):           # a one-line proverb: drop a moral added after it
+            first = re.split(r"(?<!\bS)\.\s+(?=[A-Z])", gloss)
+            gloss = first[0] + "." if len(first) > 1 else gloss
+        if dial[:1] in "[]" or EXPLAINS.search(gloss) or dial.startswith(PARAPHRASE):
+            continue
         territory = field(lines, "Territory")
         if not gloss or not dial or "añade" in gloss:     # a note in Spanish, not a gloss
             continue

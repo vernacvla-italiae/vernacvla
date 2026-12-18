@@ -10,7 +10,7 @@ contents is skipped (the body starts at the second "Art. 1"), and each article i
 paragraphs ("1. ", "2. ") and their lettered items ("a) "); a unit is paired with the unit of the same article,
 paragraph and letter, and the article headings with each other (the headings of titles, chapters and sections
 that follow a unit are cut off). The annexes after the last article are left out.
-group = article; clean=1 (an official translation, paragraph by paragraph).
+group = article; clean=0.
 """
 import re, subprocess, sys, time, pathlib, urllib.request
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
@@ -75,7 +75,7 @@ def units(fn):
 
 fur, it = units(FILES["fur"]), units(FILES["it"])
 CUT = re.compile(r"\b(al|dal|tal|del|di|de|a|e|ai|dai)$")   # a unit cut by a line that reads like a paragraph number
-rows = [("fur", fur[k], "it", it[k], "", 1, "art" + k[0]) for k in fur
+rows = [("fur", fur[k], "it", it[k], "", 0, "art" + k[0]) for k in fur
         if k in it and not CUT.search(fur[k]) and not CUT.search(it[k])]
 D.mkdir(parents=True, exist_ok=True)
 counts = write(D, rows)

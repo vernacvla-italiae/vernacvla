@@ -12,7 +12,9 @@ Nicosia, San Fratello, Sperlinga), and the Gallurese, Sassarese and Tabarchino t
 Luras, Santa Teresa di Gallura, Tempio Pausania, Trinità d'Agultu e Vignola, Sassari, Sennori, Sorso, Castelsardo,
 Calasetta), which have no code yet. The IPA is turned into the usual spelling of each language, not the
 southern one of manzini_savoia_sud.py: in Sicilian "ˈmɛɟɟu" -> "megghiu", "ˈbɛɖɖu" -> "beddu", "ʈʂ" -> "tr"; in
-Sardinian the lenited ð, β, ɣ are written d, b, g, /ts/ tz, /dz/ z, /ʒ/ x, /θ/ th; the initial geminates of
+Sardinian the lenited ð, β, ɣ are written d, b, g, /ts/ tz, /dz/ z, /ʒ/ x, /θ/ th, the glottal stop of Gavoi c/ch,
+ɬ l, ɳ n; an example with any other IPA sign left is dropped, and so are glosses that copy the dialect auxiliary or
+clitic order ("ci ha venuto", "sei facendo", "senza me lo dire"); the initial geminates of
 syntactic doubling ("a ppapˈparɛ") are written single in both. clean=0; group = place and CSV row.
 """
 import csv, gzip, io, re, sys, urllib.request
@@ -33,7 +35,13 @@ BAD_ITA = re.compile(r"\b(\w+) \1\b|\blo ne\b|\b(?:sto|stai|sta|stiamo|state|sta
                      r"|gli) )?\w+(?<!nd)[oi]\b|\b(?:ne gli|si gli|gli ne|ci gli|mi ne|ti ne|si ne|ci ne|ti gli|mi gli|si lo"
                      r"|gli lo|gli la|ci lo|mi lo|ti lo|vi lo|ci la|mi la|ti la|vi la)\b"
                      r"|\b(?:ci|ne|gli|si|mi|ti|vi|lo|la|li|le) loro\b|\bho a \w+re\b"
-                     r"|\b(?:per|a) (?:non )?(?:lo|la|li|le|ti|mi|ci|vi) \w+re\b|\b(?:era|sono|è) \w+ndo\b")
+                     r"|\b(?:per|a|di|da|senza) (?:non )?(?:(?:me|te|se|ce|ve) (?:lo|la|li|le|ne) |(?:lo|la|li|le|ti|mi|ci"
+                     r"|vi|si|gli) )\w+re\b|\b(?:era|eri|sono|sei|è|siamo|siete) \w+ndo\b"
+                     r"|\b(?:ho|hai|ha|abbiamo|avete|hanno|aveva|avevano) (?:venut|cadut|andat|partit|arrivat|uscit"
+                     r"|entrat|mort|nat|rimast|salit|sces|tornat)[oaie]\b"       # dialect calques: "ci ha venuto"
+                     r"|\bci (?:ha|hanno|aveva|avevano) (?!(?!tant|molt|poch)\w+[ts][oaie]\b)"   # "ci ha bambini"
+                     r"|\b(?:viene|dorme|arriva|esce|entra) (?:\w+ )?(?:bambin|donne|uomini|ragazz)"  # "viene bambini"
+                     r"|\b(?:lui|lei) vengono\b|\bne l[oaie]\b|\bche \w+re (?:io|tu|lui|lei)\b")
 BAD_GLOSS = re.compile(r"[A-Z]{2,}|\b(?:ClS|Neg|Prt|Loc|Cl|Aux|Pres|Inf)\b|[-/()=\[\]…–—*]|\betc\b|\?\?|\bvs\b")
 BAD_TEXT = re.compile(r"[/\[\]…=–—,;]|[A-Z]")
 
@@ -57,7 +65,7 @@ ACC = {"a": "à", "e": "è", "ɛ": "è", "i": "ì", "o": "ò", "ɔ": "ò", "u": 
 COMMON = [("ttʃ", "cc", "cci", "cc"), ("tʃ", "c", "ci", "c"), ("ddʒ", "gg", "ggi", "gg"), ("dʒ", "g", "gi", "g"),
           ("ʎʎ", "gl", "gli", "gl"), ("ʎ", "gl", "gli", "gl"), ("ɲɲ", "gn", "gn", "n"), ("ɲ", "gn", "gn", "n"),
           ("kkw", "cqu", "cqu", "cqu"), ("kw", "qu", "qu", "qu"), ("kk", "cch", "cc", "cc"), ("k", "ch", "c", "c"),
-          ("gg", "ggh", "gg", "gg"), ("g", "gh", "g", "g")]
+          ("gg", "ggh", "gg", "gg"), ("g", "gh", "g", "g"), ("čč", "cc", "cci", "cc"), ("č", "c", "ci", "c")]
 MAP = {
     "scn": [("ʈʈʂ", "ttr", "ttr", "ttr"), ("ʈʂ", "tr", "tr", "tr"), ("ɖɖʐ", "ddr", "ddr", "ddr"), ("ɖʐ", "dr", "dr", "dr"),
             ("ʂʈʂ", "str", "str", "str"), ("ʃʃ", "sc", "sci", "s"), ("ʃ", "sc", "sci", "s"),
@@ -66,7 +74,11 @@ MAP = {
             ("dz", "z", "z", "z"), ("ɖɖ", "dd", "dd", "dd"), ("ɖ", "d", "d", "d")] + COMMON,
     "srd": [("ʃʃ", "sc", "sci", "sc"), ("ʃ", "sc", "sci", "sc"), ("ʒʒ", "x", "x", "x"), ("ʒ", "x", "x", "x"),
             ("θθ", "th", "th", "th"), ("θ", "th", "th", "th"), ("tts", "tz", "tz", "tz"), ("ts", "tz", "tz", "tz"),
-            ("ddz", "z", "z", "z"), ("dz", "z", "z", "z"), ("ɖɖ", "dd", "dd", "dd"), ("ɖ", "d", "d", "d")] + COMMON,
+            ("ddz", "z", "z", "z"), ("dz", "z", "z", "z"), ("ɖɖ", "dd", "dd", "dd"), ("ɖ", "d", "d", "d"),
+            # the glottal stop of Gavoi for /k/ ("ʔie" -> "chie"), the lateral fricative of Ittiri and Bosa, the
+            # retroflex nasal of Galtellì, the palatal stop
+            ("ʔʔ", "cch", "cc", "cc"), ("ʔ", "ch", "c", "c"), ("ɬɬ", "ll", "ll", "ll"), ("ɬ", "l", "l", "l"),
+            ("ɳɳ", "nn", "nn", "nn"), ("ɳ", "n", "n", "n"), ("ɟɟ", "ggh", "gg", "gg"), ("ɟ", "gh", "g", "g")] + COMMON,
 }
 SIMPLE = {"scn": {"ð": "d", "β": "v", "ɣ": "g", "ʂ": "s"},
           "srd": {"ð": "d", "β": "b", "ɣ": "g", "z": "s", "ʂ": "s"}}
@@ -132,7 +144,7 @@ def pairs():
             text = spell(ipa, lang)
             if any(c in RARE for c in text) or n < 2 or len(gloss.split()) < 2 or n > len(gloss.split()) + 1:
                 continue
-            if re.search(r"[^\w' àèìòù]|ə", text):                   # an IPA sign the maps do not cover
+            if re.search(r"[^a-zàèìòù' ]", text):                    # an IPA sign the maps do not cover
                 continue
             yield lang, text, "it", gloss.rstrip(" .,;"), "", 0, f"{place} #{r['']}"
 

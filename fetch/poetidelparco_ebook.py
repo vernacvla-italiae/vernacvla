@@ -11,7 +11,8 @@ by the title in capitals and a dash or by the number of the part ("I. Fasci di s
 di legna, sterpi, ..."). The indented lines since the last left-margin paragraph are the poem (a first
 title or dedication line is dropped when the poem has one line more than the version); the version is
 cut at "/" (hyphenation at line ends undone) and the poem is paired line by line with it only when both
-have the same number of lines and every "//" of the version falls on a blank line of the poem; poems in Italian (without a version), versions that do
+have the same number of lines and every "//" of the version falls on a blank line of the poem, and not when it
+pairs better with the version moved by one line (letter trigrams); poems in Italian (without a version), versions that do
 not match and quotations in the prefaces (a paragraph in brackets) are left out. Dialect of the
 Gargano (Foggia): apu, clean=0, group = book.poem number.
 """
@@ -29,6 +30,25 @@ BOOKS = {  # file: (short name for group, author, place)
 
 def dehyphen(s):
     return re.sub(r"(\w)-\n(\w)", r"\1\2", s)
+
+
+def tri(s):
+    s = " " + re.sub(r"[^a-z]+", " ", s.lower().translate(str.maketrans("àáâèéêìíîòóôùúû", "aaaeeeiiiooouuu"))) + " "
+    return {s[i:i + 3] for i in range(len(s) - 2)}
+
+
+def score(a, b):
+    """Mean letter-trigram overlap of the pairs (a[i], b[i])."""
+    v = [len(tri(x) & tri(y)) / max(1, len(tri(x) | tri(y))) for x, y in zip(a, b)]
+    return sum(v) / max(1, len(v))
+
+
+def shifted(lines, tr):
+    """True when the poem pairs better with its version moved by one line (a dedication kept, a line lost)."""
+    if len(lines) < 4:
+        return False
+    s0 = score(lines, tr)
+    return max(score(lines[1:], tr[:-1]), score(lines[:-1], tr[1:])) > s0
 
 
 def poems(txt):
@@ -62,7 +82,7 @@ def poems(txt):
             pbreaks = {b - 1 for b in pbreaks}
         pbreaks.add(len(lines))
         # the stanza breaks of the version must fall on blank lines of the poem
-        if lines and len(lines) == len(tr) and vbreaks <= pbreaks:
+        if lines and len(lines) == len(tr) and vbreaks <= pbreaks and not shifted(lines, tr):
             out.append(list(zip(lines, tr)))
         buf = []
 

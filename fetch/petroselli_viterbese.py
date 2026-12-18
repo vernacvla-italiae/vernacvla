@@ -13,7 +13,9 @@ words or more with a translation of less than half its words is left out: the au
 "lo va ccomprà a la bbottéga, in negozio"), and (ii) the
 headword with its first Italian sense when that is 1 to 3 words ("cardà" / "scardassare"). Labels in brackets
 ("(fig.)", "(iron.)"), part-of-speech labels and cross references ("➝") are left out, as are examples without a
-translation and translations that run on into a description ("detto di ...", "si dice ..."). The text layer of the
+translation, translations that run on into a description ("detto di ...", "si dice ..."), that look partial
+(see partial()) or that keep a grammar label or the headword cut to its initial ("nel d"); remarks in brackets
+("(rif. ...)") are removed from the translations. The text layer of the
 PDF is clean, so the pairs are mostly right; clean=0 all the same; group = headword.
 --download fetches the PDF (5 MB) and keeps only the text of the dictionary pages (99-638) with its bold and italic
 marks, as given by pdftohtml -xml -i (poppler), gzipped in raw/.
@@ -39,6 +41,36 @@ ABBR = {"scherz", "perf", "sopr", "euf", "fig", "arc", "rec", "raro", "iron", "d
         "rifl", "pron", "odon", "coron", "etn", "loc"}
 DESCR = re.compile(r"\b(?:detto|dett[ae]|si dice|usato|usata|espressione|formula|riferito|rivolto|frase|"
                    r"modo di dire)\b", re.I)
+
+HEAD_ABBR = re.compile(r"(?:^|\s)[b-df-hj-np-tv-z]\.?(?=[\s,]|$)")     # the headword cut to its initial: "nel d"
+GRAM = re.compile(r"^(?:[a-e]\)|id\b|c\.s\b)|\b(?:loc|rec|gerg|lett|mdd|v)\.", re.I)  # "loc. verbale, a) ...", "id."
+ART = re.compile(r"(?:il|lo|la|l’|i|gli|le|un|uno|una|un’|in|di|del|della|dei|delle)\b", re.I)
+VERB_IT = re.compile(r"[^\W\d_]+r(?:e|si|l[aoei]|ne|ci|vi|gli\w*|sel[aoei]|cel[aoei])\b")
+
+
+def partial(ex, tr):
+    """A translation of only a part of a short example: an infinitive glossed by a noun phrase ("tené l fiato" / "il
+    respiro", "parlà cciovile" / "in corretta lingua nazionale"), or a phrase glossed by "di ..." ("vino fiacco" /
+    "di bassa gradazione")."""
+    w = ex.split()
+    if re.fullmatch(r"[^\W\d_]+[àéèì]", w[0] if w else "") and ART.match(tr) and not VERB_IT.match(tr):
+        return True
+    if re.match(r"(?:un|uno|una|un’)\b", tr, re.I) and not re.match(r"(?:n|na|n’|un|uno|una|no)\b", ex, re.I):
+        return True                                     # "c’ha n chjòdo fisso" / "un’idea fissa"
+    if tr.lower().startswith(("di ", "d’")) and not re.match(r"(?:de|di|d’|da)\b", ex, re.I):
+        return True
+    # a prepositional phrase or a "chi ..." for an example that does not start that way: "al giórno lavóra" /
+    # "durante il giorno", "adèsso n ce sò ppiù a vvénna" / "da vendere", "ha n òcchjo" / "chi sopravviverà"
+    return bool(PREP_IT.match(tr)) and not PREP_EX.match(ex)
+
+
+PREP_IT = re.compile(r"(?:a|ad|al|allo|alla|ai|agli|alle|all’|in|nel|nello|nella|nei|negli|nelle|nell’|da|dal|dalla|"
+                     r"dai|dagli|dalle|dall’|con|col|su|sul|sulla|per|fra|tra|durante|senza|fin|fino|verso|dopo|"
+                     r"chi)\b", re.I)
+PREP_EX = re.compile(r"(?:[aA]|ad?|a[lr]|a[lr]la|all[ae]?|all’|ai|a’|[iI][nm]|[nN]|n[ae]|ne[lr]|da|dar?|dalla|dall’|"
+                     r"de|del|der|dell’|co|cor|cól|cu|cul|cór|pe|pe’|per|pel|pér|su|sur?|ssu|tra|fra|senza|prima|"
+                     r"dóppo|doppo|dópo|fin|fino|vèrzo|vèrso|duranta|durante|chi|chì)\b")
+
 
 def download():
     RAW.parent.mkdir(parents=True, exist_ok=True)
@@ -158,7 +190,7 @@ def pairs(xml, hmin=13, hmax=22):
         if m and "➝" not in first[:20]:
             gloss = m[3].strip()
             if 1 <= len(WORD.findall(gloss)) <= 3 and not re.search(r"\d", gloss) and gloss.lower() not in ABBR \
-                    and not re.match(r"(?:di|da|detto|detta)\s", gloss):
+                    and not re.match(r"(?:di|da|detto|detta)\s", gloss) and gloss.lower() != hw.lower():
                 yield hw, gloss, hw, "word"
         # (i) examples
         for k, (s, t) in enumerate(body):
@@ -171,11 +203,13 @@ def pairs(xml, hmin=13, hmax=22):
             tr = re.split(r"\s*(?:\|\|?|\s\d+\.\s|;)\s*", m[1])[0]
             if k + 2 < len(body) and r.rstrip().endswith(("(", "di", "da")):
                 continue
-            tr = LABEL.sub("", tr).strip(" .,:")
-            ex = t.replace("~", hw).strip(" .,:")
+            tr = LABEL.sub("", re.sub(r"<[^>]*>", "", tr))
+            tr = re.sub(r"\s*\([^()]*(?:\)|$)", "", tr).strip(" .,:")       # remarks: "(rif. alla fisarmonica)"
+            ex = re.sub(r"<[^>]*>", "", t).replace("~", hw).split("|")[-1].strip(" .,:")
             ex = re.sub(r"^\((?:[^()]{1,20})\)\s*", "", ex)
             if not tr or tr.lower() in ABBR or DESCR_START.match(tr) or tr.endswith(("’", "'")) \
-                    or "➝" in tr or DESCR.search(tr) or re.search(r"[A-Z]\.\s|\bcfr\b|\bvar\.", tr):
+                    or "➝" in tr or DESCR.search(tr) or re.search(r"[A-Z]\.\s|\bcfr\b|\bvar\.", tr) \
+                    or HEAD_ABBR.search(tr) or GRAM.search(tr) or partial(ex, tr):
                 continue
             ne, nt = len(WORD.findall(ex)), len(WORD.findall(tr))
             if ne < 2 or not (1 <= nt <= 20) or (ne >= 4 and nt < ne / 2):    # a gloss of a part of the example
@@ -183,7 +217,8 @@ def pairs(xml, hmin=13, hmax=22):
             if tr.endswith(("(", "di", "il", "la", "e", "a")) and len(tr.split()) > 1 and tr.split()[-1] in \
                     ("di", "il", "la", "e", "a", "("):
                 continue
-            yield ex, tr, hw, "phrase"
+            if tr.lower() != ex.lower():
+                yield ex, tr, hw, "phrase"
 
 
 if __name__ == "__main__":

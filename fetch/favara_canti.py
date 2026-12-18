@@ -12,8 +12,9 @@ letters or words cut by " - " or " . ") are read as runs; a run of Sicilian line
 is a song. The Italian is joined and cut into clauses at the punctuation and Favara's glosses in brackets ("(una
 fanciulla)") are dropped; when there is a clause for each line or for each couplet and every line or couplet shares
 enough letter trigrams with its clause, a pair is a line or a couplet, otherwise the whole song (up to 10 lines,
-joined by " / "), kept only if its two sides share enough letter trigrams. The OCR errors stay and the translation
-is close but not word for word: clean=0; group = favara-<volume>-<line of the OCR>.
+joined by " / "), kept only if its two sides share enough letter trigrams; the OCR tail of the Italian is cut and 6
+songs whose sides do not match line for line are left out. The OCR errors stay and the translation is close but not
+word for word: clean=0; group = favara-<volume>-<line of the OCR>.
 """
 import gzip, re, sys, time, urllib.request
 from pathlib import Path
@@ -131,6 +132,25 @@ def dice(x, y):
     return 2 * len(a & b) / (len(a) + len(b) or 1)
 
 
+# songs whose Italian does not follow the Sicilian line for line (extra or repeated lines on one side, checked by eye)
+MISMATCHED = ("Trapani pigghia", "Ca di livanti", "Di li biddizzi", "Lu sabbatu la notti", "’Nta’stu curtigghiu",
+              "Luntanu l’aiu")
+
+
+def tail(t):
+    """The Italian without the OCR tail: an upper-case heading after " | " and short tokens after the last sentence ("... signoria.
+    j", "... calamita. o I. te\"")."""
+    head, bar, rest = t.rpartition(" | ")
+    if bar and not re.search(r"[a-zà-ù]{3}", rest):
+        t = head  # a heading of the next song ("| A LA SALITANA")
+    t = t.replace(" | ", " ").strip()
+    while True:
+        m = re.match(r"(.*[.!?»;:,])\s+(.+)$", t)
+        if not m or not all(sum(c.isalpha() for c in x) <= 2 for x in m.group(2).split()):
+            return t
+        t = m.group(1)
+
+
 def good(a, b, d):
     return dice(a, b) >= d and 0.6 <= len(b) / len(a) <= 1.8
 
@@ -149,7 +169,9 @@ def rows():
             if not pieces or not all(good(" / ".join(a), b, 0.25) for a, b in pieces):
                 pieces = [(scn, it)] if len(scn) <= 10 else []  # the whole song, when the clauses do not match
             for xa, b in pieces:
-                a = " / ".join(xa)
+                a, b = " / ".join(xa), tail(b)
+                if a.startswith(MISMATCHED):
+                    continue
                 if good(a, b, 0.3 if len(xa) > 2 else 0.25):
                     yield "scn", a, "it", b, "", 0, f"favara-{vol}-{n}"
 

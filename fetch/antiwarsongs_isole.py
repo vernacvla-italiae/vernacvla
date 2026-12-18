@@ -11,7 +11,8 @@ A song page has a box for each version, headed "Lingua: ..." and followed by the
 class="... song-lyrics">. The first box is the original: songs whose first box is not Siciliano or Sardo
 (Sicilian or Sardinian translations of songs in other languages) are left out. Each Italian or English
 version is paired with the closest Sicilian or Sardinian version above it (a page can give other variants
-of the song, each followed by its translation); versions in other languages are ignored. The lyrics are
+of the song, each followed by its translation); versions in other languages are ignored, also when the
+header says Italiano or Inglese but the lyrics have letters of other languages (ą, ł, ñ, ç, ...). The lyrics are
 cut into stanzas at blank lines, stanza numbers ("1.", "2 ") and lines in capitals only (titles) are
 dropped, and a translation is aligned with the original when both have the same number of stanzas (also
 after dropping a first stanza of one line on either side): a stanza gives line pairs when both sides have
@@ -38,6 +39,15 @@ OK_SUB = set("catanese palermitano ennese messinese agrigentino trapanese siracu
 ELSEWHERE = re.compile(r"(?i)calabr|salent|lecce|pugli|reggin|napolet|gallur|sassar|portotorr")
 NORTH = set("lu li la lo di".split())     # articles and prepositions of Sassarese and Gallurese
 SOUTH = set("su sa sos sas is de".split())  # of Logudorese and Campidanese
+
+
+FOREIGN = set("ąęłśżźćńőűřšžčěůñçãõßøåœ")  # letters of neither Italian nor English
+
+
+def foreign(st):
+    """A version in another language under a wrong "Lingua:" header (song 49338 files a Polish one as Italiano)."""
+    letters = [c for c in " ".join(sum(st, [])).lower() if c.isalpha()]
+    return sum(c in FOREIGN for c in letters) > 0.005 * len(letters)
 
 
 def get(url):
@@ -141,7 +151,7 @@ def rows(raw):
             for lang, sub, _, st in vs[1:]:
                 if lang == name:
                     orig = st if sub in OK_SUB | {""} else []
-                elif lang in PIVOTS and orig and st:
+                elif lang in PIVOTS and orig and st and not foreign(st):
                     for text, ref in align(orig, st):
                         yield code, text, PIVOTS[lang], ref, "", 0, f"aws-{i}"
 

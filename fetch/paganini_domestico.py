@@ -12,7 +12,9 @@ row ("CUXINATTO CUXINÉ", "SIASSE' SEASSE'", "LU' o LUVO") the first is kept. Th
 rendering, up to the first comma, semicolon, full stop or bracket, with the stress marks of the book removed from
 inside the words ("Bollòre" -> "Bollore"). The OCR of the italic Italian and of the capitals is poor, so a pair is
 kept only when every Italian word of 3 letters or more is found 3 times in the Italian side of the other sources and
-every Genoese word of 3 letters or more is found in the Ligurian side of the other sources or twice in the book.
+every Genoese word of 3 letters or more is found in the Ligurian side of the other sources or twice in the book;
+a Genoese side that opens with a lone consonant or ends in a word of 1-2 letters ("Nei ve" for "Neive", "Zen à"
+for "Zenà") is a word split by the OCR and is left out.
 clean=0, group = paganini-<line of the entry in the OCR>.
 """
 import collections, csv, difflib, gzip, re, sys, unicodedata, urllib.request
@@ -34,6 +36,7 @@ HEAD = re.compile(rf"^([{CAP}][{CAP}'’ ]*[{CAP}'’])(?:\s+o\s+[{CAP}][{CAP}'�
                   rf"(?:\([^)]*\)\s*)?(?:(?:s\.\s*[mf]|agg|[mf]|[vV]\.\s*[an]|pl|avv)\.\s*)*,\s*(.+)$")
 POS = re.compile(r"\b(?:s|m|f|v|agg|avv|pl)\.\s*(?:[mfan]\.)?")
 BAD = re.compile(r"[\d^*«»<>{}\[\]|\\/@#$%&=~_;:!?\"]|[a-zà-ÿ][A-ZÀ-Ý]")
+END = {"lì", "là", "no", "sci", "ben", "ma"}
 ACC = {"a": "à", "e": "è", "i": "ì", "o": "ò", "u": "ù"}
 
 
@@ -65,11 +68,12 @@ def entries(text):
 
 
 def genoese(caps):
-    words = caps.split()
-    if len(words) == 2 and difflib.SequenceMatcher(None, words[0], words[1]).ratio() >= 0.6:
+    s = re.sub(r"([aeiou])'(?=\s|$)", lambda m: ACC[m.group(1)], caps.lower())
+    words = s.split()
+    plain = [unicodedata.normalize("NFD", w).encode("ascii", "ignore").decode() for w in words]
+    if len(words) == 2 and difflib.SequenceMatcher(None, *plain).ratio() >= 0.6:
         words = words[:1]                                   # two spellings of one word
-    s = " ".join(words).lower()
-    s = re.sub(r"([aeiou])'(?=\s|$)", lambda m: ACC[m.group(1)], s)
+    s = " ".join(words)
     return s[:1].upper() + s[1:]
 
 
@@ -84,8 +88,10 @@ def destress(w):
 
 def italian(rest):
     rest = POS.sub(" ", rest)
-    it = re.split(r",|;|:|\.|\(| - | e simili", rest)[0]
+    it = re.split(r",|;|:|\.|\(| - | e simili| y ", rest)[0]
+    it = re.sub(r"(?:\s+\w)+\s*$", "", it.strip())             # "Sganasciarsi o" (the rest on the next line)
     it = " ".join(destress(w) for w in it.split())
+    it = re.sub(r"(\w)' (?=\w)", r"\1'", it)                  # "l' occhio" -> "l'occhio"
     return it.strip(" .,'")
 
 
@@ -117,14 +123,17 @@ def main():
             continue
         if re.match(r"(?:V|Vedi|Lo stesso|Dicesi|Si dice|Così|Cosi|Detto)\b", it):
             continue
-        if len(lij.split()) > 8 or len(it.split()) > 8:
+        if len(lij.split()) > 8 or len(it.split()) > 8 or re.search(r"[A-Z]{2}", it) or \
+                (len(lij.split()) > 1 and lij.split()[0].lower() == lij.split()[-1]):
             continue
         if any(itlex[destress(w).lower()] < 3 for w in WORD.findall(it) if len(w) >= 3):
             continue
         if any(lijlex[w.lower()] < 1 and book[w.lower()] < 2 for w in WORD.findall(lij) if len(w) >= 3):
             continue
-        if lij.lower() == it.lower():
-            continue
+        ws = lij.lower().split()
+        if lij.lower() == it.lower() or (len(ws[0]) == 1 and ws[0] not in "aeiou") or \
+                (len(ws) > 1 and len(ws[-1]) < 3 and ws[-1] not in END):
+            continue                                        # a capital or a final syllable split off by the OCR
         rows.append(("lij", lij, "it", it, "", 0, f"paganini-{at}"))
     OUT.mkdir(parents=True, exist_ok=True)
     counts = write(OUT, rows)

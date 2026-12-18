@@ -12,14 +12,17 @@ skipped). The pairs are taken from two layouts. First, the numbered lists of the
     <p><em>Italian translation</em> (a word of explanation in brackets)</p>
 
 The dialect line is lower-cased when it is all in capitals, notes [n] and brackets inside the Italian
-are dropped, and a pair is kept only if the paragraph after the bold one is wholly italic (group
+(and stray ones) are dropped, and a pair is kept only if the paragraph after the bold one is wholly italic (group
 <post>.<n>). Second, the phrases quoted in the prose of every post, in italics and followed by their
 Italian in brackets ("<em>Mangia fae ca ti 'ntòstanu l'osse!</em> (Mangia fave che ti si induriscono le
 ossa!)"; group <post>): since the same layout serves Latin, titles and Italian glosses, the italic side
 must look Salentine (a share of words in -u, of initial double consonants, of ddh/ddr and of function
 words such as lu, ti, cu, nnu, cchiù of at least 0.35, and at most one Latin function word) and the
 bracket side Italian (under 15% of words in -u); the explanation after "cioè", "=" or ", ossia" is cut,
-and a bracket with "/" is dropped unless the italic side has one too. Single words are left out.
+a comment after ";" is cut, and a bracket with "/" is dropped unless the italic side has one too. Also dropped: brackets
+with digits, "n.d.a", "cm.", "pp." or starting with "ovvero", italic sides without a Salentine marker (a word in -u,
+ddh/ddr, 'nc, ti, lu, cu, ca...) or with letters foreign to it, and pairs with almost no letter trigrams in common
+(under 0.05) whose lengths differ by more than a factor 2. Single words are left out.
 """
 import gzip, html, json, re, sys, time, pathlib, urllib.request
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
@@ -67,6 +70,7 @@ def dial(s):
 def ital(s):
     s = re.sub(r"\[\d+\]", "", text(s))
     s = re.sub(r"\s*\([^()]*\)", "", s)
+    s = re.sub(r"\s*[()]\s*", " ", s)                   # a bracket left open or closed
     return " ".join(s.split()).strip(" .;:,").strip()
 
 
@@ -97,13 +101,34 @@ def italian(s):
     return bool(words) and sum(w.endswith("u") for w in words) / len(words) < 0.15
 
 
+def tri(s):
+    s = " " + re.sub(r"[^a-z]+", " ", s.lower().translate(str.maketrans("àáâèéêìíîòóôùúû", "aaaeeeiiiooouuu"))) + " "
+    return {s[i:i + 3] for i in range(len(s) - 2)}
+
+
+def overlap(a, b):
+    A, B = tri(a), tri(b)
+    return len(A & B) / max(1, len(A | B))
+
+
+MARK = re.compile(r"(?i)(?:\w{2,}u\b|dd[hr]|['‘’]nc|\b(?:ti|te|lu|li|cu|nnu|nna|nc|nci|ca|cce|cchiù|cchiui)\b)")
+FOREIGN = re.compile(r"(?i)sh|zh|ph|w|k|y|[<>()\d]")
+NOTE = re.compile(r"(?i)n\.\s?d\.\s?a|\bcm\.|\bpp\.|\d|^ovvero\b")
+
+
 def inline(post):
     for m in INLINE.finditer(post["content"]["rendered"]):
         d = dial(m.group(1)).strip("“”\"")
         i = re.split(r"\s*(?:,?\s*cioè\b|=|,\s*ossia\b)", text(m.group(2)))[0]
-        i = re.sub(r"\s*\[[^\]]*\]", "", i).strip(" .;:,“”\"").strip()
+        if ";" in i and ";" not in d:
+            i = i.split(";")[0]                     # a comment after the translation
+        i = re.sub(r"\s*\[[^\]]*\]", "", i).replace(")", "").strip(" .;:,“”\"").strip()
         if "/" in i and "/" not in d:
             continue
+        if NOTE.search(i) or FOREIGN.search(d) or not MARK.search(d):
+            continue                                # notes, references, Latin, Italian or other languages
+        if overlap(d, i) < 0.05 and max(len(d), len(i)) > 2 * min(len(d), len(i)):
+            continue                                # an explanation or something else, not a translation
         if salentine(d) and italian(i):
             yield d, i
 

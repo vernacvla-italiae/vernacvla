@@ -10,7 +10,10 @@ inside the phrases ("abbucatu s.m. avvocato. A. ré causi pessi 'avvocaticchio, 
 is a stretch that starts with a capital after a full stop and ends where the Italian in quotes begins; the
 initial is expanded to the headword, and when Rizza gives the literal sense first ("[propr. 'fatti comprare da
 chi non ti conosce'] 'vai a prendere in giro qualcun altro'") the literal one is taken. Words cut at the end of
-a line ("stra¬ pazzo") are joined. clean=0, group = headword. --download fetches the OCR text (gzipped) into raw/.
+a line ("stra¬ pazzo") are joined, the c that the OCR reads as ^ or q ("^itrolu", "Luqia") is restored, entries
+with a garbled headword ("£Ì£Ìara") are skipped, the usage labels ("(fig.)", "(scherz. o iron.)") and a few OCR splits
+("A viri" for "Aviri") are mended, and the phrases whose Italian explains rather than translates (more than 2.5
+times the words of the Sicilian, or listed in DEFINITIONS) are dropped. clean=0, group = headword. --download fetches the OCR text (gzipped) into raw/.
 """
 import gzip, re, sys, pathlib, urllib.request
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
@@ -18,9 +21,19 @@ from _tsvout import data_dir, write
 
 UA = {"User-Agent": "VernacvlaItaliae/0.1 (https://github.com/vernacvla-italiae/vernacvla)"}
 ID = "aggiunte-vocabolariosiciliano"
-POS = r"(?:v\.\s?(?:tr|intr|rifl)\.|s\.\s?[mf]\.|agg\.|avv\.|escl\.|inter\.|loc\.|pron\.|nella|\[)"
-HEAD = re.compile(r"^([a-zàèéìòù’'][\wàèéìòù’'-]*)\s+" + POS)
+POS = r"(?:v\.\s?(?:tr|intr|rifl)\.|n\.pr\.[mf]\.|scherz\.|s\.\s?[mf]\.|agg\.|avv\.|escl\.|inter\.|loc\.|pron\.|nella|\[)"
+HEAD = re.compile(r"^([a-zàèéìòù’'^][\wàèéìòù’'^-]*)\s+" + POS)   # the OCR reads Rizza's c before i/e as ^ or q
+BADHEAD = re.compile(r"^\S*[£?]\S*\s+" + POS)   # a headword the OCR mangled ("£Ì£Ìara s.f."): its phrases are skipped
 Q = r"‘((?:[^‘’]|’(?=[\wàèéìòù]))+)’"      # an apostrophe inside the Italian ("dell’uomo") is not the close
+DEFINITIONS = {"Pigghiari a unu sutt’ó novanta", "Ièssiri ó passu", "Parrari a caccarara", "Coddu i buttigghiuni",
+               "Era beddu u puddisinu, vinni a latta e cci pisciò", "Testa brillanti o (g)luriusa",
+               # the figurative sense with no literal link, an explanation, or a cut Italian
+               "Iatta (iè)!", "Nun cci scassavi u patri rè picciriddi", "A pigghiata nun è fuzzusa",
+               "Ièssiri coni ’a triricinu ammenz’ó crivu", "Cillitta spanata", "Cuccàrisi na pàgghia",
+               "Acchianàri a santagnesa",
+               "Ièssiri ró scògghiu", "Assittàrisi o mittìrisi a pignata i stratta", "Aviri u pisciaturi iàutu, vasciu",
+               "Renti o rintuzza mandimi"}     # "mandimi": OCR of an unknown word
+OCR = {"na picciotto": "na picciotta", "i cannimi": "i cannuni", "Surra !": "Surra!"}
 PHRASE = re.compile(r"(?:(?<=[.’]\s)|^)([A-ZÀ-Ú][^‘\[\]]{2,120}?)\s+(?:\[propr\.\s+" + Q + r"\]\s*)?" + Q)
 
 
@@ -40,8 +53,10 @@ def entries(text):
             continue
         m = HEAD.match(line)
         if m:
-            cur = [m.group(1), line]
+            cur = [m.group(1).replace("^", "c"), line]
             ents.append(cur)
+        elif BADHEAD.match(line):
+            cur = None
         elif cur:
             cur[1] = cur[1][:-1] + line if cur[1].endswith("¬") else cur[1] + " " + line
     return ents
@@ -61,7 +76,15 @@ def pairs(head, body):
             continue
         if re.search(r"\b[A-Z]\.?$", (lit or it).strip()):   # the Italian keeps an initial ("la barca di C.")
             continue
-        out.append((sc.strip(" .,"), (lit or it).strip(" .,")))
+        sc = re.sub(r"\s*\((?:fig|scherz|iron)[^)]*\)", "", sc)          # usage labels
+        sc = re.sub(r"^A viri\b", "Aviri", sc.replace("F arisi", "Farisi").replace("a unii", "a unu"))
+        sc = re.sub(r"q(?!u)", "c", sc)       # "Luqia", "piaqiri"
+        for a, b in OCR.items():
+            sc = sc.replace(a, b)
+        sc, tr = sc.replace("Cc ’è", "Cc’è").strip(" .,"), re.sub(r",\s*detto d.*$", "", (lit or it)).strip(" .,")
+        if sc in DEFINITIONS or len(tr.split()) > 2.5 * len(sc.split()):   # explained, not translated
+            continue
+        out.append((sc, tr))
     return out
 
 

@@ -11,7 +11,8 @@ with the headword shortened to its initial. The pages are read with pdftotext -l
 columns at the start of the right column; words cut at the end of a line are joined. Each phrase gives one pair,
 with the initial expanded to the headword ("a. de is ogus" -> "ananti de is ogus"; "s'a." -> "s'anca"); entries
 whose headword is more than one word ("Anda e beni") keep only the phrases without an initial. Cross references
-("v. anche"), etymologies ("dal lat."), figurative glosses and blocks without ":" are not pairs, nor phrases
+("v. anche", "(v.)", "da Pandela"), etymologies ("dal lat."), figurative glosses, glosses on usage ("di persona ...",
+"parlando di ...") and blocks without ":" are not pairs; labels and alternatives in brackets are removed, nor phrases
 whose two sides lean the wrong way by their endings (Campidanese -u, -us, -is, -ai; Italian -o, -are, -zione). clean=0, group = headword.
 --download fetches the PDF into raw/.
 """
@@ -70,6 +71,8 @@ def entries(lines):
     return [" ".join(" ".join(e).split()) for e in ents]
 
 
+GLOSS = re.compile(r"^(?:di persona|parlando di|detto di|riferito|si dice|di colui|di chi\b|di [a-zàèéìòù]+ che)\b"
+                   r"|, (?:detto|parlando) di\b", re.I)
 LONE = re.compile(r"(?<![\wàèéìòù’'])(?:(?:[b-df-hj-np-tv-z]|tz|ch|gh|sc)\.?|[aeiou]\.)(?=\s|$)", re.I)
 
 
@@ -101,6 +104,10 @@ def pairs(entry):
                     continue
                 sa = abbr.sub(lambda x: head if x.group(1).isupper() else head.lower(), sa)
             sa, it = re.sub(r"^prov\.\s*", "", sa).strip(" .,"), it.strip(" .,")
+            if "(v.)" in sa or GLOSS.search(it) or re.match(r"da [A-ZÀ-Ú]|per |di donna ", sa):
+                continue                    # a cross reference or derivation, a gloss on usage, Italian on the left
+            sa = re.sub(r"\s*\([^)]*(?:\)|$)", "", sa)            # labels and alternatives, closed or not
+            sa = re.sub(r"\s+([,;?!.])", r"\1", sa).strip(" .,")
             if LONE.search(sa) or LONE.search(it):   # an initial left unexpanded ("tz. a guturu abertu")
                 continue
             if not sa or not it or abbr.search(it) or len(sa.split()) < 2:
@@ -111,7 +118,7 @@ def pairs(entry):
             ts, ti = lean(it)
             if ss < si or ts > ti:          # the two sides the wrong way round ("Estrema Unzione: Ollu Santu")
                 continue
-            out.append((sa, re.sub(r"\s*\([^)]*\)\s*", " ", it).strip()))
+            out.append((sa, re.sub(r"\s+([,;?!.])", r"\1", re.sub(r"\s*\([^)]*\)\s*", " ", it)).strip(" .,")))
     return [(a, b, head) for a, b in out]
 
 

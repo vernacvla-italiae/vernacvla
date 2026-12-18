@@ -7,7 +7,8 @@ of the multilingual section; public body, no license stated, research use only.
 --download fetches the Friulian and the Italian page of every path in PATHS (one request a second) into
 raw/<path>.<lang>.html.gz. The text of the content area is split into paragraphs (p, li, headings, table cells) and
 aligned paragraphs first, then sentences, with the length-based aligner of _align.py; a bead is kept only if the two
-sides carry the same numbers and share some word stems. clean=0, group = path.
+sides carry the same numbers and share some word stems, has sides of similar length (ratio 0.6 to 1.67) and is not
+the same text up to case. clean=0, group = path.
 """
 import gzip, html, re, sys, time, pathlib, unicodedata, urllib.request
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
@@ -34,8 +35,8 @@ def download():
 
 def paras(f):
     s = gzip.decompress(f.read_bytes()).decode("utf-8", "replace")
-    m = re.search(r'(?s)class="area-content ".*', s)
-    s = m.group(0) if m else s
+    m = re.search(r'class="area-content "[^>]*>', s)
+    s = s[m.end():] if m else s
     s = re.split(r'(?s)<footer|class="content-nav"', s)[0]
     s = re.sub(r"(?s)<script.*?</script>|<style.*?</style>", " ", s)
     ps = re.split(r"(?i)</p>|</li>|</h\d>|</td>|</th>|<br\s*/?>|</div>", s)
@@ -52,10 +53,10 @@ def rows():
     for p in PATHS:
         a, b = paras(RAW / ("%s.fur.html.gz" % p)), paras(RAW / ("%s.it.html.gz" % p))
         for x, y in align_text(a, b, max_cost=6.0):
-            if sorted(re.findall(r"\d+", x)) != sorted(re.findall(r"\d+", y)) or x == y:
+            if sorted(re.findall(r"\d+", x)) != sorted(re.findall(r"\d+", y)) or x.lower() == y.lower():
                 continue
             sa, sb = stems(x), stems(y)
-            if len(sa & sb) >= 0.2 * min(len(sa), len(sb)):
+            if 0.6 <= len(x) / len(y) <= 1.67 and len(sa & sb) >= 0.2 * min(len(sa), len(sb)):
                 yield "fur", x, "it", y, "", 0, p
 
 

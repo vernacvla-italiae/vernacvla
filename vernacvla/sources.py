@@ -244,7 +244,6 @@ TABLES = [
     ("comuni/paremiorom-puglia-calabria", "paremiorom-puglia-calabria", NC),
     ("griko/grikamilume-traudia", "grikamilume-traudia", NC),
     ("comuni/baleani-nativita", "baleani-nativita", NC),
-    ("corso/voceri-fee", "voceri-fee", "public domain"),
     ("emiliano/salvioni-figliol-prodigo", "salvioni-figliol-prodigo", "public domain"),
     ("comuni/langsci-sud", "langsci-sud", "CC BY 4.0"),
     ("comuni/bonaffini-nap-abr-mol-luc", "bonaffini-nap-abr-mol-luc", NC),

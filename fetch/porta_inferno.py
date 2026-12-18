@@ -8,7 +8,8 @@ Porta turns two tercets of Dante into one octave. A facing pair of pages is used
 starts at a tercet boundary of its canto and holds exactly twice as many tercets as Porta's page holds
 octaves; then octave k is paired with tercets 2k-1 and 2k of the page. The other pages, where Porta
 drifts by a tercet or Dante's tercets run across the page break (and canto III, a fragment), are left out.
-Lines are joined with spaces; Porta's footnotes are dropped. clean=0, group = porta-inf<canto>-p<page>.
+Lines are joined with spaces; Porta's footnotes and the rows of dots standing for lines he left out
+are dropped. clean=0, group = porta-inf<canto>-p<page>.
 """
 import gzip, json, re, sys, time, urllib.parse, urllib.request, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
@@ -41,8 +42,12 @@ def lines(w):
     out = []
     for p in re.findall(r"<poem[^>]*>(.*?)</poem>", w, re.S):
         for l in p.split("\n"):
-            l = re.sub(r"'{2,}|\{\{[^{}]*\}\}", "", l).strip().lstrip(":").strip()
-            if l:
+            dotted = "{{Loop" in l                     # a row of dots for lines Porta left out
+            l = re.sub(r"'{2,}", "", l)
+            while re.search(r"\{\{[^{}]*\}\}", l):              # templates nest ({{Loop|7|.{{Spazi|4}}}})
+                l = re.sub(r"\{\{[^{}]*\}\}", "", l)
+            l = l.strip().lstrip(":").strip().replace("Fanima", "l’anima")   # OCR, Inf. V 7
+            if l or dotted:
                 out.append(l)
     return out
 
@@ -58,7 +63,7 @@ for canto, rng in CANTOS.items():
         octs = len(porta) // 8
         if before % 3 == 0 and len(porta) == 8 * octs and len(dante) == 6 * octs > 0:
             for k in range(octs):
-                rows.append(("lmo", " ".join(porta[8 * k:8 * k + 8]), "it", " ".join(dante[6 * k:6 * k + 6]),
+                rows.append(("lmo", " ".join(l for l in porta[8 * k:8 * k + 8] if l), "it", " ".join(dante[6 * k:6 * k + 6]),
                              "", 0, f"porta-inf{canto}-p{n + 1}"))
         before += len(dante)
 counts = write(D, rows)

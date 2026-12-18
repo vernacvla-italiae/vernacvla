@@ -10,8 +10,9 @@ titles. The OCR is cleaned of the page furniture (running heads, page numbers, t
 leaves at the line ends: ")", "^", "<", "|") and of the footnotes (lines opening with a note number), words cut at
 the end of a line are joined, and each side is split at the tale headings, found in order by their titles (TITLES,
 from the table of contents). Within a tale the sentences are aligned on their lengths (Gale-Church, _align.py), and
-a bead is kept only if its two sides share enough letter trigrams for a literal translation (SIM) and have
-comparable lengths. Some OCR errors stay ("clii" for "chi" is fixed, others are not): clean=0, group = tale number.
+a bead is kept only if its two sides share enough letter trigrams for a literal translation (SIM), have
+lengths within 1.3 times and the same number of sentence ends, and the Italian carries no footnote run into it
+("errato. - Ellissi: erano."). Stray marks ("J", "')", a lone "-") are removed and "V ho" read "l'ho". Some OCR errors stay ("clii" for "chi" is fixed, others are not): clean=0, group = tale number.
 --download fetches the OCR text (gzipped) into raw/.
 """
 import gzip, re, sys, time, unicodedata, pathlib, urllib.request
@@ -116,8 +117,18 @@ def tidy(s):
     s = s.replace("((", "«").replace("))", "»").replace("—« ", "— « ")
     s = re.sub(r"[\]\[^$|{}\\■*]|(?<=\s)[;,:]\s(?=[;,:]?\s)", " ", s)
     s = re.sub(r"(?<=\w)\^", "", s)
+    s = re.sub(r"(?<=\s)['’]?[();]+(?=\s)|(?<=\s)-['’]?(?=\s)|(?<=\s)[JS](?=\s[a-zà-ù])|(?<=\s)J(?=\s)",
+               " ", " " + s + " ")                                              # stray marks
+    s = re.sub(r"(\w)- +(\w)", r"\1\2", s)                               # a word cut at a line end
+    s = re.sub(r"(?<=\s)[VYU] (?=[aeiouàèìòùh])", "l'", s)                 # "V ho" for "l'ho"
+    s = re.sub(r"^\s*[A-Z] (?=[A-Z«—])", "", s)                            # a stray capital before the sentence
     s = re.sub(r"\s+([,;:.!?»])", r"\1", s)
     return " ".join(s.split())
+
+
+def stops(s):
+    """Number of sentence ends, to tell a bead whose two sides do not hold the same sentences."""
+    return len(re.findall(r"[.?!»]+", s))
 
 
 def main():
@@ -134,8 +145,12 @@ def main():
         a, b = sentences(srd[n]), sentences(ita[n])
         for xa, xb, cost in gale_church(a, b):
             x, y = " ".join(xa), " ".join(xb)
+            if re.search(r"\w\. - |Sottintendi|Ellissi", y):           # a footnote run into the text
+                continue
             x, y = tidy(x), tidy(y)
-            if not x or not y or sim(x, y) < SIM or not 0.7 <= len(x) / len(y) <= 1.4 or len(x) > 400:
+            if not x or not y or sim(x, y) < SIM or not 1 / 1.3 <= len(x) / len(y) <= 1.3 or len(x) > 400:
+                continue
+            if stops(x) != stops(y):                                   # a sentence more on one side
                 continue
             if re.search(r"\d|[a-zà-ù][A-Z]|[^\w\s.,;:!?'’«»()—-]", x + y):    # OCR debris left
                 continue
