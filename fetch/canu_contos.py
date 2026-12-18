@@ -1,6 +1,6 @@
-"""The verse fables of Pinuccio Canu, Contos chena tempus (Domus de Janas, 2002), in the Logudorese
-of Buddusò, each stanza with the stanza of the Italian verse translation printed after the fable,
-from the PDF with text that the Regione Sardegna published on SardegnaCultura.
+"""The verse fables of Pinuccio Canu, Contos chena tempus (Domus de Janas, 2002), in the Logudorese of
+Buddusò, each stanza with the stanza of the Italian verse translation printed after the fable, from
+the PDF with text that the Regione Sardegna published on SardegnaCultura.
 
     python fetch/canu_contos.py <data> [--download]
 
@@ -8,12 +8,12 @@ Each fable (pages 11-97 of the PDF) is printed in Sardinian, title and stanzas o
 separated by blank lines, and then in Italian, with the title on the line before the first stanza
 ("Su corvu e su matzone" ... "Il corvo e la volpe"). The pages are monolingual, so consecutive pages
 in the same language form a run; a Sardinian run and the Italian run after it are paired when they
-have the same number of lines, the title being the one or two lines left over by the stanzas of
-four lines (the blank lines between stanzas are not always in the text layer), and then stanza by
-stanza; the stanza lines are joined with " / ". The glossary at the end of the book (words and
-idioms of the fables with their Italian sense, "A bellu a bellu, Piano piano, lentamente") is
-added with group canu-glossariu, without the literal renderings that follow "Lett.". The translation is close, line by line within the stanza,
-but in free verse: clean=0, group = canu-<Sardinian title>.
+have the same number of lines, the title being the one or two lines left over by the stanzas of four
+lines (the blank lines between stanzas are not always in the text layer), and then stanza by stanza;
+the stanza lines are joined with " / ". The glossary at the end of the book (words and idioms of the
+fables with their Italian sense, "A bellu a bellu, Piano piano, lentamente") is added with group
+canu-glossariu, without the literal renderings that follow "Lett.". The translation is close, line
+by line within the stanza, but in free verse: clean=0, group = canu-<Sardinian title>.
 """
 import gzip, json, os, re, subprocess, sys, tempfile, urllib.request
 

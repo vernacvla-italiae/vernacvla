@@ -2,18 +2,19 @@
 Cantigos d'Ennargentu (1922), Sos cantos de sa solitudine (1933), Sa lantia (1950), Sas ultimas
 canzones and Cantigos de amargura (posthumous), in the Logudorese-Nuorese of Desulo, each poem
 followed by the Italian prose translation of Duilio Caocci, from the PDFs with text of the three
-Ilisso volumes (Bibliotheca sarda 24, 25 and 26, Nuoro, 1997-1998, edited by Giovanni Pirodda) that the Regione Sardegna published on SardegnaCultura.
+Ilisso volumes (Bibliotheca sarda 24, 25 and 26, Nuoro, 1997-1998, edited by Giovanni Pirodda) that
+the Regione Sardegna published on SardegnaCultura.
 
     python fetch/montanaru.py <data> [--download]
 
-The poems are set in a larger type (about 9.3 points), the translations in a smaller one (8.4)
-and the notes smaller still (7.9), so the lines of each PDF page (two book pages side by side) are
-told apart by the height of their words; superscript note calls are dropped. A run of poem lines
-and the run of translation lines that follows it are split into poems at the titles in capitals;
-when both runs hold the same number of poems, each poem is aligned with its translation, otherwise
-the two runs are aligned as a whole, by clauses with the length-based aligner of _align.py, merged
-into chunks that end a sentence on both sides. The translation is in prose and close to the
-verse, but free within the sentence: clean=0, group = montanaru-<volume>-<page>.
+The poems are set in a larger type (about 9.3 points), the translations in a smaller one (8.4) and
+the notes smaller still (7.9), so the lines of each PDF page (two book pages side by side) are told
+apart by the height of their words; superscript note calls are dropped. A run of poem lines and the
+run of translation lines that follows it are split into poems at the titles in capitals; when both
+runs hold the same number of poems, each poem is aligned with its translation, otherwise the two
+runs are aligned as a whole, by clauses with the length-based aligner of _align.py, merged into
+chunks that end a sentence on both sides. The translation is in prose and close to the verse, but
+free within the sentence: clean=0, group = montanaru-<volume>-<page>.
 """
 import gzip, json, os, re, subprocess, sys, tempfile, time, urllib.request
 

@@ -1,19 +1,19 @@
-"""The Condaghe di Santa Maria di Bonarcado (registers of the Camaldolese abbey of Bonarcado,
-12th-13th century, old Sardinian of Arborea), each sentence with the facing Italian translation of
-Maurizio Virdis, from the PDF with text of the Ilisso edition (Bibliotheca sarda 88, Nuoro, 2003)
-that the Regione Sardegna published on SardegnaCultura.
+"""The Condaghe di Santa Maria di Bonarcado (registers of the Camaldolese abbey of Bonarcado, 12th-13th
+century, old Sardinian of Arborea), each sentence with the facing Italian translation of Maurizio
+Virdis, from the PDF with text of the Ilisso edition (Bibliotheca sarda 88, Nuoro, 2003) that the
+Regione Sardegna published on SardegnaCultura.
 
     python fetch/condaghe_bonarcado.py <data> [--download]
 
-The edition prints the text on the left page and the translation on the right page, and numbers
-the sentences of each register entry on both sides ("(1)Ego priore Benedictu de Bonorcanto fatio
+The edition prints the text on the left page and the translation on the right page, and numbers the
+sentences of each register entry on both sides ("(1)Ego priore Benedictu de Bonorcanto fatio
 recordacionem ..." / "(1)Io priore Benedetto de Bonarcado faccio memoria ..."), so the pairs follow
-the numbering (entries where one side lost a number are left out): the two halves of each PDF page are read apart, the entries are counted where the
-numbering starts again from (1), and a sentence is paired with the Italian of the same entry and
-number. Folio marks ("|| [c. 9v]"), the margin letters of the first entry and the translator's
-glosses in square brackets are removed; sentences in Latin (the first entry, entry 17 and the
-Latin formulas inside others) are dropped. Old Sardinian, not the modern language: clean=0, group
-= condaghe-<entry>.
+the numbering (entries where one side lost a number are left out): the two halves of each PDF page
+are read apart, the entries are counted where the numbering starts again from (1), and a sentence is
+paired with the Italian of the same entry and number. Folio marks ("|| [c. 9v]"), the margin letters
+of the first entry and the translator's glosses in square brackets are removed; sentences in Latin
+(the first entry, entry 17 and the Latin formulas inside others) are dropped. Old Sardinian, not the
+modern language: clean=0, group = condaghe-<entry>.
 """
 import gzip, os, re, subprocess, sys, tempfile, urllib.request
 

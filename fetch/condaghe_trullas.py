@@ -7,12 +7,12 @@ SardegnaCultura.
     python fetch/condaghe_trullas.py <data> [--download]
 
 The edition prints the text on the left page and the translation on the right, entry facing entry,
-each opened by its number and a short title ("61 De balle Gitilesu" / "61 Balle de Gitilesu").
-The two halves of each PDF page are read apart, the entries are matched by number, and within an
-entry the text and the translation are aligned by clauses with the length-based aligner of
-_align.py, merged into chunks that end a sentence on both sides. Folio marks ("/16r/"), the
-editor's angle brackets and note calls are removed, the numerals between dots (".ii.") are
-written between raised dots ("·ii·") so that the aligner does not split there, the square brackets of the translator's
+each opened by its number and a short title ("61 De balle Gitilesu" / "61 Balle de Gitilesu"). The
+two halves of each PDF page are read apart, the entries are matched by number, and within an entry
+the text and the translation are aligned by clauses with the length-based aligner of _align.py,
+merged into chunks that end a sentence on both sides. Folio marks ("/16r/"), the editor's angle
+brackets and note calls are removed, the numerals between dots (".ii.") are written between raised
+dots ("·ii·") so that the aligner does not split there, the square brackets of the translator's
 additions are kept as plain text; entries with a lacuna ("…") or in Latin are left out. Old
 Sardinian, not the modern language: clean=0, group = trullas-<entry>.
 """
