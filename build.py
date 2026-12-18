@@ -11,6 +11,7 @@ and clean pairs without one top up validation to 10% of the sentences (at most 5
 with a side in FLORES+ dev or devtest, or nearly so, are dropped.
 """
 import argparse
+import hashlib
 import csv
 import json
 import random
@@ -68,6 +69,10 @@ def main():
     ap.add_argument("--out", type=Path, default=Path("corpus"))
     ap.add_argument("--valid", type=int, default=500)
     ap.add_argument("--test", type=int, default=1000)
+    ap.add_argument("--split-by-ref", action="store_true",
+                    help="draw validation and test by the pivot sentence (an MD5 of its normalised text, so the same "
+                         "Italian sentence falls in the same split in every variety) and drop training pairs whose "
+                         "pivot sentence is held out; off by default, because it changes the test sets")
     a = ap.parse_args()
 
     seen, pairs = set(), []
@@ -104,13 +109,18 @@ def main():
             gsize.setdefault(p.group, set()).add(p.text)
     whole = {g for g, t in gsize.items() if len(t) <= max(nv // 2, 1)} if len(gsize) >= 20 else set()
     unit = lambda p: "g:" + p.group if p.group in whole else "t:" + p.text
+    if a.split_by_ref:
+        unit = lambda p: "r:" + norm(p.ref)
     size = {}
     for p in free:
         if p.clean:
             size.setdefault(unit(p), set()).add(p.text)
     size = {u: len(t) for u, t in size.items()}
     units = sorted(size)
-    random.Random(13).shuffle(units)
+    if a.split_by_ref:
+        units.sort(key=lambda u: hashlib.md5(u.encode("utf-8")).hexdigest())
+    else:
+        random.Random(13).shuffle(units)
     held, got = {}, 0
     for u in units:
         if got >= nv + nt:
@@ -123,6 +133,11 @@ def main():
     near = Near(p.text for p in pairs if p.split != "train")   # case and punctuation ignored, as for FLORES+
     n = len(pairs)
     pairs = [p for p in pairs if p.split != "train" or p.text not in near]
+    if a.split_by_ref:   # the pivot side too: a held-out Italian sentence must not be a training target
+        refs = {norm(p.ref) for p in pairs if p.split != "train"}
+        m = len(pairs)
+        pairs = [p for p in pairs if p.split != "train" or norm(p.ref) not in refs]
+        print(f"{a.lang}: {m - len(pairs)} training pairs dropped, their pivot sentence is held out")
     print(f"{a.lang}: {n - len(pairs)} training pairs dropped, equal or nearly equal to validation or test")
 
     out = a.out / a.lang
