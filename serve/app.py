@@ -18,6 +18,7 @@ from pydantic import BaseModel
 from transformers import AutoTokenizer
 
 from varieties import VARIETIES
+import langid
 
 APOSTROPHES = str.maketrans({"’": "'", "‘": "'", "‛": "'", "ʼ": "'"})
 
@@ -148,3 +149,19 @@ def suggest(r: Suggestion):
                                  headers={"Authorization": f"Bearer {_token()}", "Content-Type": "application/json"})
     urllib.request.urlopen(req, timeout=10).read()
     return {"ok": True}
+
+
+LID = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "langid.json"), encoding="utf-8"))
+
+
+class Text(BaseModel):
+    text: str
+
+
+@app.post("/detect")
+def detect(r: Text):
+    """The language of a text, when the model is sure of it (else null), and the three most likely."""
+    t = unicodedata.normalize("NFKC", r.text).translate(APOSTROPHES).strip()[:MAX_CHARS]
+    if len(t.split()) < 3:
+        return {"lang": None, "top": []}
+    return {"lang": langid.sure(LID, t), "top": [l for l in langid.guess(LID, t) if l in LANG]}

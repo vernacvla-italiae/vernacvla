@@ -6,6 +6,7 @@ Cloud Run, on the CPU and scaled to zero, for the translator of the site:
 
 ```bash
 cp -r <ct2-int8> serve/model && cp vernacvla/varieties.py serve/
+python serve/langid.py build <data> serve/langid.json   # the guess of the language of a text (POST /detect)
 gcloud builds submit serve --tag europe-west1-docker.pkg.dev/<project>/tradutturi/api:<tag>
 gcloud run deploy tradutturi --image europe-west1-docker.pkg.dev/<project>/tradutturi/api:<tag> \
   --region europe-west1 --execution-environment gen2 --cpu 4 --memory 8Gi \
