@@ -3,13 +3,15 @@ Neapolitan by a native speaker (R. Basile), each with the English sentence of th
 
     python fetch/ud_nap_rb.py <data> [--download]
 
---download fetches nap_rb-ud-test.conllu (branch dev) into raw/. Hand translations: clean=1.
+--download fetches nap_rb-ud-test.conllu (branch dev) into raw/. The breves of the reduced vowels
+(ă, ĕ, ŏ, a spelling of this treebank only) are dropped. clean=0, as everywhere.
 """
 import gzip, re, sys, pathlib, urllib.request
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from _tsvout import data_dir, write
 
 UA = {"User-Agent": "VernacvlaItaliae/0.1 (https://github.com/vernacvla-italiae/vernacvla)"}
+BREVE = str.maketrans("ăĕĭŏŭĂĔĬŎŬ", "aeiouAEIOU")
 URL = "https://raw.githubusercontent.com/UniversalDependencies/UD_Neapolitan-RB/dev/nap_rb-ud-test.conllu"
 
 
@@ -20,7 +22,7 @@ def rows(raw):
         if m and m.group(1) == "text":
             text = m.group(2)
         elif m and text:
-            yield "nap", text, "en", m.group(2), "", 1, "ud-nap-rb"
+            yield "nap", text.translate(BREVE), "en", m.group(2), "", 0, "ud-nap-rb"
             text = None
 
 

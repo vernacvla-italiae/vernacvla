@@ -119,7 +119,9 @@ NOTE = re.compile(r"\s?(?<![\w(])[\dlI']?\d?\)|(?<=\w)\d\)")      # footnote cal
 JUNK = re.compile(r"[*^|<>{}•£$#%~_=\\]|\d{2}")
 SPACED = re.compile(r"(?:\b\w\b ){4}")                       # letter-spaced titles
 PAGEREF = re.compile(r"\bp\.\s*\d|\bp\.$")
-ITA = set("il lo gli della dello delle che non era sono aveva hanno perchè questo questa".split())
+ITA = set("il lo gli della dello delle che non era sono aveva hanno perchè questo questa per con nel alla "
+          "più quando trovato".split())
+SRD = set("su sa sos sas is ddu dd ddi kk ki ji jristu ssu ssa kun ddoi bbi est fud vud".split())
 
 
 def tidy(t):
@@ -133,8 +135,10 @@ def rows():
         for x, y in align_chunks(a, b):
             x, y = tidy(x), tidy(y)
             ws = re.findall(r"\w+", x.lower())
+            wi = re.findall(r"\w+", y.lower())
             if (JUNK.search(x) or JUNK.search(y) or SPACED.search(x) or SPACED.search(y) or PAGEREF.search(x + " " + y)
-                    or "Narrat" in x + y) or not ws or sum(w in ITA for w in ws) > max(1, len(ws) // 10):
+                    or "Narrat" in x + y or not ws or sum(w in ITA for w in ws) > max(1, len(ws) // 10)
+                    or sum(w in SRD for w in wi) > max(1, len(wi) // 10)):
                 continue                                         # OCR debris, or Italian run into the left column
             yield "srd", x, "it", y, "", 0, f"bottiglioni-p{p}"
 

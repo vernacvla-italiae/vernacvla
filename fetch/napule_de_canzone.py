@@ -78,7 +78,7 @@ def stanzas(h):
 
 
 def clean(s):
-    return s.strip(" -–—")
+    return re.sub(r"(?<=\w)\*+|\s*\*+$", "", s).strip(" -–—")   # "Posillipo*" points to a note
 
 
 def rows(raw):
