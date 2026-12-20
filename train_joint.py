@@ -27,6 +27,7 @@ import random
 from pathlib import Path
 
 from build import Near, capital, clean
+from vernacvla.varieties import NEW
 from vernacvla.nllb import (ATTN, ATTN_FFN, LANG, DEFAULT_MODEL, attach_lora, average_adapters, build_dataset, chrfpp,
                             finetune, load_base, score, translate, translate_mbr)
 
@@ -88,12 +89,18 @@ def main():
     ap.add_argument("--lora-ffn", action="store_true", help="LoRA on the feed-forward layers too")
     ap.add_argument("--bt", type=Path, help="folder of back-translations, <lang>.tsv from backtranslate.py")
     ap.add_argument("--replay", type=Path, help="folder of translations by the base model, <lang>.tsv from replay.py")
+    ap.add_argument("--replay-min", type=int, default=0,
+                    help="replay pairs per direction at least this many (a variety with no real pairs, such as oci)")
     ap.add_argument("--replay-frac", type=float, default=0.15,
                     help="replay pairs per direction, as a fraction of the real pairs of that variety and pivot")
     ap.add_argument("--dev", type=int, metavar="N",
                     help="keep the checkpoint with the lowest loss on N validation pairs per direction")
     ap.add_argument("--seed", type=int, default=13, help="sampling and data order (repeat a run to measure noise)")
     ap.add_argument("--freeze-new-tokens", action="store_true", help="keep the added language tokens equal to their seed")
+    ap.add_argument("--train-native", action="store_true",
+                    help="train the language tokens NLLB-200 already has for the varieties (scn, lij, lmo, ...) too")
+    ap.add_argument("--langid", type=Path,
+                    help="langid.json of serve/langid.py: each score gets the share of translations guessed in another language")
     ap.add_argument("--no-pivot", action="store_true",
                     help="score FLORES only from and into it/en: no variety->variety scores, no samples")
     ap.add_argument("--eval-cap", type=int,
@@ -139,7 +146,7 @@ def main():
             for s, t in sorted({(r["src_lang"], r["tgt_lang"]) for r in rp}):
                 pv = t if s == l else s
                 rows = [r for r in rp if (r["src_lang"], r["tgt_lang"]) == (s, t)]
-                rows = rng.sample(rows, min(round(a.replay_frac * count.get(f"{l}-{pv}", 0)), len(rows)))
+                rows = rng.sample(rows, min(max(round(a.replay_frac * count.get(f"{l}-{pv}", 0)), a.replay_min), len(rows)))
                 directions.append(([r["src"] for r in rows], [r["tgt"] for r in rows], s, t))
                 count[f"replay {s}-{t}"] = len(rows)
     seed = {l: oldi(a.data, l) for l in a.langs}
@@ -181,6 +188,14 @@ def main():
         if plus:
             plus_ref = {"it": jsonl("ita_Latn"), "en": jsonl("eng_Latn")}
 
+    lid = None
+    if a.langid:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("langid", Path(__file__).parent / "serve" / "langid.py")
+        langid = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(langid)
+        lid = json.load(open(a.langid, encoding="utf-8"))
+
     def put(k, hyp, ref, n):
         # the translations are kept too, so that the scores can be recomputed per source (e.g. on an official test set)
         hdir = out / "hyp"
@@ -188,8 +203,13 @@ def main():
         (hdir / (k.replace(" ", "_").replace(">", "") + ".txt")).write_text("\n".join(h.replace("\n", " ") for h in hyp) + "\n", encoding="utf-8")
         bleu, chrf = score(hyp, ref)
         results[k] = {"n": n, "bleu": bleu, "chrf": chrf, "chrf++": chrfpp(hyp, ref)}
+        if lid:
+            # off target: the translations that the language guesser is sure are in another language
+            t = {"lld_gard": "lld_gherd", "lld_badia": "lld"}.get(k.split("->")[-1], k.split("->")[-1])
+            sure = [langid.sure(lid, h) for h in hyp if len(h.split()) >= 3]
+            results[k]["off"] = round(sum(g is not None and g != t for g in sure) / max(len(sure), 1), 3)
         path.write_text(json.dumps(results, indent=1))
-        print(f"{k}  n={n}  BLEU={bleu}  chrF={chrf}  chrF++={results[k]['chrf++']}")
+        print(f"{k}  n={n}  BLEU={bleu}  chrF={chrf}  chrF++={results[k]['chrf++']}" + (f"  off={results[k]['off']}" if lid else ""))
 
     def tr(model, tok, x, s, t):
         if a.mbr:
@@ -254,8 +274,9 @@ def main():
     model, tok = load_base(a.model)
     if a.zero_shot:
         evaluate(model, tok, "zero-shot")
+    native = [LANG[l] for l in a.langs if a.train_native and l not in ("it", "en") and LANG[l] not in NEW]
     ft = attach_lora(model, r=a.lora_r, alpha=2 * a.lora_r, targets=ATTN_FFN if a.lora_ffn else ATTN,
-                     tok=None if a.freeze_new_tokens else tok)
+                     tok=None if a.freeze_new_tokens else tok, native=native)
     dev = None
     if a.dev:
         pairs = []

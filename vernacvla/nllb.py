@@ -86,11 +86,14 @@ ATTN_FFN = ATTN + ("fc1", "fc2")
 
 
 def attach_lora(model, r: int = 32, alpha: int = 64, dropout: float = 0.05,
-                targets=ATTN, adapter: str | None = None, tok=None):
+                targets=ATTN, adapter: str | None = None, tok=None, native=()):
     """Wrap with a LoRA adapter (on the attention projections by default; ATTN_FFN adds the
     feed-forward layers), or reopen a saved `adapter` for further training. The adapter
     parameters are kept in fp32. With `tok`, the embeddings of the language tokens added by
-    add_languages are trained too: frozen, each would stay equal to its seed language."""
+    add_languages are trained too: frozen, each would stay equal to its seed language. `native` adds
+    language tokens NLLB-200 already has (e.g. scn_Latn): in the joint run of December 2026 the new
+    Corsican token, trained, came close to the frozen Sicilian one, and Sicilian output drifted into
+    Corsican for 45% of the FLORES sentences."""
     from peft import LoraConfig, PeftModel, get_peft_model
     if adapter:
         ft = PeftModel.from_pretrained(model, adapter, is_trainable=True)
@@ -98,7 +101,7 @@ def attach_lora(model, r: int = 32, alpha: int = 64, dropout: float = 0.05,
         ft = get_peft_model(model, LoraConfig(
             r=r, lora_alpha=alpha, lora_dropout=dropout, bias="none",
             target_modules=list(targets), task_type="SEQ_2_SEQ_LM",
-            trainable_token_indices=tok.convert_tokens_to_ids(list(NEW)) if tok else None))
+            trainable_token_indices=tok.convert_tokens_to_ids(list(NEW) + list(native)) if tok else None))
     for p in ft.parameters():
         if p.requires_grad:
             p.data = p.data.float()
