@@ -2,7 +2,12 @@
 export.py (NLLB-200 3.3B with the joint adapter merged, int8 weights), baked into the image in
 MODEL_DIR, answers POST /translate {text, src, tgt} with the codes of vernacvla/varieties.py, and
 GET /languages with the codes and names it accepts."""
+import datetime
+import json
 import os
+import urllib.parse
+import urllib.request
+import uuid
 import re
 import unicodedata
 
@@ -39,6 +44,19 @@ app = FastAPI(title="Vernacvla Italiæ")
 app.add_middleware(CORSMiddleware, allow_methods=["POST", "GET"], allow_headers=["*"],
                    allow_origins=["https://dmeoli.github.io", "https://vernacvla-italiae.github.io",
                                   "http://localhost:8771"])
+
+
+# the corrections proposed by readers, one JSON object each, in a private bucket of the project: the text,
+# the two languages, the translation of the model and the proposed one, and nothing about the reader
+BUCKET = os.environ.get("SUGGESTIONS", "bots-500321-vernacvla-suggestions")
+
+
+class Suggestion(BaseModel):
+    text: str
+    src: str
+    tgt: str
+    model: str
+    correction: str
 
 
 class Req(BaseModel):
@@ -98,3 +116,27 @@ def translate(r: Req):
     out = iter(tokenizer.decode(tokenizer.convert_tokens_to_ids(x.hypotheses[0][1:]), skip_special_tokens=True)
                for x in res)
     return {"translation": "\n".join(" ".join(next(out) for _ in line) for line in lines)}
+
+
+def _token():
+    req = urllib.request.Request("http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token",
+                                 headers={"Metadata-Flavor": "Google"})
+    return json.load(urllib.request.urlopen(req, timeout=5))["access_token"]
+
+
+@app.post("/suggest")
+def suggest(r: Suggestion):
+    if r.src not in LANG or r.tgt not in LANG:
+        raise HTTPException(400, "unknown language")
+    fields = [r.text, r.model, r.correction]
+    if not r.correction.strip() or r.correction.strip() == r.model.strip() or any(len(f) > MAX_CHARS for f in fields):
+        raise HTTPException(400, "empty, unchanged or too long")
+    now = datetime.datetime.now(datetime.timezone.utc)
+    body = json.dumps({"time": now.isoformat(timespec="seconds"), "src": r.src, "tgt": r.tgt, "text": r.text,
+                       "model": r.model, "correction": r.correction}, ensure_ascii=False).encode("utf-8")
+    name = f"{now:%Y/%m}/{now:%d%H%M%S}-{uuid.uuid4().hex[:8]}.json"
+    url = f"https://storage.googleapis.com/upload/storage/v1/b/{BUCKET}/o?uploadType=media&name={urllib.parse.quote(name, safe='')}"
+    req = urllib.request.Request(url, data=body, method="POST",
+                                 headers={"Authorization": f"Bearer {_token()}", "Content-Type": "application/json"})
+    urllib.request.urlopen(req, timeout=10).read()
+    return {"ok": True}
