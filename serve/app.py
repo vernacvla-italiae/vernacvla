@@ -3,6 +3,7 @@ export.py (NLLB-200 3.3B with the joint adapter merged, int8 weights), baked int
 MODEL_DIR, answers POST /translate {text, src, tgt} with the codes of vernacvla/varieties.py, and
 GET /languages with the codes and names it accepts."""
 import os
+import re
 import unicodedata
 
 import ctranslate2
@@ -29,8 +30,9 @@ LANG = {k: v[1] for k, v in VARIETIES.items() if k not in ("es", "fr", "de") and
 # Corsican for about 45% of the FLORES sentences asked in Sicilian; without these words, 6% (chrF++ en->scn
 # 38.2 -> 43.0, it->scn 35.4 -> 39.4 on the devtest)
 NOT_SICILIAN = ["hè", "hà", "ùn", "chì", "micca", "nantu", "avà", "u", "à", "sò", "anu", "eranu", "duttore", "ancu",
-                "induve", "quandu", "ellu", "ella", "elli", "ch'ellu", "issu", "isse", "aghju"]
-SUPPRESS = {"scn": [tokenizer.tokenize(" " + v) for w in NOT_SICILIAN for v in (w, w.capitalize())]
+                "induve", "quandu", "ellu", "ella", "elli", "ch'ellu", "issu", "isse", "aghju", "duie", "trà", "inglese"]
+SUPPRESS = {"scn": [tokenizer.tokenize(sp + v) for w in NOT_SICILIAN for v in (w, w.capitalize()) for sp in (" ", "")]
+                   + [tokenizer.tokenize(" " + x) for x in ("di e", "di a", "di u", "di i")]
                    + [[p] for p in tokenizer.get_vocab() if p.lstrip("▁")[:3] in ("ghj", "chj", "Ghj", "Chj")]}
 
 app = FastAPI(title="Vernacvla Italiæ")
@@ -55,18 +57,44 @@ def languages():
     return {k: VARIETIES[k][0] for k in LANG}
 
 
+# a sentence ends at . ! ? or … followed by a space and a capital, a quote or a bracket; the model was
+# trained on sentences, and on a whole paragraph it drops clauses and drifts into a neighbouring variety
+SENTENCE = re.compile(r"(?<=[.!?…])[\"»”)]*\s+(?=[\"«“(¿¡]?[A-ZÀ-ÖØ-Þ0-9])")
+# abbreviations and initials after which a full stop does not end the sentence
+ABBREV = re.compile(r"(?:\b(?:dott|dr|sig|sigg|prof|ing|avv|on|st|mr|mrs|ms|sr|jr|ecc|etc|vol|cap|pag|n|nr|art|fig)|\b[A-Z])\.$", re.I)
+MAX_CHARS = 5000
+
+
+def sentences(text):
+    """The text as (line, sentences of the line), the empty lines kept so that paragraphs stay apart."""
+    out = []
+    for line in text.split("\n"):
+        parts = []
+        for s in SENTENCE.split(line.strip()):
+            if parts and ABBREV.search(parts[-1]):
+                parts[-1] += " " + s
+            elif s.strip():
+                parts.append(s)
+        out.append(parts)
+    return out
+
+
 @app.post("/translate")
 def translate(r: Req):
     if r.src not in LANG or r.tgt not in LANG or r.src == r.tgt:
         raise HTTPException(400, f"src and tgt must be two of {list(LANG)}")
     # the normalisation of the training data (NFKC, straight apostrophes): a typographic apostrophe,
     # the default of iOS and macOS keyboards, would otherwise become <unk>
-    text = unicodedata.normalize("NFKC", r.text).translate(APOSTROPHES).strip()[:1000]
+    text = unicodedata.normalize("NFKC", r.text).translate(APOSTROPHES).strip()[:MAX_CHARS]
     if not text:
         return {"translation": ""}
+    lines = sentences(text)
+    flat = [s for line in lines for s in line]
     tokenizer.src_lang = LANG[r.src]
-    toks = tokenizer.convert_ids_to_tokens(tokenizer.encode(text))
-    res = translator.translate_batch([toks], target_prefix=[[LANG[r.tgt]]], beam_size=BEAM,
-                                     max_decoding_length=256, suppress_sequences=SUPPRESS.get(r.tgt))
-    out = res[0].hypotheses[0][1:]
-    return {"translation": tokenizer.decode(tokenizer.convert_tokens_to_ids(out), skip_special_tokens=True)}
+    toks = [tokenizer.convert_ids_to_tokens(tokenizer.encode(s)) for s in flat]
+    res = translator.translate_batch(toks, target_prefix=[[LANG[r.tgt]]] * len(toks), beam_size=BEAM,
+                                     max_decoding_length=256, max_batch_size=16,
+                                     suppress_sequences=SUPPRESS.get(r.tgt))
+    out = iter(tokenizer.decode(tokenizer.convert_tokens_to_ids(x.hypotheses[0][1:]), skip_special_tokens=True)
+               for x in res)
+    return {"translation": "\n".join(" ".join(next(out) for _ in line) for line in lines)}
