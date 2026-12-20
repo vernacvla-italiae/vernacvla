@@ -25,6 +25,14 @@ tokenizer = AutoTokenizer.from_pretrained(MODEL_DIR)
 # does not have it); Spanish is there only to score Sardinian
 LANG = {k: v[1] for k, v in VARIETIES.items() if k not in ("es", "fr", "de") and v[1] in tokenizer.get_vocab()}
 
+# Words that only Corsican writes, kept out of the Sicilian output: the joint model of December 2026 writes
+# Corsican for about 45% of the FLORES sentences asked in Sicilian; without these words, 6% (chrF++ en->scn
+# 38.2 -> 43.0, it->scn 35.4 -> 39.4 on the devtest)
+NOT_SICILIAN = ["hè", "hà", "ùn", "chì", "micca", "nantu", "avà", "u", "à", "sò", "anu", "eranu", "duttore", "ancu",
+                "induve", "quandu", "ellu", "ella", "elli", "ch'ellu", "issu", "isse", "aghju"]
+SUPPRESS = {"scn": [tokenizer.tokenize(" " + v) for w in NOT_SICILIAN for v in (w, w.capitalize())]
+                   + [[p] for p in tokenizer.get_vocab() if p.lstrip("▁")[:3] in ("ghj", "chj", "Ghj", "Chj")]}
+
 app = FastAPI(title="Vernacvla Italiæ")
 app.add_middleware(CORSMiddleware, allow_methods=["POST", "GET"], allow_headers=["*"],
                    allow_origins=["https://dmeoli.github.io", "https://vernacvla-italiae.github.io",
@@ -59,6 +67,6 @@ def translate(r: Req):
     tokenizer.src_lang = LANG[r.src]
     toks = tokenizer.convert_ids_to_tokens(tokenizer.encode(text))
     res = translator.translate_batch([toks], target_prefix=[[LANG[r.tgt]]], beam_size=BEAM,
-                                     max_decoding_length=256)
+                                     max_decoding_length=256, suppress_sequences=SUPPRESS.get(r.tgt))
     out = res[0].hypotheses[0][1:]
     return {"translation": tokenizer.decode(tokenizer.convert_tokens_to_ids(out), skip_special_tokens=True)}
