@@ -110,12 +110,20 @@ def translate(r: Req):
     flat = [s for line in lines for s in line]
     tokenizer.src_lang = LANG[r.src]
     toks = [tokenizer.convert_ids_to_tokens(tokenizer.encode(s)) for s in flat]
+    # one sentence: the next best translations of the beam too, as alternatives
+    alts = 3 if len(flat) == 1 else 1
     res = translator.translate_batch(toks, target_prefix=[[LANG[r.tgt]]] * len(toks), beam_size=BEAM,
-                                     max_decoding_length=256, max_batch_size=16,
+                                     max_decoding_length=256, max_batch_size=16, num_hypotheses=alts,
                                      suppress_sequences=SUPPRESS.get(r.tgt))
-    out = iter(tokenizer.decode(tokenizer.convert_tokens_to_ids(x.hypotheses[0][1:]), skip_special_tokens=True)
-               for x in res)
-    return {"translation": "\n".join(" ".join(next(out) for _ in line) for line in lines)}
+    dec = lambda h: tokenizer.decode(tokenizer.convert_tokens_to_ids(h[1:]), skip_special_tokens=True)
+    out = iter(dec(x.hypotheses[0]) for x in res)
+    translation = "\n".join(" ".join(next(out) for _ in line) for line in lines)
+    others = []
+    for h in (res[0].hypotheses[1:] if alts > 1 else []):
+        t = dec(h)
+        if t.strip() and t != translation and t not in others:
+            others.append(t)
+    return {"translation": translation, "alternatives": others}
 
 
 def _token():
