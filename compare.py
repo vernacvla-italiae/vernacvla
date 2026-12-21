@@ -34,14 +34,15 @@ PUBLISHED = {
     ("flores", "scn->en"): [(62.8, "NLLB-200 54B")],
     ("flores", "it->scn"): [(41.5, "NLLB-200 54B")],
     ("flores", "scn->it"): [(50.5, "NLLB-200 54B")],
-    ("flores", "en->oci"): [(58.8, "NLLB-200 54B"), (61.0, "NLLB-200 3.3B (official metrics)")],
+    ("flores", "en->oci"): [(58.8, "NLLB-200 54B"), (61.0, "NLLB-200 3.3B (official metrics)"), (61.5, "OPUS-MT eng-itc transformer-big 2024 (OPUS-MT leaderboard)")],
     ("flores", "oci->en"): [(75.9, "NLLB-200 54B"), (76.1, "NLLB-200 3.3B (official metrics)")],
     ("flores", "it->oci"): [(49.0, "NLLB-200 54B")],
     ("flores", "oci->it"): [(54.1, "NLLB-200 54B")],
-    ("flores+", "it->lmo_east"): [(60.2, "PacìMT ByT5-D (Signoroni and Rychlý 2026)")],
+    ("flores+", "it->lmo_east"): [(60.2, "PacìMT ByT5-D (Signoroni and Rychlý 2026)"), (65.0, "Kimi K3.1 Pro, few-shot from FLORES+ dev (same paper)")],
     ("flores+", "lmo_east->it"): [(75.6, "PacìMT ByT5-D")],
     ("flores+", "en->lmo_east"): [(37.7, "PacìMT NLLB-600M-D")],
-    ("flores+", "lmo_east->en"): [(50.0, "PacìMT NLLB-600M-D")],
+    ("flores+", "lmo_east->en"): [(50.0, "PacìMT NLLB-600M-D"), (50.3, "EuroLLM-22B-Instruct (WMT 2026, split not stated)")],
+    ("flores+", "en->lld_badia"): [(55.2, "LiLa, NLLB-200 1.3B full fine-tuning (WMT 2026, split not stated)")],
 }
 
 
