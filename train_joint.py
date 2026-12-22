@@ -10,7 +10,8 @@ whose sentences are aligned across languages; a pair is left out when either sid
 validation or test set of its variety. A variety with no direct pairs (Ladin) is translated
 into the others zero-shot.
 
-Scores: each variety with its pivots on its own test set; on the FLORES-200 devtest, for the
+Scores: each variety with its pivots on its own test set (and, with --mt-en, with the English that
+pivot_en.py wrote for the varieties paired with Italian only, as "test-mt"); on the FLORES-200 devtest, for the
 varieties NLLB-200 covers, every pair of languages, and every pair of varieties both directly
 and through Italian (two steps of the same model). Directions without a reference (Ladin with
 the other varieties) are written to samples.tsv, 50 sentences each, for a reader to judge.
@@ -89,6 +90,9 @@ def main():
     ap.add_argument("--lora-ffn", action="store_true", help="LoRA on the feed-forward layers too")
     ap.add_argument("--bt", type=Path, help="folder of back-translations, <lang>.tsv from backtranslate.py")
     ap.add_argument("--replay", type=Path, help="folder of translations by the base model, <lang>.tsv from replay.py")
+    ap.add_argument("--mt-en", type=Path,
+                    help="folder of pivot_en.py: English written by machine for the varieties paired with Italian only; "
+                         "its training rows top up the real English pairs to --cap, its test rows are scored as test-mt")
     ap.add_argument("--replay-min", type=int, default=0,
                     help="replay pairs per direction at least this many (a variety with no real pairs, such as oci)")
     ap.add_argument("--replay-frac", type=float, default=0.15,
@@ -139,6 +143,14 @@ def main():
                 rows = rng.sample(rows, min(a.cap, count.get(f"{l}-{pv}", 0), len(rows)))
                 directions.append(([r["ref"] for r in rows], [r[l] for r in rows], pv, l))
                 count[f"bt {pv}-{l}"] = len(rows)
+    # English by machine (pivot_en.py), both ways, only as many as the real English pairs lack to reach --cap
+    mt = {l: read(a.mt_en / f"{l}.tsv") for l in a.langs if a.mt_en and (a.mt_en / f"{l}.tsv").exists()}
+    for l, rows in mt.items():
+        rows = [r for r in rows if r["split"] == "train" and r[l] not in held[l]]
+        rows = rng.sample(rows, max(0, min(a.cap - count.get(f"{l}-en", 0), len(rows))))
+        x, y = [r[l] for r in rows], [r["ref"] for r in rows]
+        directions += [(x, y, l, "en"), (y, x, "en", l)]
+        count[f"mt {l}-en"] = len(rows)
     # replay: what the base model already translates, so that the adapter does not forget it
     for l in a.langs if a.replay else []:
         if (a.replay / f"{l}.tsv").exists():
@@ -227,6 +239,14 @@ def main():
                     k = f"{name} test {s}->{t}"
                     if k not in results:
                         put(k, tr(model, tok, src, s, t), ref, len(src))
+        # against English written by machine: kept apart from the scores on real references
+        for l, rows in mt.items():
+            rows = [r for r in rows if r["split"] == "test"]
+            x, y = [r[l] for r in rows], [r["ref"] for r in rows]
+            for s, t, src, ref in ((l, "en", x, y), ("en", l, y, x)):
+                k = f"{name} test-mt {s}->{t}"
+                if k not in results and rows:
+                    put(k, tr(model, tok, src, s, t), ref, len(src))
         for s, t in itertools.permutations(flores, 2):
             big = (s in ("it", "en")) + (t in ("it", "en"))
             if big == 2 or (big == 0 and a.no_pivot):
