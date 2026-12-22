@@ -330,7 +330,7 @@ TABLES = [
     ("siciliano/bronte-insieme", "bronte-insieme", NC),
     ("siciliano/dieli", "dieli", NC),
     ("sardo/apertium-srd-ita", "apertium-srd-ita", "GPL-3.0"),
-    ("napoletano/panlex", "panlex", "CC0"),
+    ("napoletano/panlex", "panlex", "CC BY-NC-SA 4.0"),
     ("napoletano/volpe-vocabolario", "volpe-vocabolario", "public domain"),
     ("sardo/spano-cantica", "spano-cantica", "public domain"),
     ("sardo/turtas-vangelios", "turtas-vangelios", NC),
