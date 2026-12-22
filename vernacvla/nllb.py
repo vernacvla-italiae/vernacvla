@@ -146,12 +146,16 @@ def finetune(ft, tok, dataset, out_dir: str, epochs: int = 2, lr: float = 2e-4,
     import accelerate, transformers
     print(f"torch {torch.__version__}, transformers {transformers.__version__}, accelerate {accelerate.__version__}")
     trainer_dir = f"{out_dir}-trainer"
+    # transformers 5 replaced group_by_length=True with train_sampling_strategy="group_by_length"
+    fields = Seq2SeqTrainingArguments.__dataclass_fields__
+    group = ({"train_sampling_strategy": "group_by_length"} if "train_sampling_strategy" in fields
+             else {"group_by_length": True})
     args = Seq2SeqTrainingArguments(
         output_dir=trainer_dir, num_train_epochs=epochs, max_steps=max_steps,
         per_device_train_batch_size=batch_size, gradient_accumulation_steps=grad_accum,
         gradient_checkpointing=True, gradient_checkpointing_kwargs={"use_reentrant": False},
         learning_rate=lr, seed=seed, fp16=torch.cuda.is_available(), logging_steps=100,
-        group_by_length=True,   # batches of similar lengths: far less padding, more steps per hour
+        **group,   # batches of similar lengths: far less padding, more steps per hour
         save_strategy=save, save_steps=save_steps,
         save_total_limit=keep if save == "steps" else None, report_to=[],
         **(dict(eval_strategy=save, eval_steps=save_steps, per_device_eval_batch_size=batch_size,
