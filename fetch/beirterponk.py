@@ -136,8 +136,7 @@ def pairs():
             continue
         x = re.sub(r'<a\s[^>]*?href="[^"]*"[^>]*>|</a>', "", e["xml"])
         head = re.sub(r"\\(.)", r"\1", e["head"])
-        lemma = re.search(r"<FORMA_FOR_SEARCHING_LE>(.*?)</FORMA_FOR_SEARCHING_LE>", x, flags=re.S)
-        lemma = text(lemma.group(1)) if lemma else head
+        lemma = head                     # FORMA_FOR_SEARCHING_LE has the accents stripped ("galecka")
         for block in re.findall(r"<FRASEOLOGIA\b[^>]*>(.*?)</FRASEOLOGIA>", x, flags=re.S):
             mhn = re.search(r"<FORMA_FR\b[^>]*>(.*?)</FORMA_FR>", block, flags=re.S)
             if mhn:
@@ -147,7 +146,7 @@ def pairs():
         x = re.sub(r"<FRASEOLOGI[AE]\b.*?</FRASEOLOGI[AE]>", "", x, flags=re.S)
         for sense in re.findall(r"<SENSO\b[^>]*>(.*?)</SENSO>", x, flags=re.S):
             for lang, d in re.findall(r'<DESCRIZIONE_SE\b[^>]*LANG_ID="(\d+)"[^>]*>(.*?)</DESCRIZIONE_SE>', sense, flags=re.S):
-                d = text(d)
+                d = text(d).rstrip(" ?")
                 if lang in PIVOT and d and not re.search(r"[()\[\]=]|\bv\.", d):
                     yield ["mhn", lemma, PIVOT[lang], d, "", "0", head]
 
