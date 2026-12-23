@@ -3,7 +3,8 @@
 # Vernacvla Italiæ: translation for the regional languages and dialects of Italy
 
 The pipeline of [SicilianNMT](https://github.com/vernacvla-italiae/SicilianNMT) (NLLB-200 adapted with
-LoRA), extended to the other varieties of Italy for which parallel text exists.
+LoRA), extended to the other varieties of Italy for which parallel text exists. The translator
+is online at [vernacvla-italiae.github.io](https://vernacvla-italiae.github.io), with a page for each variety.
 
 `build.py` collects the parallel sources of one variety (`vernacvla/sources.py`, one reader per
 source, with its license; the scripts in `fetch/` download and convert the others into `pairs.tsv`
