@@ -2,16 +2,24 @@
 train_joint.py: chrF++ of NLLB-200 without and with the adapter on the test set of each variety,
 and of the adapter on FLORES-200 and FLORES+ devtest.
 
-    python serve/model_card.py <results.json> <out/README.md> [--repo <namespace/name>]
+    python serve/model_card.py <results.json> <out/README.md> [--repo <namespace/name>] [--langs <codes>] [--note <text>]
+
+--langs lists the varieties trained, so that those without a test set of their own are in the table too;
+--note is a paragraph on how the run ended or was scored, put before the scores.
 """
 import json, os, re, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from vernacvla.varieties import VARIETIES
 
-args = [a for a in sys.argv[1:] if not a.startswith("--")]
+def opt(name):
+    return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else None
+
+
+args = [a for i, a in enumerate(sys.argv[1:], 1) if not a.startswith("--") and not sys.argv[i - 1].startswith("--")]
 R = json.load(open(args[0]))
-REPO = sys.argv[sys.argv.index("--repo") + 1] if "--repo" in sys.argv else "vernacvla-italiae/nllb-200-3.3B-varieties-of-italy"
+REPO = opt("--repo") or "vernacvla-italiae/nllb-200-3.3B-varieties-of-italy"
+NOTE = opt("--note")
 NAME = {k: v[0] for k, v in VARIETIES.items()}
 
 
@@ -29,8 +37,13 @@ for k in R:
     if m:
         s, t = m.groups()
         rows.append((s, t, score(f"zero-shot test {s}->{t}"), score(k), R[k]["n"]))
-varieties = sorted({s if s not in ("it", "en") else t for s, t, *_ in rows}, key=lambda v: list(VARIETIES).index(v))
+trained = {s if s not in ("it", "en") else t for s, t, *_ in rows}
+trained |= {v for k in R if k.startswith("lora flores ") for v in k.split()[-1].split("->") if v not in ("it", "en")}
+trained |= {v for v in (opt("--langs") or "").replace(",", " ").split() if v in VARIETIES}
+varieties = sorted(trained, key=lambda v: list(VARIETIES).index(v))
 flores = [(k.split()[-1], R[k]["chrf++"]) for k in R if k.startswith("lora flores ") and "->it->" not in k]
+nf = min([R[k]["n"] for k in R if k.startswith("lora flores")] or [0])
+first = f"the first {nf} sentences of " if 0 < nf < 1012 else ""
 plus = [(k.split()[-1], R[k]["chrf++"]) for k in R if k.startswith("lora flores+ ")]
 
 out = [f"""---
@@ -73,17 +86,17 @@ out += [f"| {v} | {NAME[v]} | `{VARIETIES[v][1]}`{' (new)' if VARIETIES[v][2] el
 out.append("""
 ## Scores
 
-chrF++ on the test set of each variety (held out from the training data), NLLB-200 3.3B without the adapter and with it; n is the number of sentences.
+""" + (NOTE + "\n\n" if NOTE else "") + """chrF++ on the test set of each variety (held out from the training data), NLLB-200 3.3B without the adapter and with it; n is the number of sentences.
 
 | direction | NLLB-200 | this model | n |
 |---|---|---|---|
 """)
 out += [f"| {s}→{t} | {f(z)} | {f(o)} | {n} |\n" for s, t, z, o, n in rows]
 if flores:
-    out.append("\nchrF++ on FLORES-200 devtest, for the varieties it covers:\n\n| direction | chrF++ |\n|---|---|\n")
+    out.append(f"\nchrF++ on {first}FLORES-200 devtest, for the varieties it covers:\n\n| direction | chrF++ |\n|---|---|\n")
     out += [f"| {d.replace('->', '→')} | {c:.1f} |\n" for d, c in flores]
 if plus:
-    out.append("\nchrF++ on FLORES+ devtest (Ladin of Val Badia, eastern Lombard and others):\n\n| direction | chrF++ |\n|---|---|\n")
+    out.append(f"\nchrF++ on {first}FLORES+ devtest (Ladin of Val Badia, eastern Lombard and others):\n\n| direction | chrF++ |\n|---|---|\n")
     out += [f"| {d.replace('->', '→')} | {c:.1f} |\n" for d, c in plus]
 open(args[1], "w", encoding="utf-8").write("".join(out))
 print(args[1], len(rows), "test directions,", len(flores), "FLORES,", len(plus), "FLORES+")
