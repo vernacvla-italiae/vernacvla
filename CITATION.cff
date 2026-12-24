@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If Vernacvla is useful in a publication, please cite it as below."
+type: software
+title: "Vernacvla Italiæ: translation for the regional languages and dialects of Italy"
+abstract: >-
+  The pipeline of SicilianNMT extended to the other regional languages and
+  dialects of Italy: the collection of their parallel texts, one NLLB-200
+  model adapted with LoRA to all of them, its evaluation, and the server of
+  the translator of the site.
+authors:
+  - family-names: Meoli
+    given-names: Donato
+    orcid: "https://orcid.org/0009-0001-2500-2606"
+  - family-names: Wdowiak
+    given-names: Eryk
+    orcid: "https://orcid.org/0000-0003-4020-4094"
+license: Apache-2.0
+repository-code: "https://github.com/vernacvla-italiae/vernacvla"
+url: "https://vernacvla-italiae.github.io"

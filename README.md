@@ -53,3 +53,17 @@ A100).
 | Occitan of the Alpine valleys (oci_alp) | CoDET (ASIt atlas) | 756 |
 | Lucanian (luc) | CoDET (ASIt atlas) | 314 |
 | Molisan (mol) | CoDET (ASIt atlas) | 227 |
+
+## Citing
+
+If Vernacvla is useful in a publication, one can cite it as below (or by the
+"Cite this repository" of GitHub, which reads `CITATION.cff`)
+
+```bibtex
+@software{Vernacvla,
+  author = {Meoli, Donato and Wdowiak, Eryk},
+  title  = {{Vernacvla Italiæ}: translation for the regional languages and dialects of Italy},
+  url    = {https://github.com/vernacvla-italiae/vernacvla},
+  year   = {2026}
+}
+```
