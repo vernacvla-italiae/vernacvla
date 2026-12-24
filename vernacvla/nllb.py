@@ -191,6 +191,35 @@ def translate(model, tok, texts, src: str, tgt: str, bs: int = 8, max_len: int =
     return out
 
 
+
+def load_ct2(path: str, inter: int = 1, intra: int = 0):
+    """The CTranslate2 export of serve/export.py on the CPU, with int8 weights as the server runs it:
+    inter replicas of the model translate batches in parallel, intra threads each."""
+    import ctranslate2
+    from transformers import AutoTokenizer
+    return (ctranslate2.Translator(path, device="cpu", compute_type="int8", inter_threads=inter, intra_threads=intra),
+            AutoTokenizer.from_pretrained(path))
+
+
+def translate_ct2(translator, tok, texts, src: str, tgt: str, bs: int = 8, max_len: int = 256, beams: int = 5):
+    """translate() with a CTranslate2 model: the same truncation, beam and length limit, on batches of
+    sentences of similar length, all queued at once so that the replicas share them."""
+    tok.src_lang = LANG[src]
+    toks = [tok.convert_ids_to_tokens(tok(clean(t), truncation=True, max_length=max_len)["input_ids"]) for t in texts]
+    order = sorted(range(len(toks)), key=lambda i: len(toks[i]))
+    jobs = []
+    for i in range(0, len(order), bs):
+        idx = order[i:i+bs]
+        batch = [toks[j] for j in idx]
+        jobs.append((idx, translator.translate_batch(batch, target_prefix=[[LANG[tgt]]] * len(batch), beam_size=beams,
+                                                     max_decoding_length=min(2 * max_len, 2 * max(map(len, batch)) + 10),
+                                                     asynchronous=True)))
+    out = [""] * len(texts)
+    for idx, res in jobs:
+        for j, r in zip(idx, res):
+            out[j] = tok.decode(tok.convert_tokens_to_ids(r.result().hypotheses[0][1:]), skip_special_tokens=True)
+    return out
+
 def translate_mbr(model, tok, texts, src: str, tgt: str, n: int = 8, bs: int = 8, max_len: int = 256):
     """Minimum Bayes risk decoding: the n best of a beam of width n are the candidates, and the one
     with the highest mean chrF against the others is kept. bs is scaled down so that the

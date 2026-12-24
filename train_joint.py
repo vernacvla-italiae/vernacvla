@@ -30,7 +30,7 @@ from pathlib import Path
 from build import Near, capital, clean
 from vernacvla.varieties import NEW
 from vernacvla.nllb import (ATTN, ATTN_FFN, LANG, DEFAULT_MODEL, attach_lora, average_adapters, build_dataset, chrfpp,
-                            finetune, load_base, score, translate, translate_mbr)
+                            finetune, load_base, load_ct2, score, translate, translate_ct2, translate_mbr)
 
 SEED = {"it": "ita", "en": "eng"}
 
@@ -114,6 +114,10 @@ def main():
     ap.add_argument("--eval-only", metavar="NAME", help="score the adapter of --run under NAME, without training")
     ap.add_argument("--mbr", type=int, help="with --eval-only: MBR decoding over the N best of a beam of width N")
     ap.add_argument("--average", type=int, help="with --eval-only: average the last N checkpoints of the run")
+    ap.add_argument("--ct2", type=Path, help="with --eval-only: score instead the CTranslate2 export in this folder "
+                    "(serve/export.py), on the CPU with int8 weights, as the server translates")
+    ap.add_argument("--ct2-threads", type=int, nargs=2, default=(1, 0), metavar=("REPLICAS", "THREADS"),
+                    help="with --ct2: replicas of the model working in parallel, and threads for each")
     a = ap.parse_args()
     rng = random.Random(a.seed)
 
@@ -224,6 +228,8 @@ def main():
         print(f"{k}  n={n}  BLEU={bleu}  chrF={chrf}  chrF++={results[k]['chrf++']}" + (f"  off={results[k]['off']}" if lid else ""))
 
     def tr(model, tok, x, s, t):
+        if a.ct2:
+            return translate_ct2(model, tok, x, s, t, bs=a.eval_batch)
         if a.mbr:
             return translate_mbr(model, tok, x, s, t, n=a.mbr, bs=a.eval_batch)
         return translate(model, tok, x, s, t, bs=a.eval_batch)
@@ -288,7 +294,7 @@ def main():
         if a.average:
             ckpts = sorted((out / "adapter-trainer").glob("checkpoint-*"), key=lambda p: int(p.name.split("-")[1]))
             adapter = average_adapters([str(c) for c in ckpts[-a.average:]], str(out / f"adapter-avg{a.average}"))
-        model, tok = load_base(a.model, adapter=str(adapter))
+        model, tok = load_ct2(str(a.ct2), *a.ct2_threads) if a.ct2 else load_base(a.model, adapter=str(adapter))
         evaluate(model, tok, a.eval_only)
         return
     model, tok = load_base(a.model)
