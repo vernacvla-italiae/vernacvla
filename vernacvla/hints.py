@@ -45,7 +45,7 @@ WORD = re.compile(r"\w+(?:'\w+)*")
 
 @functools.lru_cache(maxsize=1 << 20)
 def key(w: str) -> str:
-    """A word up to case and accents, as the keys of dict/<lang>.json (scripts/dictionary.py of the site)."""
+    """A word up to case and accents, as the keys of dict/<lang>/<initial>.json (scripts/dictionary.py of the site)."""
     w = unicodedata.normalize("NFD", w.lower())
     return unicodedata.normalize("NFC", "".join(c for c in w if unicodedata.category(c) != "Mn")).strip(" .,;:!?'’\"")
 
@@ -164,7 +164,15 @@ def senses(groups, synonyms, thes=None):
 
 
 def _dict_langs(dict_dir: Path):
-    return sorted(p.name[:-5] for p in dict_dir.glob("*.json") if p.name.count(".") == 1 and "sources" not in p.stem)
+    return sorted(p.name for p in dict_dir.iterdir() if p.is_dir())
+
+
+def _dict(dict_dir: Path, l: str):
+    """The dictionary of variety l, which the site splits by the initial of the word (dict/<l>/<initial>.json)."""
+    d = {}
+    for f in sorted((dict_dir / l).glob("*.json")):
+        d.update(json.loads(f.read_text(encoding="utf-8")))
+    return d
 
 
 def compile_tables(dict_dir: Path, out: Path, corpus: Path | None = None, thes: Path | None = None):
@@ -173,7 +181,7 @@ def compile_tables(dict_dir: Path, out: Path, corpus: Path | None = None, thes: 
     dict_dir, out = Path(dict_dir), Path(out)
     th = thesaurus(thes) if thes else None
     langs = _dict_langs(dict_dir)
-    dicts = {l: json.loads((dict_dir / f"{l}.json").read_text(encoding="utf-8")) for l in langs}
+    dicts = {l: _dict(dict_dir, l) for l in langs}
     # glosses given to the same headword, counted over all dictionaries: frequent pairs are synonyms
     pairs = collections.Counter()
     for l, d in dicts.items():

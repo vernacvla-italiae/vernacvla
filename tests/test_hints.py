@@ -11,7 +11,7 @@ from pathlib import Path
 
 from vernacvla import hints as H
 
-# a toy Neapolitan dictionary in the format of dict/<lang>.json of the site: [headword, gloss, pivot, source]
+# a toy Neapolitan dictionary in the format of dict/<lang>/<initial>.json of the site: [headword, gloss, pivot, source]
 NAP = {
     "sensa": [["sensa", "ascensione", "it", 1], ["sensa", "senza", "it", 2], ["sensa", "ascenso", "it", 3]],
     "scurda": [["scurda", "dimenticare, scordare", "it", 1], ["scurdato", "scordato, dimenticato", "it", 2]],
@@ -33,8 +33,9 @@ class Tables(unittest.TestCase):
         cls.tmp = tempfile.TemporaryDirectory()
         d = Path(cls.tmp.name) / "dict"
         d.mkdir()
-        (d / "nap.json").write_text(json.dumps(NAP))
-        (d / "scn.json").write_text(json.dumps(SCN))
+        for l, t in (("nap", NAP), ("scn", SCN)):
+            (d / l).mkdir()
+            (d / l / "a.json").write_text(json.dumps(t))
         (d / "nap.idioms.json").write_text(json.dumps(SAYINGS))
         (d / "sources.json").write_text(json.dumps({}))
         (d / "idioms-sources.json").write_text(json.dumps({}))
