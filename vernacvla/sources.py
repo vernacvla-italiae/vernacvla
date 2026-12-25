@@ -638,6 +638,12 @@ TABLES = [
     ("sardo/rolla-fauna", "rolla-fauna", "public domain"),
     ("veneto/nardo-ugolino", "nardo-ugolino", "public domain"),
     ("veneto/vecwiktionary", "vecwiktionary", "CC BY-SA 4.0"),
+    ("calabrese/asica-calabria", "asica-calabria", NC),
+    ("comuni/rusconi-prodigo", "rusconi-prodigo", "public domain"),
+    ("ligure/gazzo-commedia", "gazzo-commedia", "public domain"),
+    ("lombardo/candiani-inferno", "candiani-inferno", "public domain"),
+    ("piemontese/azeglio-ignorante", "azeglio-ignorante", "public domain"),
+    ("piemontese/noste-reis", "noste-reis", NC),
 ]
 
 
