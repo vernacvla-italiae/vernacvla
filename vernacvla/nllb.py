@@ -132,7 +132,8 @@ def build_dataset(tok, directions, max_len: int = 256, seed: int = 13):
 
 def finetune(ft, tok, dataset, out_dir: str, epochs: int = 2, lr: float = 2e-4,
              batch_size: int = 4, grad_accum: int = 4, save: str = "no", save_steps: int = 2000,
-             max_steps: int = -1, seed: int = 42, keep: int = 2, dev=None, bf16: bool = False):
+             max_steps: int = -1, seed: int = 42, keep: int = 2, dev=None, bf16: bool = False,
+             stop_after: float | None = None):
     """LoRA fine-tune (fp16 on GPU, with `bf16` bf16 autocast on the CPU; gradient checkpointing). Saves the
     adapter to out_dir.
 
@@ -140,8 +141,12 @@ def finetune(ft, tok, dataset, out_dir: str, epochs: int = 2, lr: float = 2e-4,
     save="epoch" one per epoch (all kept, for choosing the epoch on validation); in both
     cases a run cut short (e.g. a Colab disconnection) resumes from its last checkpoint.
     With a `dev` dataset its loss is computed at every checkpoint, and the adapter saved is
-    that of the checkpoint with the lowest loss (kept besides the last `keep`)."""
-    from transformers import DataCollatorForSeq2Seq, Seq2SeqTrainer, Seq2SeqTrainingArguments
+    that of the checkpoint with the lowest loss (kept besides the last `keep`).
+    With `stop_after` (seconds), training stops at the first step past that time, saves a checkpoint and returns
+    None without saving the adapter, so that a session with a time limit (Kaggle) ends cleanly and the next one
+    resumes; the schedule of the learning rate stays that of the whole run."""
+    import time
+    from transformers import DataCollatorForSeq2Seq, Seq2SeqTrainer, Seq2SeqTrainingArguments, TrainerCallback
     from transformers.trainer_utils import get_last_checkpoint
     _free()
     import accelerate, transformers
@@ -164,9 +169,20 @@ def finetune(ft, tok, dataset, out_dir: str, epochs: int = 2, lr: float = 2e-4,
                 load_best_model_at_end=True, metric_for_best_model="eval_loss", greater_is_better=False)
            if dev is not None else {}))
     last = get_last_checkpoint(trainer_dir) if save != "no" and os.path.isdir(trainer_dir) else None
+    t0, stopped = time.time(), []
+
+    class Deadline(TrainerCallback):
+        def on_step_end(self, args, state, control, **kw):
+            if stop_after and time.time() - t0 > stop_after and state.global_step < state.max_steps:
+                control.should_save = control.should_training_stop = True
+                stopped.append(state.global_step)
+
     trainer = Seq2SeqTrainer(model=ft, args=args, train_dataset=dataset, eval_dataset=dev,
-                             data_collator=DataCollatorForSeq2Seq(tok, model=ft))
+                             data_collator=DataCollatorForSeq2Seq(tok, model=ft), callbacks=[Deadline()])
     trainer.train(resume_from_checkpoint=last)
+    if stopped:
+        print(f"time limit: stopped at step {stopped[0]} of {trainer.state.max_steps}, checkpoint saved")
+        return None
     if dev is not None:
         print(f"best checkpoint on dev: {trainer.state.best_model_checkpoint} (loss {trainer.state.best_metric:.4f})")
     ft.save_pretrained(out_dir)

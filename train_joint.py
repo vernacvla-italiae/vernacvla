@@ -142,6 +142,14 @@ def main():
     ap.add_argument("--hints-tests", type=Path, help="folder of hints_tests.py: score polysemy and sayings")
     ap.add_argument("--bf16", action="store_true", help="on the CPU, train with the weights in bf16 and bf16 autocast "
                     "(fp32 otherwise; on the GPU fp16 in any case)")
+    # the scaling probe (reports/scaling, section 7): Italian and English only, a nested share of each direction
+    ap.add_argument("--pivots", nargs="+", help="train and score only the pairs with these pivots (e.g. it en)")
+    ap.add_argument("--no-direct", action="store_true", help="no direct pairs between varieties (OLDI Seed, DIRECT)")
+    ap.add_argument("--fraction", type=float, default=1.0,
+                    help="keep this share of the pairs drawn for each direction: a prefix of the same draw, so that "
+                         "the pairs of 0.25 are among those of 0.5, and those among the pairs of 1")
+    ap.add_argument("--time-limit", type=float, metavar="HOURS",
+                    help="stop training after this time with a checkpoint, without scoring (run again to resume)")
     ap.add_argument("--train-only", action="store_true", help="save the adapter without scoring it (score it later "
                     "with --eval-only, e.g. on its CTranslate2 export with --ct2)")
     a = ap.parse_args()
@@ -150,6 +158,9 @@ def main():
 
     train = {l: read(a.corpus / l / "train.tsv") for l in a.langs}
     test = {l: read(a.corpus / l / "test.tsv") for l in a.langs}
+    if a.pivots:
+        train = {l: [r for r in rows if r["pivot"] in a.pivots] for l, rows in train.items()}
+        test = {l: [r for r in rows if r["pivot"] in a.pivots] for l, rows in test.items()}
     held = {l: {r[l] for s in ("valid", "test") for r in read(a.corpus / l / f"{s}.tsv")} for l in a.langs}
     # the pivot sentences held out by any variety, and those of the FLORES-200 devtest scored here, are in no
     # training pair (nor in the back-translations, the English by machine, the replay and the sayings below)
@@ -182,6 +193,7 @@ def main():
                     by.setdefault(r["source"], []).append(r)
                 rows = [r for src in sorted(by) for r in rng.sample(by[src], min(a.source_cap, len(by[src])))]
             rows = rng.sample(rows, min(a.cap, len(rows)))
+            rows = rows[:round(a.fraction * len(rows))]
             x, y = [r[l] for r in rows], [r["ref"] for r in rows]
             directions += [(x, y, l, pv), (y, x, pv, l)]
             count[f"{l}-{pv}"] = len(rows)
@@ -215,14 +227,14 @@ def main():
                 rows = rng.sample(rows, min(max(round(a.replay_frac * count.get(f"{l}-{pv}", 0)), a.replay_min), len(rows)))
                 directions.append(([r["src"] for r in rows], [r["tgt"] for r in rows], s, t))
                 count[f"replay {s}-{t}"] = len(rows)
-    seed = {l: oldi(a.data, l) for l in a.langs}
+    seed = {l: None if a.no_direct else oldi(a.data, l) for l in a.langs}
     for l1, l2 in itertools.combinations([l for l in a.langs if seed[l]], 2):
         keep = [(s, t) for s, t in zip(seed[l1], seed[l2]) if s not in held[l1] and t not in held[l2]]
         x, y = [s for s, _ in keep], [t for _, t in keep]
         directions += [(x, y, l1, l2), (y, x, l2, l1)]
         count[f"{l1}-{l2}"] = len(keep)
     for (l1, l2), (f, k1, k2) in DIRECT.items():
-        if l1 in a.langs and l2 in a.langs and (a.data / f).exists():
+        if l1 in a.langs and l2 in a.langs and (a.data / f).exists() and not a.no_direct:
             near = Near(t for l in (l1, l2) for t in held[l])
             keep = [(x, y) for x, y in direct(a.data, f, k1, k2) if x not in near and y not in near]
             keep = rng.sample(keep, min(a.cap, len(keep)))
@@ -258,6 +270,8 @@ def main():
         shutil.copytree(a.hints, out / "hints", dirs_exist_ok=True)
     path = out / "results.json"
     results = json.loads(path.read_text()) if path.exists() else {}
+    if not a.eval_only:
+        (out / "pairs.json").write_text(json.dumps(count, indent=1))
 
     flores = {}
     if a.flores:
@@ -501,9 +515,12 @@ def main():
             drng = random.Random(1)
             pairs = [([u + hints.train_suffix(u, v, s, t, drng) for u, v in zip(xs, ys)], ys, s, t) for xs, ys, s, t in pairs]
         dev = build_dataset(tok, pairs, seed=0)
-    finetune(ft, tok, build_dataset(tok, directions, seed=a.seed), out_dir=str(out / "adapter"), epochs=a.epochs, lr=a.lr,
-             batch_size=a.batch, grad_accum=a.accum, save="steps", save_steps=500, max_steps=a.max_steps,
-             seed=a.seed, keep=a.keep, dev=dev, bf16=a.bf16)
+    done = finetune(ft, tok, build_dataset(tok, directions, seed=a.seed), out_dir=str(out / "adapter"), epochs=a.epochs,
+                    lr=a.lr, batch_size=a.batch, grad_accum=a.accum, save="steps", save_steps=500, max_steps=a.max_steps,
+                    seed=a.seed, keep=a.keep, dev=dev, bf16=a.bf16,
+                    stop_after=a.time_limit * 3600 if a.time_limit else None)
+    if done is None:
+        return
     if a.train_only:
         return
     evaluate_all(ft, tok, "lora")
