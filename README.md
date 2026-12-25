@@ -1,4 +1,5 @@
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/vernacvla-italiae/vernacvla/blob/main/one_model_per_variety.ipynb)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25614647.svg)](https://doi.org/10.5281/zenodo.25614647)
 [![Sponsor](https://img.shields.io/badge/sponsor-30363D?logo=githubsponsors&logoColor=EA4AAA)](https://github.com/sponsors/vernacvla-italiae)
 
 # Vernacvla Italiæ: translation for the regional languages and dialects of Italy
