@@ -1,0 +1,14 @@
+{
+  "id": "donatomeoli/vernacvla-probe",
+  "title": "vernacvla-probe",
+  "code_file": "probe.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "machine_shape": "NvidiaTeslaT4",
+  "dataset_sources": ["donatomeoli/vernacvla-probe-data"],
+  "kernel_sources": [],
+  "competition_sources": []
+}
