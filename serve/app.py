@@ -24,6 +24,12 @@ APOSTROPHES = str.maketrans({"’": "'", "‘": "'", "‛": "'", "ʼ": "'"})
 
 MODEL_DIR = os.environ.get("MODEL_DIR", "/model")
 BEAM = int(os.environ.get("BEAM", "5"))
+# the hints of the dictionaries (vernacvla/hints.py), for a model trained with them: HINTS_DIR is the folder of
+# tables that went with its adapter; unset, the sentences are translated as they are
+HINTS = None
+if os.environ.get("HINTS_DIR"):
+    from hints import Hints
+    HINTS = Hints(os.environ["HINTS_DIR"])
 
 translator = ctranslate2.Translator(MODEL_DIR, device="cpu", compute_type="int8",
                                     intra_threads=os.cpu_count() or 2)
@@ -110,7 +116,8 @@ def translate(r: Req):
     lines = sentences(text)
     flat = [s for line in lines for s in line]
     tokenizer.src_lang = LANG[r.src]
-    toks = [tokenizer.convert_ids_to_tokens(tokenizer.encode(s)) for s in flat]
+    src = [s + HINTS.suffix(s, r.src, r.tgt) for s in flat] if HINTS else flat
+    toks = [tokenizer.convert_ids_to_tokens(tokenizer.encode(s)) for s in src]
     # one sentence: the next best translations of the beam too, as alternatives
     alts = 3 if len(flat) == 1 else 1
     res = translator.translate_batch(toks, target_prefix=[[LANG[r.tgt]]] * len(toks), beam_size=BEAM,

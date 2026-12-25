@@ -220,6 +220,35 @@ def translate_ct2(translator, tok, texts, src: str, tgt: str, bs: int = 8, max_l
             out[j] = tok.decode(tok.convert_tokens_to_ids(r.result().hypotheses[0][1:]), skip_special_tokens=True)
     return out
 
+@torch.no_grad()
+def logprob(model, tok, srcs, tgts, src: str, tgt: str, bs: int = 8, max_len: int = 256):
+    """The log-probability of each target given its source (forced decoding), summed over its tokens: to
+    compare a reference with copies of it, as in the contrastive test sets."""
+    tok.src_lang, tok.tgt_lang = LANG[src], LANG[tgt]
+    device = next(model.parameters()).device
+    out = []
+    for i in range(0, len(srcs), bs):
+        enc = tok([clean(s) for s in srcs[i:i+bs]], text_target=[clean(t) for t in tgts[i:i+bs]], return_tensors="pt",
+                  padding=True, truncation=True, max_length=max_len).to(device)
+        labels = enc.pop("labels")
+        labels[labels == tok.pad_token_id] = -100
+        logits = model(**enc, labels=labels).logits.float().log_softmax(-1)
+        lp = logits.gather(-1, labels.clamp(min=0).unsqueeze(-1)).squeeze(-1) * (labels != -100)
+        out += lp.sum(-1).tolist()
+    _free()
+    return out
+
+
+def logprob_ct2(translator, tok, srcs, tgts, src: str, tgt: str, bs: int = 8, max_len: int = 256):
+    """logprob() with a CTranslate2 model."""
+    tok.src_lang, tok.tgt_lang = LANG[src], LANG[tgt]
+    s = [tok.convert_ids_to_tokens(tok(clean(x), truncation=True, max_length=max_len)["input_ids"]) for x in srcs]
+    # the target as the model writes it: the language token, the sentence, then </s>, added by score_batch
+    t = [[LANG[tgt]] + tok.convert_ids_to_tokens(tok(clean(y), add_special_tokens=False, truncation=True,
+                                                     max_length=max_len)["input_ids"]) for y in tgts]
+    return [sum(r.log_probs) for r in translator.score_batch(s, t, max_batch_size=bs)]
+
+
 def translate_mbr(model, tok, texts, src: str, tgt: str, n: int = 8, bs: int = 8, max_len: int = 256):
     """Minimum Bayes risk decoding: the n best of a beam of width n are the candidates, and the one
     with the highest mean chrF against the others is kept. bs is scaled down so that the

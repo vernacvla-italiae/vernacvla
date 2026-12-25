@@ -6,7 +6,7 @@ Cloud Run, on the CPU and scaled to zero, for the translator of the site:
 
 ```bash
 hf upload vernacvla-italiae/nllb-200-3.3B-varieties-of-italy <ct2-int8> ct2-int8   # then put the revision in the Dockerfile
-cp vernacvla/varieties.py serve/
+cp vernacvla/varieties.py vernacvla/hints.py serve/
 python serve/langid.py build <data> serve/langid.json   # the guess of the language of a text (POST /detect)
 gcloud builds submit serve --tag europe-west1-docker.pkg.dev/<project>/tradutturi/api:<tag> --machine-type e2-highcpu-8
 gcloud run deploy tradutturi --image europe-west1-docker.pkg.dev/<project>/tradutturi/api:<tag> \
@@ -25,3 +25,8 @@ replaces the file in a minute or two.
 printf 'FROM europe-west1-docker.pkg.dev/<project>/tradutturi/api:<tag>\nCOPY app.py ./\n' > <dir>/Dockerfile
 cp serve/app.py <dir>/ && gcloud builds submit <dir> --tag europe-west1-docker.pkg.dev/<project>/tradutturi/api:<new tag>
 ```
+
+A model trained with `train_joint.py --hints` reads the hints of the dictionaries after the sentence: its
+`hints/` folder (written next to the adapter) goes into the image and `HINTS_DIR` names it, e.g.
+`COPY hints /hints` and `gcloud run deploy ... --set-env-vars HINTS_DIR=/hints`. Without `HINTS_DIR` the server
+translates the sentences as they are, as before.

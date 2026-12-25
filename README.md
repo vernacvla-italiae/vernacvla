@@ -23,7 +23,10 @@ python train.py lij --corpus corpus --out runs --flores <FLORES-200 devtest> --z
 `one_model_per_variety.ipynb` runs both steps on Colab for the first varieties. `train_joint.py` trains instead
 one adapter on several varieties together, with the direct pairs between varieties of the OLDI
 Seed, so that one model translates between any two of them (`one_model_all_varieties.ipynb`, NLLB-200 3.3B on an
-A100).
+A100). With `--hints`, the source of a training pair is followed by the senses that the dictionaries of the site
+give to up to 3 of its words and by the Italian equivalent of a saying it contains (`vernacvla/hints.py`), so
+that the model learns to choose the sense from the context; `hints_tests.py` writes the test sets of polysemy
+and sayings kept out of training (`data/hints-tests`).
 
 The pairs and the sources of each variety are counted from the data by `scripts/sources.py` of the site, and
 listed in the table of the varieties of [vernacvla-italiae.github.io](https://vernacvla-italiae.github.io/#varieties)
