@@ -1,6 +1,7 @@
 """The dialect sayings with an Italian equivalent of the five converters (duringsfeld_equivalenti, pitre_proverbi_equivalenti,
-raccolte_equivalenti, tiraboschi_equivalenti, wikiquote_equivalenti), reviewed by hand and merged, for the sayings
-of the site (scripts/idioms.py of vernacvla-italiae.github.io).
+raccolte_equivalenti, tiraboschi_equivalenti, wikiquote_equivalenti), reviewed by hand and merged, and the Sicilian
+phrases of Castagnola's Fraseologia sicolo-toscana (castagnola_fraseologia, not reviewed yet: OCR-filtered only), for
+the sayings of the site (scripts/idioms.py of vernacvla-italiae.github.io).
 
     python fetch/equivalenti_rivisti.py [<data>]
 
@@ -10,7 +11,7 @@ wrote them: `fix` gives the saying and the equivalent with the OCR misreads corr
 second Tuscan variant cut off, `drop` removes a row whose equivalent is not an Italian proverb, whose text is garbled
 or whose equivalent does not fit. Rows of one variety whose sayings are the same up to spelling (letters only, double
 consonants single, similarity 0.88 or more) are merged into one, kept from the most reliable work (Wikiquote,
-Tiraboschi, Pitrè, Ostermann, Frisoni, Düringsfeld), with all the sources listed. Writes idioms.tsv (lang, saying,
+Tiraboschi, Pitrè, Ostermann, Frisoni, Düringsfeld, Castagnola), with all the sources listed. Writes idioms.tsv (lang, saying,
 literal_it, equivalent_it, meaning, sources) into data/comuni/equivalenti-rivisti; sources = "work|volume|page" or
 "work|page" joined by ";", or the Wikiquote page.
 """
@@ -22,8 +23,9 @@ FILES = {"duringsfeld": DATA / "comuni/duringsfeld-equivalenti/idioms.tsv",
          "pitre": DATA / "siciliano/pitre-proverbi-equivalenti/idioms.tsv",
          "raccolte": DATA / "comuni/raccolte-equivalenti/idioms.tsv",
          "tiraboschi": DATA / "lombardo/tiraboschi-equivalenti/idioms.tsv",
-         "wikiquote": DATA / "comuni/wikiquote-equivalenti/idioms.tsv"}
-RANK = ["wikiquote", "tiraboschi", "pitre", "ostermann", "frisoni", "duringsfeld"]
+         "wikiquote": DATA / "comuni/wikiquote-equivalenti/idioms.tsv",
+         "castagnola": DATA / "siciliano/castagnola-fraseologia/idioms.tsv"}
+RANK = ["wikiquote", "tiraboschi", "pitre", "ostermann", "frisoni", "duringsfeld", "castagnola"]
 
 
 def norm(s):
