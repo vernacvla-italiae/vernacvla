@@ -1,0 +1,472 @@
+id	lang	kind	saying	literal	equivalent	chrf_eq_lit	src	ref	split
+0	abr	alone	Chi è bella, non è niente poverella; Chi è brutta, è poverella tutta.		Chi nasce bella non è in tutto povera.		Chi è bella, non è niente poverella; Chi è brutta, è poverella tutta.		
+1	abr	alone	Aria rossa, o vento o 'n fossa		Aria rossa, o piscia o soffia.		Aria rossa, o vento o 'n fossa		
+2	apu	alone	"Dissə Piətrə də lə nučə: ""no tə mangia' cucuzzə ca tə cachə""."	"Disse Pietro (venditore) delle noci: ""non mangiare zucchine che ti cachi (addosso)""."	non chiedere all'oste com'è il vino	10.4	"Dissə Piətrə də lə nučə: ""no tə mangia' cucuzzə ca tə cachə""."		
+3	apu	alone	Socrə e norə: 'u Diavulə e 'a malorə.	La suocera e la nuora: il Diavolo e la malora.	suocera e nuora: tempesta e gragnola	31.7	Socrə e norə: 'u Diavulə e 'a malorə.		
+4	apu	alone	'U gustə d'u ciuccə jé 'a cramegnə.	Il piacere dell'asino è la gramigna.	non si discute dei gusti	10.6	'U gustə d'u ciuccə jé 'a cramegnə.		
+5	apu	alone	'U pescə gruessə sə mangə 'u pescə pəccinnə.	Il pesce grosso mangia il pesce piccolo.	ubi maior minor cessat	10.3	'U pescə gruessə sə mangə 'u pescə pəccinnə.		
+6	apu	alone	Aggiustarə a' unə pə lə festə.	Aggiustare uno per le feste.	conciare uno per le feste	65.1	Aggiustarə a' unə pə lə festə.		
+7	apu	alone	Uecchie non vide e core non peccà.		Occhi non vedono, il cuor dorme.		Uecchie non vide e core non peccà.		
+8	cal	alone	L'acqua de giugnu caccia u pani de in furnu.		Acqua di giugno rovina il mugnaio.		L'acqua de giugnu caccia u pani de in furnu.		
+9	cal	alone	Deo ti guardi de fimmine a lo suli e d'uomini allo taggho.		Dio ci liberi da fanie, fiume e femmina.		Deo ti guardi de fimmine a lo suli e d'uomini allo taggho.		
+10	cit	alone	Amici cari, patti chiari.		Patti chiari, amici cari e borsa del pari.		Amici cari, patti chiari.		
+11	cit	alone	Peli e guai, non manca mai.		Moglie e guai non mancan mai		Peli e guai, non manca mai.		
+12	cit	alone	Chi vói e vada, e chi non vole mandi.		Chi vuol vada, e chi non vuol mandi.		Chi vói e vada, e chi non vole mandi.		
+13	cit	alone	Chi non ha bona testa, ha bone gambe.		Chi non ha testa, abbia gambe.		Chi non ha bona testa, ha bone gambe.		
+14	cit	alone	Col tìempo e co' la pula, la nespola se matura.		Col tempo e colla paglia si maturano le sorbe.		Col tìempo e co' la pula, la nespola se matura.		
+15	cit	alone	Per di' la verità se perde l'amici.		La verità è madre dell'odio		Per di' la verità se perde l'amici.		
+16	cit	alone	Pesce cotto e carne cruda.		Carne cruda e pesce cotto.		Pesce cotto e carne cruda.		
+17	cos	alone	U troppu stroppia.	Il troppo stroppia.	Ogni troppo si versa	33.0	U troppu stroppia.		
+18	cos	alone	Piglia nome, e pò dormi.		Fa prima il credito e poi va e dormi		Piglia nome, e pò dormi.		
+19	cos	alone	Duru cum duru, fa gattivu muru.		Duro con duro, non fa buon muro.		Duru cum duru, fa gattivu muru.		
+20	cos	alone	Tantu è chi tene, quant'è chi scortica.		Tanto è ladro chi ruba, quanto chi tien il sacco		Tantu è chi tene, quant'è chi scortica.		
+21	cos	alone	Chi face a fartuna e chi a manghia.		Un cane leva la fiera e un altro gliela trae di bocca		Chi face a fartuna e chi a manghia.		
+22	cos	alone	A goccia cuntinua pertusa u marmu.		La gocciola buca la pietra		A goccia cuntinua pertusa u marmu.		
+23	cos	alone	Ognunu pensa a casi soi.		Ognuno auzza i suoi ferri.		Ognunu pensa a casi soi.		
+24	cos	alone	Nun da i calzoni a la to moglie.		Non dar i calzoni alla moglie.		Nun da i calzoni a la to moglie.		
+25	cos	alone	I zitelli diceria a verità, perch' unn' hanu malizia.		Chi vuol sapere la verità, lo domandi alla purità.		I zitelli diceria a verità, perch' unn' hanu malizia.		
+26	cos	alone	Chiamu babbu a chi mi da pane.		Chi mi dà da mangiar, tengo da quello.		Chiamu babbu a chi mi da pane.		
+27	cos	alone	A chi unn'ha da fa, Dio li ne dia.		A chi non ha da far, Gesù gliene manda.		A chi unn'ha da fa, Dio li ne dia.		
+28	cos	alone	Chi si face troppu agnellu, u lupu si lu manghia.		Chi pecora si fa, lupo la mangia.		Chi si face troppu agnellu, u lupu si lu manghia.		
+29	cos	alone	A chiavi d'oru japrì ì porti i brunzu.		Colle chiavi d'oro si apre ogni porta		A chiavi d'oru japrì ì porti i brunzu.		
+30	cos	alone	A chi si mischia nelli fatti altrui, Di tre malanni li ne tocca dui.		Chi troppo s'impaccia, non è senza taccia		A chi si mischia nelli fatti altrui, Di tre malanni li ne tocca dui.		
+31	cos	alone	Ne i paesi soi e vacche vincenu i voi.		E meglio pane e cipolla a casa sua che gallina e fagiani a casa d'altri.		Ne i paesi soi e vacche vincenu i voi.		
+32	cos	alone	U biscottu vene a chi unn' ha denti.		La fortuna da biscotti a chi non ha denti.		U biscottu vene a chi unn' ha denti.		
+33	cos	alone	Chi si veste di i panni dill' altri si trova prestu spugliatu.		Chi dei panni altrui si veste, presto si spoglia.		Chi si veste di i panni dill' altri si trova prestu spugliatu.		
+34	cos	alone	I zitelli e le galline imbruttanu a casa.		Tre cose imbrattan la casa, le galline, le donne, i polli.		I zitelli e le galline imbruttanu a casa.		
+35	cos	alone	Gallina chi canta ha fattu l'ovu.		La gallina, che canta, ha fatto l'uovo.		Gallina chi canta ha fattu l'ovu.		
+36	cos	alone	Un c' è rosa senza spine.		Non si può aver il mele senza le mosche.		Un c' è rosa senza spine.		
+37	cos	alone	A tossa e le sternute un si ponu tene.		Il fuoco, l'amore e la tosse presto si conosce.		A tossa e le sternute un si ponu tene.		
+38	cos	alone	Un parlà di razza in casa di bastordi.		Non nominare la fune in casa dell' impiccato.		Un parlà di razza in casa di bastordi.		
+39	cos	alone	Calciu di giumentu 'un fa male a cavallu.		Calcio di stallone non fa male alla cavalla.		Calciu di giumentu 'un fa male a cavallu.		
+40	cos	alone	Chi troppu vole abbraccia, nunda stringhie.		Chi tutto abbraccia, nulla stringe.		Chi troppu vole abbraccia, nunda stringhie.		
+41	cos	alone	Fa sempre cun prudenza i fatti toi; Pensaci prima e nun pentitti poi.		Pensa prima e poi fa.		Fa sempre cun prudenza i fatti toi; Pensaci prima e nun pentitti poi.		
+42	cos	alone	E quant' e da un pugnu in celu.		Far un buco nell' acqua.		E quant' e da un pugnu in celu.		
+43	cos	alone	Nantu e belle strade ci vanu ancu i zuppi (cechi).		Ognuno sa navigare quando e buon vento.		Nantu e belle strade ci vanu ancu i zuppi (cechi).		
+44	cos	alone	E belle parolle facenu a metà di u pagamentu.		Onestà di bocca, assai vale e poco costa.		E belle parolle facenu a metà di u pagamentu.		
+45	cos	alone	Face duie parte in cumedia.		Non si può piangere e suonar le campane.		Face duie parte in cumedia.		
+46	eml	alone	Chi et loda in ghigna, at buzra d'adrée.		Dio ti guardi da quella gatta che davanti ti lecca e di dietro ti graffia		Chi et loda in ghigna, at buzra d'adrée.		
+47	eml	alone	La nézéssitè la n ha léz.		La necessità non ha legge.		La nézéssitè la n ha léz.		
+48	eml	alone	I bon pcon i va sempr in bocca a i piò pultron.		A' peggio porci toccano le migliori pere.		I bon pcon i va sempr in bocca a i piò pultron.		
+49	eml	alone	S' a gh' è un bon pcon, al casca in bocca al lov.		A' peggio porci toccano le migliori pere.		S' a gh' è un bon pcon, al casca in bocca al lov.		
+50	eml	alone	L'è e bon prèzz eh vota al bisacch.		Buon mercato inganna chi va al mercato.		L'è e bon prèzz eh vota al bisacch.		
+51	eml	alone	Chi ch' im prèsta, perd la testa.		Chi presta, male annesta		Chi ch' im prèsta, perd la testa.		
+52	eml	alone	Chi an n'ha ad quindseina, an n' ha ad trinteina.		Chi di venti non è, di trenta non sa, e di quaranta non ha, Né mai sarà, né mai saprà, né mai avrà.		Chi an n'ha ad quindseina, an n' ha ad trinteina.		
+53	eml	alone	Chi vo vega, e chi ch'an vo menda.		Chi vuol vada, e chi non vuol mandi.		Chi vo vega, e chi ch'an vo menda.		
+54	eml	alone	Ureccia dritta, parolla mal ditta; Ureccia stanca, parolla franca.		Orecchio manco, cuore franco, Orecchio diritto, cuore afflitto.		Ureccia dritta, parolla mal ditta; Ureccia stanca, parolla franca.		
+55	eml	alone	Un sach vòt un sta drétt.		Sacco vuoto non istà diritto.		Un sach vòt un sta drétt.		
+56	eml	alone	Una cócla in t'un sacch la fa poch armor.		Una noce in un sacco non fa rumore.		Una cócla in t'un sacch la fa poch armor.		
+57	eml	alone	Chi ch' fila ha una camisa, e chi ch' an fila n'ha dö.		Chi fila, ha una camiscia, e chi non fila, ne ha due.		Chi ch' fila ha una camisa, e chi ch' an fila n'ha dö.		
+58	eml	alone	L'amor l'e orb.		Affezione accieca ragione.		L'amor l'e orb.		
+59	eml	alone	Magner la röba in erba.		Bere il vino in agresto.		Magner la röba in erba.		
+60	eml	alone	Un govul scazza cl'etar.		Chiodo con chiodo da se si cava.		Un govul scazza cl'etar.		
+61	eml	alone	Un fior un fa premavera.		Una rondine non fa primavera.		Un fior un fa premavera.		
+62	eml	alone	Roma la fo fatta a poch a poch		Roma non fu fatta in un giorno.		Roma la fo fatta a poch a poch		
+63	eml	alone	E dulor dla vedva — dulor de gomt.		Il duol della moglie è come il duol del gomito.		E dulor dla vedva — dulor de gomt.		
+64	eml	alone	Toeures la bissa in sen.		Chi s' allieva la serpe in seno, è pagato di veleno.		Toeures la bissa in sen.		
+65	eml	alone	Purter i calzon.		La porta le brache.		Purter i calzon.		
+66	eml	alone	La mnestra riscaldada la sa semper d' fum.		Non fidarti di nemico riconciliato.		La mnestra riscaldada la sa semper d' fum.		
+67	eml	alone	L' educazion fa gni cosa.		Nutritura passa natura		L' educazion fa gni cosa.		
+68	eml	alone	La moi de ledar Tan rid semper.		Non ride sempre la moglie del ladro.		La moi de ledar Tan rid semper.		
+69	eml	alone	El bon pias a tutt.		La buona roba si loda da se stessa.		El bon pias a tutt.		
+70	eml	alone	Barba bagnada l'e mezza fata.		Barba bagnata e mezza rasa		Barba bagnada l'e mezza fata.		
+71	eml	alone	Prest e ben a gli e do cos ch an sta insen.		Presto e ben non si convien.		Prest e ben a gli e do cos ch an sta insen.		
+72	eml	alone	Fava e fasofeu, scadagnön faga i fatt soeu.		Ognun si pari le mosche con la sua coda.		Fava e fasofeu, scadagnön faga i fatt soeu.		
+73	eml	alone	L' abit an fa al monach.		La barba non fa il filosofo.		L' abit an fa al monach.		
+74	eml	alone	E dura pio nna pignata rotta ch an fä ona säna.		Basta più una conca fessa che una sana.		E dura pio nna pignata rotta ch an fä ona säna.		
+75	eml	alone	Scordgher un pioc pr' aveir la pella.		Scorticar una pulce per venderne la pelle		Scordgher un pioc pr' aveir la pella.		
+76	eml	alone	Chi vi al mulin, s' infarina.		Chi va al molino, s' infarina.		Chi vi al mulin, s' infarina.		
+77	eml	alone	Vrer drizzar il gambi ai can.		Voler dirizzare il becco allo sparviere.		Vrer drizzar il gambi ai can.		
+78	eml	alone	Andar contra la cureint.		È un cattivo andare contro la corrente.		Andar contra la cureint.		
+79	eml	alone	Aspter i macaron in bocca.		Non attendere i maccheroni in bocca.		Aspter i macaron in bocca.		
+80	eml	alone	Se a da zo un cipp el da in tla testa a un tribulä.		A chi è disgraziato, gli tempesta nel forno.		Se a da zo un cipp el da in tla testa a un tribulä.		
+81	eml	alone	Cun la bella manira us fa gni cosa.		Onestà di bocca, assai vale e poco costa.		Cun la bella manira us fa gni cosa.		
+82	eml	alone	Cun e temp e cun la paja la sorba la s madura.		Col tempo e con la paglia si maturan le nespole.		Cun e temp e cun la paja la sorba la s madura.		
+83	fur	alone	Lis belecis fasin plui biel		Un neo cresce bellezza		Lis belecis fasin plui biel		
+84	fur	alone	Oèis, òistiniz e vin A son plaz di San Martin		Oca e vino, evviva San Martino		Oèis, òistiniz e vin A son plaz di San Martin		
+85	fur	alone	I vecos son sospetós		L'esperienza genera sospetto		I vecos son sospetós		
+86	fur	alone	Cui che scomence masse vòris non finis nissune		Chi troppo intraprende poco finisce		Cui che scomence masse vòris non finis nissune		
+87	fur	alone	O preà, o pajà		Chi ha più bisogno, più s'arrenda		O preà, o pajà		
+88	fur	alone	Bibite cantores e i sunadórs une potè		Date da bere al prete, che il chierico ha sete		Bibite cantores e i sunadórs une potè		
+89	fur	alone	Luf no mangia luf.		Un asino non mangia l'altro.		Luf no mangia luf.		
+90	lij	alone	A lingua a batte dove u dente doeue.		La lingua batte dove il dente duole		A lingua a batte dove u dente doeue.		
+91	lij	alone	L'oeuggio du padrun u governa u cavallo.		L'occhio del padrone ingrassa il cavallo.		L'oeuggio du padrun u governa u cavallo.		
+92	lij	alone	Chi fa du ben, ha ben e mègìo, Chi fa du ma, ha ma e pèzo.		Chi fa bene, ha bene		Chi fa du ben, ha ben e mègìo, Chi fa du ma, ha ma e pèzo.		
+93	lij	alone	Meschinn-a quella casa, Dove a gallinn-a canta e u gallo taxe.		In casa non c'è pace, Quando gallina canta e gallo tace		Meschinn-a quella casa, Dove a gallinn-a canta e u gallo taxe.		
+94	lij	alone	A chi me da do pan ghe diggo puse.		Chi mi dà da mangiar, tengo da quello.		A chi me da do pan ghe diggo puse.		
+95	lij	alone	Chi ma fa, ma pensa.		Chi mal fa, mal pensa.		Chi ma fa, ma pensa.		
+96	lij	alone	In che paise ti vee, ùza come ti trèuvi.		Paese che vai, usanza che trovi		In che paise ti vee, ùza come ti trèuvi.		
+97	lij	alone	U tempo perso no s'acquista ciù.		Tempo perduto non mai si riacquista.		U tempo perso no s'acquista ciù.		
+98	lij	alone	Fa de necessitae virtù.		Bisogna fare di necessità virtù.		Fa de necessitae virtù.		
+99	lij	alone	Bella vigna e poc'ùga.		Assai pampini e poca uva.		Bella vigna e poc'ùga.		
+100	lij	alone	Tutto sta ne u comensà		Tutto sta nel cominciare.		Tutto sta ne u comensà		
+101	lij	alone	Chi ha a rugna, che u se a gratte.		Chi ha la rogna, se la gratti.		Chi ha a rugna, che u se a gratte.		
+102	lij	alone	Chi è boxiardo e laddro.		Chi è bugiardo è ladro.		Chi è boxiardo e laddro.		
+103	lij	alone	Pan co-i oeuggi, formaggio senza oeuggi.		Pane alluminato, cacio cieco e vino che cavi gli occhi		Pan co-i oeuggi, formaggio senza oeuggi.		
+104	lij	alone	Chi nasce bello, nasce affortunóu.	Chi è bello non è del tutto poverello.	Chi è bello non è del tutto poverello.	100.0	Chi nasce bello, nasce affortunóu.		
+105	lij	alone	E belle son ammia, e brutte son piggia.		Non tutte le belle si baciano.		E belle son ammia, e brutte son piggia.		
+106	lij	alone	Tùiti han a só croxe.		Ogni magione, la sua passione.		Tùiti han a só croxe.		
+107	lij	alone	Chi l'è in difetto, o l'é in sospetto.	Chi è in difetto, è in sospetto.	Chi è in difetto, è in sospetto.	100.0	Chi l'è in difetto, o l'é in sospetto.		
+108	lij	alone	I dina son comme a rogna, chi l'ha se a gratta		I denari sono di chi li possiede.		I dina son comme a rogna, chi l'ha se a gratta		
+109	lij	alone	Sensa dina l'orbo o no canta.		Il quattrino fa cantare il cieco.		Sensa dina l'orbo o no canta.		
+110	lij	alone	L'è mègio perde ùn dio che a man.		È meglio perdere la pelle che il vitello.		L'è mègio perde ùn dio che a man.		
+111	lij	alone	Donna, cavallo e barca, son de chi i cavarca.		Non prestar nè moglie, nè libri, nè cavallo, se non vuoi presto pentirti del tuo fallo.		Donna, cavallo e barca, son de chi i cavarca.		
+112	lij	alone	Contro a forsa no và a raxon.		Ragion non giova, ove la forza impera		Contro a forsa no và a raxon.		
+113	lij	alone	Co-e giastemme no se fa ninte.		Dalla bestemmia non v'è chi cavi guadagno.		Co-e giastemme no se fa ninte.		
+114	lij	alone	Non tutta a grascia a l'è indino de salute.		Corpo adiposo non è segnal di uomo vigoroso.		Non tutta a grascia a l'è indino de salute.		
+115	lij	alone	L'interesse o sta fra o poa e o figgìo.		L'interesse non conosce parenti.		L'interesse o sta fra o poa e o figgìo.		
+116	lij	alone	No fa ninte nisciùn senso interesse.		Nessun fa nulla senza tornaconto.		No fa ninte nisciùn senso interesse.		
+117	lij	alone	Chi nasce matto no guarisce mai.	Chi nasce pazzo, non può guarire.	Chi nasce pazzo, non può guarire.	100.0	Chi nasce matto no guarisce mai.		
+118	lij	alone	A moi e a pagà ghe sempre tempo.		Alla morte e al pagamento devi andar sempre a rilento.		A moi e a pagà ghe sempre tempo.		
+119	lij	alone	A fa comme a nebbia ch' a lascia o tempo ch' a tréuva.	Fa come la nebbia che lascia il tempo di pria.	Fa come la nebbia che lascia il tempo di pria.	100.0	A fa comme a nebbia ch' a lascia o tempo ch' a tréuva.		
+120	lij	alone	A Pasqueta, ùnn-a bonn-a lasagnata, a l'è consueta.		Il dì dell' Epifania un buon piatto di lasagne è la miglior cosa che ci sia.		A Pasqueta, ùnn-a bonn-a lasagnata, a l'è consueta.		
+121	lij	alone	Chi no risica, no rosica.		Chi non s'imbarca, l'oceano non varca.		Chi no risica, no rosica.		
+122	lij	alone	Chi véu vive san e netto, se desbarasse primm-a d'andà in letto.		Mangia bene e caca forte, e non aver paura della morte.		Chi véu vive san e netto, se desbarasse primm-a d'andà in letto.		
+123	lij	alone	Da-o dito a-o fato, ghe core un gran trato.		Dal detto al fatto, c' è un gran tratto.		Da-o dito a-o fato, ghe core un gran trato.		
+124	lij	alone	Beati i Urtimi, se i primmi son discreti.		Beati gli ultimi, se i primi han discrezione.		Beati i Urtimi, se i primmi son discreti.		
+125	lij	alone	Chi n'ha de vegio n'ha manco de néuvo.		Se hai cura del vestito vecchio ti durerà più il nuovo.		Chi n'ha de vegio n'ha manco de néuvo.		
+126	lij	alone	Chi laoa mangia un ancioa, e chi no laoa ne mangia due.		Chi fila, ha una camiscia, e chi non fila, ne ha due.		Chi laoa mangia un ancioa, e chi no laoa ne mangia due.		
+127	lij	alone	Conosciùo ciù che a bettonica.		Esser conosciuto come l'ortica.		Conosciùo ciù che a bettonica.		
+128	lij	alone	Ese chen e gatti.		Essere amici come cani e gatti.		Ese chen e gatti.		
+129	lij	alone	Se sàn reuze scioian.		S'ella è rosa, ella fiorirà, s'ella è spina, ella pugnerà.		Se sàn reuze scioian.		
+130	lmo	alone	Guardet dai òmen che g'àn la vòs de dona E da i donn che g'àn la vòs de òm.		Chi ha la voce acuta, Malignità non muta.		Guardet dai òmen che g'àn la vòs de dona E da i donn che g'àn la vòs de òm.		
+131	lmo	alone	Peccaa vece, penitenza noeuva.		A colpa vecchia pena nuova		Peccaa vece, penitenza noeuva.		
+132	lmo	alone	No parla el piccol quand No l'à parla già el grand.		Quando il piccolo parla, il grande ha parlato.		No parla el piccol quand No l'à parla già el grand.		
+133	lmo	alone	Al gat che lèca el sped, no sta a fidagli el ròst.		A can che lecca cenere, non gli fidar farina		Al gat che lèca el sped, no sta a fidagli el ròst.		
+134	lmo	alone	La noce l'è mader di penser.		La notte è madre de' consigli.		La noce l'è mader di penser.		
+135	lmo	alone	Foeugh de paja prest va in fumm.		Fuoco di paglia poco dura		Foeugh de paja prest va in fumm.		
+136	lmo	alone	Ofelè, fa 'l tò meste.		Chi fa l'altrui mestiere, Fa la zuppa nel paniere.		Ofelè, fa 'l tò meste.		
+137	lmo	alone	Al scùr tùtt i donn in donn istess.		Anche la carne di vacca è bella alla lume.		Al scùr tùtt i donn in donn istess.		
+138	lmo	alone	Quell che lavora ha ona camisa, e dò Ghe n'ha quell' olter, che lavora nò.		Chi fila, ha una camiscia, e chi non fila, ne ha due.		Quell che lavora ha ona camisa, e dò Ghe n'ha quell' olter, che lavora nò.		
+139	lmo	alone	Chi vor vede discortesia, Metta'l vilan in signoria.		Quando il villano è alla città, gli par d'esser il Podestà.		Chi vor vede discortesia, Metta'l vilan in signoria.		
+140	lmo	alone	Riven anca tropp prest i gramm notizi.		Le cattive nuove volano.		Riven anca tropp prest i gramm notizi.		
+141	lmo	alone	No fidet de nemis reconziliaa.		Non fidarti di nemico riconciliato.		No fidet de nemis reconziliaa.		
+142	lmo	alone	Certi g'àn la consienza larga come ona gesa.		Ha la coscienza come una nave di sughero.		Certi g'àn la consienza larga come ona gesa.		
+143	lmo	alone	Chi g'à on bon mcsto no periss pù.		Chi ha mestiere non puo perire.		Chi g'à on bon mcsto no periss pù.		
+144	lmo	alone	Chi se sposa d' amor, creppa di rabbia.		Chi piglia moglie per amore, stenta per forza.		Chi se sposa d' amor, creppa di rabbia.		
+145	lmo	alone	Chi de gajna nas el vor rùspà.		Chi di gallina nasce, convien che razzoli.		Chi de gajna nas el vor rùspà.		
+146	lmo	alone	In temp de calestria Nanca i rùsch se bùtan via.		A chi e affamato Ogni cibo e grato.		In temp de calestria Nanca i rùsch se bùtan via.		
+147	lmo	alone	L'asen che g'à fam, el mangia d'ogni stram.		L'asino che ha fame, mangia d'ogni strame.		L'asen che g'à fam, el mangia d'ogni stram.		
+148	lmo	alone	Guardet dai can, dai gat, dai fals amis, E dai donn che g' abien i barbis.		Guardati da chi giura in coscenza.		Guardet dai can, dai gat, dai fals amis, E dai donn che g' abien i barbis.		
+149	lmo	alone	Abbia gamb chi no gh' ha bonua memoria.		Chi non ha testa, abbia gambe.		Abbia gamb chi no gh' ha bonua memoria.		
+150	lmo	alone	Pan no se fa senza levà.		Senza l' occhiello non s' affibbia il bottone		Pan no se fa senza levà.		
+151	lmo	alone	La lengua batt in dove doeur el dent.		La lingua va, dove gli duole il dente.		La lengua batt in dove doeur el dent.		
+152	lmo	alone	I sciavatin g' an semper i scarp rot.		In casa di calzolajo non si hanno scarpe.		I sciavatin g' an semper i scarp rot.		
+153	lmo	alone	Al pover desgrazia ghe tempesta el pan nel forno.		A chi è disgraziato, gli tempesta nel forno.		Al pover desgrazia ghe tempesta el pan nel forno.		
+154	lmo	alone	Ròba de bon merca di vòlt l'e cara.		Da' buoni partiti, pàrtiti.		Ròba de bon merca di vòlt l'e cara.		
+155	lmo	alone	Dal dir al far, gh' è asquas de mezz el mar.		Dal fare al dire c'è che ire.		Dal dir al far, gh' è asquas de mezz el mar.		
+156	lmo_east	alone	Mal maridada éta buserada		Donna che si marita male sempre stenta		Mal maridada éta buserada		
+157	lmo_east	alone	Amis di toc, voi dì amis de nissù.		Amico di tutti e di nessuno, è tutt'uno.		Amis di toc, voi dì amis de nissù.		
+158	lmo_east	alone	I veri amis i è rar come i mosche bianche.		I veri amici sono come le mosche bianche.		I veri amis i è rar come i mosche bianche.		
+159	lmo_east	alone	Chi è senza dee, patés ol frec d'ogni tép.		Al bambin che non ha denti, Freddo fa di tutti i tempi.		Chi è senza dee, patés ol frec d'ogni tép.		
+160	lmo_east	alone	Tal pader, tal fiól.		Quale il padre, tale il figlio		Tal pader, tal fiól.		
+161	lmo_east	alone	La matina l'è la màder di mestór.		La mattina è la madre dei mestieri, e la notte dei pensieri		La matina l'è la màder di mestór.		
+162	lmo_east	alone	A fa del bé, s'tróa mal.		Non far mai bene, non avrai mai male.		A fa del bé, s'tróa mal.		
+163	lmo_east	alone	Tal paìs, tal üsansa.		Paese che vai, usanza che trovi		Tal paìs, tal üsansa.		
+164	lmo_east	alone	Dona zoena e marit vec, fioi fin al tec.		Marito vecchio e moglie giovane, assai figliuoli.		Dona zoena e marit vec, fioi fin al tec.		
+165	lmo_east	alone	L'e mei àsen vif, che dotur mort.		E meglio un papa vivo che dieci morti.		L'e mei àsen vif, che dotur mort.		
+166	lmo_east	alone	Ogne salmo finess in gloria.		La fine loda l'opera.		Ogne salmo finess in gloria.		
+167	lmo_east	alone	Chi nega, s'ataca a tot.		Chi è portato giù dall' acqua, s'attacca a ogni spino.		Chi nega, s'ataca a tot.		
+168	lmo_east	alone	Per gnent no canta l'orbo.		A ufo non canta il cieco.		Per gnent no canta l'orbo.		
+169	lmo_east	alone	La moer del lader no la rid semper.		Non ride sempre la moglie del ladro.		La moer del lader no la rid semper.		
+170	lmo_east	alone	Ognedù pense per lù.		Ognun si pari le mosche con la sua coda.		Ognedù pense per lù.		
+171	lmo_east	alone	Ogne rosa deenta on stopacùl.		Non c' è buon cavallo, che non diventi una rozza.		Ogne rosa deenta on stopacùl.		
+172	lmo_east	alone	A sta col luf s' empara a lodulà.		Chi pratica col lupo, impara a urlare.		A sta col luf s' empara a lodulà.		
+173	lmo_east	alone	Le done i e na serta mercanzea De mandà, se sa pol, sòbet vea.		Le ragazze sono come i cavalli: se non si danno via da giovani, perdono la loro ventura.		Le done i e na serta mercanzea De mandà, se sa pol, sòbet vea.		
+174	lmo_east	alone	A taias el nas sanguana la boca.		Chi si taglia 'l naso, s' insanguina la bocca.		A taias el nas sanguana la boca.		
+175	lmo_east	alone	Pati ciari, amessezia longa.		Patti chiari, amicizia lunga.		Pati ciari, amessezia longa.		
+176	lmo_east	alone	Per conoss ù fùrbo ghe òl ù gran fùrbo.		Per conoscere un furbo, ci vuole un furbo e mezzo.		Per conoss ù fùrbo ghe òl ù gran fùrbo.		
+177	lmo_east	alone	Chi sa scùd ol song, no sa scùd la fam.		Chi si cava il sonno, non si cava la fame.		Chi sa scùd ol song, no sa scùd la fam.		
+178	lmo_east	alone	Chi serca, cata, e chi sernes, el se insaàta.		Chi cerca, trova e chi dorme si sogna.		Chi serca, cata, e chi sernes, el se insaàta.		
+179	lmo_east	alone	El luf mangia le pegore, ai sehe che i e còntade.		Il lupo non guarda che le pecore sieno conte.		El luf mangia le pegore, ai sehe che i e còntade.		
+180	lmo_east	alone	Quand el bò no'l vòl laorà, Te pòdet cantà, te pòdet cantà.		Quando il bue non vuol arare, tu puoi cantare, tu puoi cantare.		Quand el bò no'l vòl laorà, Te pòdet cantà, te pòdet cantà.		
+181	nap	alone	Dio te guarda de ricco 'mpoveruto, et de pezzente, quanno e rresagliuto.	Dio ti guardi da ricco caduto in miseria e da pezzente quando si è arricchito. (è risalito).	Dio ci liberi da fanie, fiume e femmina.	10.0	Dio te guarda de ricco 'mpoveruto, et de pezzente, quanno e rresagliuto.		
+182	nap	alone	Ama e nun essere amato, è tiempo perduto.		Amare e non essere amato è tempo perso.		Ama e nun essere amato, è tiempo perduto.		
+183	nap	alone	Quanno nun ci sta lo gatto, le sorece abballano.		Quando la gatta non è in paese, i topi ballano.		Quanno nun ci sta lo gatto, le sorece abballano.		
+184	nap	alone	La matinata fa la jurnata.		La mattina è la madre dei mestieri, e la notte dei pensieri		La matinata fa la jurnata.		
+185	nap	alone	Acqua che no corre fa pantano e fete.		Acqua che corre non porta veleno.		Acqua che no corre fa pantano e fete.		
+186	nap	alone	Cavallo iastemmato nce luce lo pilo.		A cavallo bestemmiato gli luce il pelo.		Cavallo iastemmato nce luce lo pilo.		
+187	nap	alone	Rispetta lo cane pe lo patrune.		E' si rispetta 'l cane per amor del padrone.		Rispetta lo cane pe lo patrune.		
+188	nap	alone	Lo saluto è di l'ancilo.		Salutare è cortesia, rendere il saluto è obbligo.		Lo saluto è di l'ancilo.		
+189	nap	alone	A lu celu 'un si va senza fatiga		In paradiso non ci si va in carozza.		A lu celu 'un si va senza fatiga		
+190	nap	alone	Non fare quanto puoie, non magnare quanto vuoie, non spennere quanto haie, né dicere quanto saie		Non far ciò che tu puoi, non spender ciò che hai; non creder ciò che odi, non dir ciò che sai.		Non fare quanto puoie, non magnare quanto vuoie, non spennere quanto haie, né dicere quanto saie		
+191	nap	alone	Lo soperchio rompe lo pignato e lo copierchio.		Ogni soperchio rompe il coperchio.		Lo soperchio rompe lo pignato e lo copierchio.		
+192	nap	alone	Dio manna vescuotte (li vescotte) à chi n' hà diente		La fortuna da biscotti a chi non ha denti.		Dio manna vescuotte (li vescotte) à chi n' hà diente		
+193	nap	alone	A chi Dio vuol castigar, leva il cervello.		Quando Dio ci vuol punire, del vero senno ci fa uscire.		A chi Dio vuol castigar, leva il cervello.		
+194	nap	alone	Chi gli altrui inganni tesse, Dei mali suoi fa messe		Chi ad altri inganno tesse, poco bene per se ordisce.		Chi gli altrui inganni tesse, Dei mali suoi fa messe		
+195	nap	alone	Chi autro non pò, co la mogliere se corca.		In mancanza di cavalli gli asini trottano.		Chi autro non pò, co la mogliere se corca.		
+196	nap	sentence	Dio te guarda de ricco 'mpoveruto, et de pezzente, quanno e rresagliuto.	Dio ti guardi da ricco caduto in miseria e da pezzente quando si è arricchito. (è risalito).	Dio ci liberi da fanie, fiume e femmina.	10.0	Cossì decenno, e ccapozzeanno se pigliaje la via de fore; e cquanto Gagliuso co lo premmone de l'omeletà cercaje alliccarela, non ce ffu rremmedio, che tornasse arreto: ma correnno sempre senza votare maje capo dereto, deceva: Dio te guarda de ricco 'mpoveruto, E de pezzente, quanno è rresagliuto.	Cosí parlando e scotendo il capo, infilò la via dell'uscio; e, per quanto Gagliuso, col polmone dell'umiltà, cercasse di rabbonirlo, non vi fu rimedio che tornasse indietro. Ma, sempre correndo, senza voltare la testa, borbottava: Dio ti guardi da ricco impoverito, e da pezzente, quando è risalito!	train
+197	nap	sentence	Lo soperchio rompe lo pignato e lo copierchio.		Ogni soperchio rompe il coperchio.		Stà zitto, Mogliere mia, respose Cecio, ca mo rompimmo lo filo de lo pparlare: e ccossì decenno, le dette no vaso accossì fforte, che se sentie no miglio lo schiasso; tanto che lo remmore de le lavra lloro fu truono a lo pietto de Renza, la quale appe tanto dolore, che curze tutte le spirete a dare soccurzo a lo core, fecero comm'a cchillo, lo ssoperchio rompe lo pignato, e lo copierchio: pocca fu ttale, e ttanto lo concurzo de lo sangue, che affocata llà stese li piede.	«Sta' zitta, moglie mia! — rispose Cecio, — ché ora spezziamo il filo del parlare». E, nel dir questo, le dette un bacio cosí forte che se ne sentí un miglio lontano lo schiocco. Quel rumore di labbra fu tuono al petto di Renza, la quale ne provò tanto dolore che, essendo corsi tutti gli spiriti a dar soccorso al cuore, accadde, come dice il proverbio, che il soperchio rompe il coperchio, perché tale e tanto fu il concorso del sangue che, soffocatala, le fece stendere i piedi.	train
+198	nap	sentence	Chi autro non pò, co la mogliere se corca.		In mancanza di cavalli gli asini trottano.		Contentateve de lo ppoco; meglio sò le ffave, che ddurano, che li confiette, che fenisceno; meglio de lo poco gaudere, che de l'assaje trivolare; chi non pò avere la carne, veva lo vruodo; chi autro non pò, co la mogliere se corca; cot cot autem, arrepezzate comme meglio puoje; chi non pò avere la porpa, s'attacca all'uosso.	«Contentatevi del poco: meglio le fave che durano, che non i confetti che finiscono; meglio goder di poco che tribolar d'assai; chi non può aver la carne, beva il brodo; chi altro non può avere, si corchi con sua moglie; quot quot autem, accònciati come puoi: chi non può avere la polpa, s'attacchi all'osso.	train
+199	pms	alone	Chi a veni aveje d' bon amis, ch'a na preuva pochi.		Chi vuole amici assai, ne provi pochi.		Chi a veni aveje d' bon amis, ch'a na preuva pochi.		
+200	pms	alone	A r è cativ robe ai lader.		In casa di ladri nun si ruba		A r è cativ robe ai lader.		
+201	pms	alone	Chi a r a un cativ vsìn A l'a nen d' rechie seira e matin.		Chi ha il mal vicino, ha il mal mattino		Chi a r a un cativ vsìn A l'a nen d' rechie seira e matin.		
+202	pms	alone	Chi a el luv per vsin, ch' as goarda neuit e matin.		Chi ha il lupo per compare, porti il can sotto il mantello		Chi a el luv per vsin, ch' as goarda neuit e matin.		
+203	pms	alone	Chi a presta, a perd la cresta.		Chi presta, male annesta		Chi a presta, a perd la cresta.		
+204	pms	alone	Chi ha l'amèr an boca, a peul nen spuè dos.		Chi ha dentro amaro non può sputar dolce		Chi ha l'amèr an boca, a peul nen spuè dos.		
+205	pms	alone	A bsogna adatesse a j' usansse		Paese che vai, usanza che trovi		A bsogna adatesse a j' usansse		
+206	pms	alone	Chi a l'a tenp, ch'a lo lassa nen scapè		Chi ha tempo e tempo aspetta, tempo perde		Chi a l'a tenp, ch'a lo lassa nen scapè		
+207	pms	alone	Medich vei, sirogich giovo.		Barbiere giovine e medico vecchio.		Medich vei, sirogich giovo.		
+208	pms	alone	Lontan da j' eùi, lontan dal cheùr.		Dilunge da occhio, dilunge da cuore.		Lontan da j' eùi, lontan dal cheùr.		
+209	pms	alone	A val d' pi un po' d' cavicc, ch' tuta la sienssa del mond.		Val più un' oncia di sorte, che una libbra di senno.		A val d' pi un po' d' cavicc, ch' tuta la sienssa del mond.		
+210	pms	alone	Chi as loda a s'anbroda		Chi si loda s' imbroda.		Chi as loda a s'anbroda		
+211	pms	alone	Un diavo a na scassa un aotr.		Chiodo con chiodo da se si cava.		Un diavo a na scassa un aotr.		
+212	pms	alone	Una fior a fa nen primavera.		Una fronde non fa primavera.		Una fior a fa nen primavera.		
+213	pms	alone	Da la mostra as conoss la pessa.		Gli uomini si conoscono al parlare e le campane al sonare.		Da la mostra as conoss la pessa.		
+214	pms	alone	Le volp as conssio.		Quando la volpe predica, guardatevi, galline.		Le volp as conssio.		
+215	pms	alone	Chi ai pias bianch e chi neir, chi la crosta, chi la molea.		Chi la vuol salsa, e chi dolce di sale.		Chi ai pias bianch e chi neir, chi la crosta, chi la molea.		
+216	pms	alone	Chi a l'a la testa mola, ch' as buta nen a conpete con chi a l'a dura		Chi ha cervelliera di vetro, non vada a battaglia di sassi.		Chi a l'a la testa mola, ch' as buta nen a conpete con chi a l'a dura		
+217	pms	alone	Esse carn e ongia.		Esser come pane e cacio.		Esse carn e ongia.		
+218	pms	alone	An temp d' carestia pan d' vessa.		A chi e affamato Ogni cibo e grato.		An temp d' carestia pan d' vessa.		
+219	pms	alone	Esse tut' istessa farina.		Esser tagliati di una misura.		Esse tut' istessa farina.		
+220	pms	alone	Prima mi e peùi j' aotri.		Fa bene a te e ai tuoi, e poi agli altri se tu puoi.		Prima mi e peùi j' aotri.		
+221	pms	alone	Quand a j'e nen ii gat, ii rat a balo.		Quando la gatta non e in paese, i topi ballano.		Quand a j'e nen ii gat, ii rat a balo.		
+222	pms	alone	A peleria un poi (una pules) per pieje la grassa.		Scorticar una pulce per venderne la pelle		A peleria un poi (una pules) per pieje la grassa.		
+223	pms	alone	An mancanssa d' ù cavaj j' aso a troto.		In mancanza di cavalli gli asini trottano.		An mancanssa d' ù cavaj j' aso a troto.		
+224	pms	alone	Fa lo ch' it deve e peùi lassa core.		Fa il dovere e non temere.		Fa lo ch' it deve e peùi lassa core.		
+225	pms	alone	La lenga a bat dov el dent a deùl.		La lingua va, dove gli duole il dente.		La lenga a bat dov el dent a deùl.		
+226	pms	alone	Goardesse ben noi prima d' critiche j' aotri.		Guardati ai piedi!		Goardesse ben noi prima d' critiche j' aotri.		
+227	pms	alone	Bustiche un vespe.		Non istuzzicare il formicaio.		Bustiche un vespe.		
+228	pms	alone	Da l'opera as conoss chi a la fata.		L' opera loda il maestro.		Da l'opera as conoss chi a la fata.		
+229	pms	alone	Ij can gross as mordo nen tra d' lor.		Un asino non mangia l'altro.		Ij can gross as mordo nen tra d' lor.		
+230	pms	alone	Parle del luv, mentre ch' el luv ariva.		Cosa ragionata per via va.		Parle del luv, mentre ch' el luv ariva.		
+231	pms	alone	A bon intenditor poche parole basto.		Al buono intenditor poche parole.		A bon intenditor poche parole basto.		
+232	pms	alone	Chi veul capi, capissa!		Al buono intenditor poche parole.		Chi veul capi, capissa!		
+233	pms	alone	Pie doi colomb con una fava.		Con una figliuola si fanno due generi.		Pie doi colomb con una fava.		
+234	pms	alone	Esse an mes a doi pericol.		Trovarsi stretto fra due assi.		Esse an mes a doi pericol.		
+235	sal	alone	Ciucci e mulu carreca n' culu, Sciumenta e caddhu carreca de spaddha.		Cavallo e cavalla cavalcali sulla spalla; Asino e mulo cavalcali sul culo.		Ciucci e mulu carreca n' culu, Sciumenta e caddhu carreca de spaddha.		
+236	sal	alone	Ci cullu zueppu pratteca, 'n capu de rannu zoppeca.		A chi va collo zoppo, gli se n'appicca		Ci cullu zueppu pratteca, 'n capu de rannu zoppeca.		
+237	sal	alone	La mamma pe la figlia Li megliu morsi se ssuttiglia.		Chi ha figlioli, tutti i bocconi non son suoi.		La mamma pe la figlia Li megliu morsi se ssuttiglia.		
+238	sal	alone	La fimmena è comu la castagna: Liscia de fore e de intra magagna.		Bella in vista, Dentro triste.		La fimmena è comu la castagna: Liscia de fore e de intra magagna.		
+239	scn	alone	Apri porta di ferru pugnu d'oru.	Un pugno d'oro apre la porta di ferro.	Il martello d' argento spezza le porte di ferro.	32.4	Apri porta di ferru pugnu d'oru.		
+240	scn	alone	Chiavi d'oru apri ad ogni parti.	La chiave d'oro apre ogni serratura e da' accesso a qualsiasi luogo.	Colle chiavi d'oro si apre ogni porta	25.5	Chiavi d'oru apri ad ogni parti.		
+241	scn	alone	Cu' offenni scrivi in pulviri, e cu' è offisu scrivi in marmuru.	Chi offende scrive nella polvere, e chi è offeso scrive nel marmo.	Chi la fa, se la dimentica; ma non chi la riceve.	14.6	Cu' offenni scrivi in pulviri, e cu' è offisu scrivi in marmuru.		
+242	scn	alone	Ogni maravagghia dura tri jorna.		Nessuna meraviglia dura più di tre giorni.		Ogni maravagghia dura tri jorna.		
+243	scn	alone	A santi vecchi 'un si cci addumanu lampi		Ai santi vecchi non gli si dà più incenso.		A santi vecchi 'un si cci addumanu lampi		
+244	scn	alone	Cara costa la vigna di la costa.		Caro costa la vigna della costa.		Cara costa la vigna di la costa.		
+245	scn	alone	Cui nun simina nò moddu ne duru, Veni la stati e si gratta lu culu		Chi dorme d'Agosto, dorme a suo costo.		Cui nun simina nò moddu ne duru, Veni la stati e si gratta lu culu		
+246	scn	alone	La simenza di lu figgMolu, pri San Marcu si metti 'n càudu.		Chi vuole un buon bacato Per S. Marco, o posto o nato.		La simenza di lu figgMolu, pri San Marcu si metti 'n càudu.		
+247	scn	alone	Prestu pri natura, tardu pri vintura.		Presto per natura, e tardi per ventura.		Prestu pri natura, tardu pri vintura.		
+248	scn	alone	Cori cuntenti e li vòrtiili 'n coddu		Cuor contento e sacco sul collo.		Cori cuntenti e li vòrtiili 'n coddu		
+249	scn	alone	A li bisogni servimi l'amici		Al bisogno si conosce l'amico.		A li bisogni servimi l'amici		
+250	scn	alone	Ama a cui t'ama, e sia macàri petra		Ama chi t'ama, rispondi a chi ti chiama.		Ama a cui t'ama, e sia macàri petra		
+251	scn	alone	Amari e non essiri amatu è tempu pirdutu.		Amare e non essere amato è tempo perso.		Amari e non essiri amatu è tempu pirdutu.		
+252	scn	alone	Cui pati pr'amuri nun senti duluri.		Chi soffre per amor non sente pene.		Cui pati pr'amuri nun senti duluri.		
+253	scn	alone	A un lintu cani 'na bona cuda.		Ogni cattivo cane ha la coda lunga		A un lintu cani 'na bona cuda.		
+254	scn	alone	Li cani ahbajanu a chiddi ch'un canuscinu.		I cani abbaiano a chi non conoscono.		Li cani ahbajanu a chiddi ch'un canuscinu.		
+255	scn	alone	Lu cani pri la matri, Lu cavaddu pri lu patri.		Dal cani la cagna; e dalla cagna il cane.		Lu cani pri la matri, Lu cavaddu pri lu patri.		
+256	scn	alone	Cui duna prestu, duna dui voti.		Chi dà presto, è come se desse due volte		Cui duna prestu, duna dui voti.		
+257	scn	alone	Fa beni e nun guardari a cui.		Fa bene e non guardare a cui.		Fa beni e nun guardari a cui.		
+258	scn	alone	Lu carvuni si nun tinci mascaria		Il carbone, o scotta o tinge.		Lu carvuni si nun tinci mascaria		
+259	scn	alone	Pri un monacu nun si perdi un cunventu.		Per una pecora non si guasta la forma.		Pri un monacu nun si perdi un cunventu.		
+260	scn	alone	Ad ogni chiavi cc'è la so firmatura.		Ogni chiave ha la sua toppa.		Ad ogni chiavi cc'è la so firmatura.		
+261	scn	alone	Quannu si cunta è nenti.		È buona quando si può contare.		Quannu si cunta è nenti.		
+262	scn	alone	Cui nun pò chiddu chi voli, chiddu chi pò vogghia		Chi non può fare come vuole, faccia come può.		Cui nun pò chiddu chi voli, chiddu chi pò vogghia		
+263	scn	alone	Cui nun pò viviri 'ntra un gottu, si calassi 'n terra		Chi non può bere nell'oro, beva nel vetro.		Cui nun pò viviri 'ntra un gottu, si calassi 'n terra		
+264	scn	alone	È cchiù la spisa chi la prisa.		È più la spesa che il profitto.		È cchiù la spisa chi la prisa.		
+265	scn	alone	Cu' ad àutru 'ncueta, se stissu mulesta.		Chi altri tribola, se non posa.		Cu' ad àutru 'ncueta, se stissu mulesta.		
+266	scn	alone	Ligna di nuci, Né cìnniri né luci.		Legno di noce fa disperare la massaia.		Ligna di nuci, Né cìnniri né luci.		
+267	scn	alone	Fa debbiti, fa debbiti, 'N ti fari malipàtiri; Cu debbiti e nun debbiti, 'N galera 'un si cci va.		Per debiti non s'è ancora impiccato nessuno.		Fa debbiti, fa debbiti, 'N ti fari malipàtiri; Cu debbiti e nun debbiti, 'N galera 'un si cci va.		
+268	scn	alone	Dui donni e 'na gaddina fannu un mircatu		Tre donne fanno un mercato, e quattro fanno una fiera		Dui donni e 'na gaddina fannu un mircatu		
+269	scn	alone	La figghia com'è additata, La stuppa com' è filata		La giovane com' è allevata, La stoppa com' è filata.		La figghia com'è additata, La stuppa com' è filata		
+270	scn	alone	La secunna mugghieri caca 'ntra lì vacili d' argenti!		La prima è asinella, la seconda è tortorella		La secunna mugghieri caca 'ntra lì vacili d' argenti!		
+271	scn	alone	Unni canta la gaddina, nun pòi alluggiari la sira		Non dar i calzoni alla moglie.		Unni canta la gaddina, nun pòi alluggiari la sira		
+272	scn	alone	Cui fila e duna a filari, Massara si fa chiamari.		Chi fila e fa filare, Buona massaia si fa chiamare.		Cui fila e duna a filari, Massara si fa chiamari.		
+273	scn	alone	La robba sta cu cui la sapi tèniri.		La roba sta con chi la sa tenere.		La robba sta cu cui la sapi tèniri.		
+274	scn	alone	A lu picciriddu senza denti, Friddu fa di tutti tempi.		Al bambin che non ha denti, Freddo fa di tutti i tempi.		A lu picciriddu senza denti, Friddu fa di tutti tempi.		
+275	scn	alone	Cui nasci è beddu, cui si marita è bonu, cui mori è santu.		Quando nascono son tutti belli, quando si maritano, tutti buoni, e quando muoiono, son tutti santi.		Cui nasci è beddu, cui si marita è bonu, cui mori è santu.		
+276	scn	alone	Mai vecchia si ricorda di partu.		Il male del parto è un male smemorato.		Mai vecchia si ricorda di partu.		
+277	scn	alone	Nun pòi chiamari la figghia bedda S' 'un è passata la valuredda		La madre non può dire che sia suo il figliuolo, Finché non ha avuto il vainolo.		Nun pòi chiamari la figghia bedda S' 'un è passata la valuredda		
+278	scn	alone	Li paroli nun jìnchinu panza		Le parole non empiono corpo		Li paroli nun jìnchinu panza		
+279	scn	alone	Fa beni e parrà pocu		Il bel del gioco, è il far dei fatti e parlar poco.		Fa beni e parrà pocu		
+280	scn	alone	Pri duluri nun si pò muriri.		Di dolore non si muore, ma d'allegrezza sì.		Pri duluri nun si pò muriri.		
+281	scn	alone	Tantìcchia di feli fa amaru tantu meli.		Poco fiele fa amaro molto miele.		Tantìcchia di feli fa amaru tantu meli.		
+282	scn	alone	Occhiu nun vidi, cori nun cridi.		Quel che l'occhio non vede, il cuor non crede.		Occhiu nun vidi, cori nun cridi.		
+283	scn	alone	La matinata fa la jurnata		La mattina è la madre dei mestieri, e la notte dei pensieri		La matinata fa la jurnata		
+284	scn	alone	Giuvini è cui è sanu, e riccu cui 'un havi a dari.		Giovane è chi è sano.		Giuvini è cui è sanu, e riccu cui 'un havi a dari.		
+285	scn	alone	Cu' joca nun dormi.		Chi gioca non dorme.		Cu' joca nun dormi.		
+286	scn	alone	Cui fuj la giustizia si cunnanna.		Chi fugge il giudizio si perde.		Cui fuj la giustizia si cunnanna.		
+287	scn	alone	Nuddu fa nenti pri nenti		Col nulla si fa nulla.		Nuddu fa nenti pri nenti		
+288	scn	alone	Si cridi cchiù a lu mali chi a lu beni.		Si crede più il male del bene.		Si cridi cchiù a lu mali chi a lu beni.		
+289	scn	alone	Aprili, quannu chianci e quannu ridi.		Aprile, quando piange e quando ride.		Aprili, quannu chianci e quannu ridi.		
+290	scn	alone	Està in invernu e nell'invernu estati, Nun ti darannu mai li boni annati.		Quando il verno è nella state, e la state nell'inverno buona derrata.		Està in invernu e nell'invernu estati, Nun ti darannu mai li boni annati.		
+291	scn	alone	Jinnàru e Frivaru, Pigghia la gaddina di lu masunaru		Gennaio non lascia gallina a pollaio.		Jinnàru e Frivaru, Pigghia la gaddina di lu masunaru		
+292	scn	alone	Né di Stati ne di 'Nvernu, Mai lassati lu manteddu		Né di state né di verno Non andar senza mantello		Né di Stati ne di 'Nvernu, Mai lassati lu manteddu		
+293	scn	alone	Omu mortu nun pò fari guerra.		Uomo morto non fa guerra.		Omu mortu nun pò fari guerra.		
+294	scn	alone	Cui muta loco, muta vintura.		Chi muta lato, muta stato		Cui muta loco, muta vintura.		
+295	scn	alone	Cui muta terra, nun muta natura		Col mutar di paese non si muta cervello.		Cui muta terra, nun muta natura		
+296	scn	alone	A bon cavaddu nun cci manca sedda.		A buon cavallo non manca sella.		A bon cavaddu nun cci manca sedda.		
+297	scn	alone	Joriia mali 'mpijati, su' prestu tagghiati.		I giorni spesi bene, sono i meglio impiegati.		Joriia mali 'mpijati, su' prestu tagghiati.		
+298	scn	alone	L'omu putruni, mori a ragnuni.		Di povertà la chiave è la pigrizia.		L'omu putruni, mori a ragnuni.		
+299	scn	alone	Lu Signuri nun caca ficu e pàssuli.		Chi non mette corpo non cava.		Lu Signuri nun caca ficu e pàssuli.		
+300	scn	alone	Cu' havi la cada di pagghia, si scanta sempri ca cci pigghia focu.		Chi ha coda di paglia, ha sempre paura che gli pigli fuoco.		Cu' havi la cada di pagghia, si scanta sempri ca cci pigghia focu.		
+301	scn	alone	Unni 'un cci pò' stari, 'un ti vriugnari di fùjri		Gamba mia, non è vergogna, Di fuggir quando bisogna.		Unni 'un cci pò' stari, 'un ti vriugnari di fùjri		
+302	scn	alone	Si nun cc'è la pacenzia, è fìnuta.		Chi non ha pazienza, non ha niente.		Si nun cc'è la pacenzia, è fìnuta.		
+303	scn	alone	Arrinnatu, campa pinatu		Vita d'entrata, vita stentata.		Arrinnatu, campa pinatu		
+304	scn	alone	Di lu frutta si conusci l'arvulu		Dal frutto si conosce l'albero		Di lu frutta si conusci l'arvulu		
+305	scn	alone	Ogni erva si conusci a la simenza.		Ogni erba si conosce al seme.		Ogni erva si conusci a la simenza.		
+306	scn	alone	Acqua, cunsigghiu e sali, A cu' nu nn' addumanna 'un cci nni dari		Acqua e fogo non si nega à nessuno.		Acqua, cunsigghiu e sali, A cu' nu nn' addumanna 'un cci nni dari		
+307	scn	alone	Cui cunta 'na cosa pri dittir, spissu resta munsignaru.		Chi parla per udita, spesso aspetti la mentita.		Cui cunta 'na cosa pri dittir, spissu resta munsignaru.		
+308	scn	alone	Quannu a tavula si' 'nvitatu, Va prestu pri nun essiri aspittatu.		Chi dà spesa, non dia disagio.		Quannu a tavula si' 'nvitatu, Va prestu pri nun essiri aspittatu.		
+309	scn	alone	Cu' havi fidi a Diu, 'un pirisci mai.		A chi ben crede, Dio provvede.		Cu' havi fidi a Diu, 'un pirisci mai.		
+310	scn	alone	Lu Signuri sapi chiddu ch'havi a fari.		Dio sa quel che fa.		Lu Signuri sapi chiddu ch'havi a fari.		
+311	scn	alone	Quantu va 'na missa 'n vita, 'un cci vannu centu ddoppu morti.		Val più una messa in vita che cento in morte.		Quantu va 'na missa 'n vita, 'un cci vannu centu ddoppu morti.		
+312	scn	alone	Ed è lu 'mpisu, e si cci dunanu tri jorna di tempu.		Si dà tre dì a uno che s'abbia ad impiccare.		Ed è lu 'mpisu, e si cci dunanu tri jorna di tempu.		
+313	scn	alone	Lu pèntiri poi nun giuva.		Il pentirsi è una morte.		Lu pèntiri poi nun giuva.		
+314	scn	alone	Cui voli prestu muriri, Lavasi la testa, e vaja a durmiri.		Chi vuol morire, Si lavi il capo e vada a dormire.		Cui voli prestu muriri, Lavasi la testa, e vaja a durmiri.		
+315	scn	alone	Hai un mali? dillu a tutti.		Il male si deve portare in palme di mano		Hai un mali? dillu a tutti.		
+316	scn	alone	Cui cchiù sapi, cchiù travagghia.		Chi più capisce, più patisce.		Cui cchiù sapi, cchiù travagghia.		
+317	scn	alone	La scienza è pazzia, si nun si cuverna cu lu bonu giudiziu.		La scienza è follia, se senno non la governa.		La scienza è pazzia, si nun si cuverna cu lu bonu giudiziu.		
+318	scn	alone	A ìu livàrisi la mascara si conusci lu mascaratu.		I travestiti si conoscono al levar della maschere.		A ìu livàrisi la mascara si conusci lu mascaratu.		
+319	scn	alone	La bona vita manteni la vecchia zita.		La buona vita fa la faccia pulita.		La bona vita manteni la vecchia zita.		
+320	scn	alone	Cui mali mancia, assai dijuna.		Assai digiuna, chi mal mangia.		Cui mali mancia, assai dijuna.		
+321	scn	alone	Ogni dui uri è duluri, Ma chiddu di la tavula è maggiuri.		Ogni dolore è dolore, Ma quel della tavola è maggiore.		Ogni dui uri è duluri, Ma chiddu di la tavula è maggiuri.		
+322	scn	alone	Tutti cosi vennu a sdegnanu, lu pani 'un sdegna mai		Il pane non vien mai a noia.		Tutti cosi vennu a sdegnanu, lu pani 'un sdegna mai		
+323	scn	alone	Lu fattu è nnimicu di lu pirfettu		Il meglio è nemico del bene		Lu fattu è nnimicu di lu pirfettu		
+324	scn	alone	Cui perdi l'onuri, nun lu trova cchiù.		Chi ha buttato via una volta la vergogna, non la ripiglia più.		Cui perdi l'onuri, nun lu trova cchiù.		
+325	scn	alone	Lu viziusu 'un havi vrigogna.		Il vizio è nemico della vergogna.		Lu viziusu 'un havi vrigogna.		
+326	scn	alone	Nun pigghiari l'acqua 'ntra lu panàru.		Non portar l'acqua nel vaglio.		Nun pigghiari l'acqua 'ntra lu panàru.		
+327	scn	alone	Adasciu, adasciu si fa gran caminu.		Pian, piano si va lontano.		Adasciu, adasciu si fa gran caminu.		
+328	scn	alone	Suverchiu manciari fa ammalari.		Ogni eccesso è vizioso.		Suverchiu manciari fa ammalari.		
+329	scn	alone	Dammi a manciari, ca ti fazzu arrichiri.		Dice il porco: dammi, dammi, Ne contar mesi, ne anni.		Dammi a manciari, ca ti fazzu arrichiri.		
+330	scn	alone	Medicu vecchiu, spiziali riccu e barberi giuvini.		Barbiere giovine e medico vecchio.		Medicu vecchiu, spiziali riccu e barberi giuvini.		
+331	scn	alone	Passaru vecchiu nun trasi in gaggia.		Rete nuova uccel vecchio non prende.		Passaru vecchiu nun trasi in gaggia.		
+332	scn	alone	Forza di giuvini e cunsigghiu di vecchi.		Fatti di giovani e consigli di vecchi.		Forza di giuvini e cunsigghiu di vecchi.		
+333	scn	alone	Centu misuri e un tagghiu.		Misura tre e taglia una.		Centu misuri e un tagghiu.		
+334	scn	alone	Megghiu prossimu vicinu, chi parenti luntanu.		Meglio un prossimo vicino, che un lontano cugino.		Megghiu prossimu vicinu, chi parenti luntanu.		
+335	scn	alone	Aspettari e nun viniri, Iri a tavula e nun manciari, Iri a lettu e nun durmiri, Su tri cosi di muriri.		Aspettare, e non venire, Stare in letto, e non dormire, Ben servire e non gradire, Son tre cose da morire.		Aspettari e nun viniri, Iri a tavula e nun manciari, Iri a lettu e nun durmiri, Su tri cosi di muriri.		
+336	scn	alone	Ancora nun à natu, e si chiama Cola		Ancora non è nata, e vediamola maritata.		Ancora nun à natu, e si chiama Cola		
+337	scn	alone	Matrimoni e Viscuvati di lu celu su calati.		Nozze e magistrato dal ciel è destinato.		Matrimoni e Viscuvati di lu celu su calati.		
+338	scn	alone	Una pecura virminosa 'nfetta 'na jnia.		Una pecora infetta n'ammorba una setta.		Una pecura virminosa 'nfetta 'na jnia.		
+339	scn	alone	A sonu si canusci la campana.		Gli uomini si conoscono al parlare e le campane al sonare.		A sonu si canusci la campana.		
+340	scn	alone	Diu lascia fari, no suprafari.		Chi crede d'ingannare Iddio, inganna se stesso.		Diu lascia fari, no suprafari.		
+341	scn	alone	Robba fatta a furtu dura tempu curtu.		Chi dei panni altrui si veste, presto si spoglia.		Robba fatta a furtu dura tempu curtu.		
+342	scn	alone	A lu celu 'un si va senza fatiga.		Andare in paradiso col guancialino.		A lu celu 'un si va senza fatiga.		
+343	scn	alone	Cui a li vinti nun sa, a li trenta nun fa, a li quaranta peju va.		Se di trenta non sei, non sai, non hai, Senz' essere, sapere e aver morrai.		Cui a li vinti nun sa, a li trenta nun fa, a li quaranta peju va.		
+344	scn	alone	Fa beni prima a li parenti toi, Doppu a cui piaci di l'amici toi.		Fa bene a te e ai tuoi, e poi agli altri se tu puoi.		Fa beni prima a li parenti toi, Doppu a cui piaci di l'amici toi.		
+345	scn	alone	Ne tonica fa monicu, ne cricca fa parrinu.		La barba non fa il filosofo.		Ne tonica fa monicu, ne cricca fa parrinu.		
+346	scn	alone	A paisi undi vai, come vidi fari, fai.		Paese che vai, usanza che trovi.		A paisi undi vai, come vidi fari, fai.		
+347	scn	alone	'Nsignari la via a li pellegrini.		Non bisogna insegnare ai gatti a rampicare.		'Nsignari la via a li pellegrini.		
+348	scn	alone	Nun andari a ligna senza corda.		Chi va a caccia senza cani, torna a casa senza lepri.		Nun andari a ligna senza corda.		
+349	scn	alone	Senza ferri nun si po fari causetti.		Senza l' occhiello non s' affibbia il bottone		Senza ferri nun si po fari causetti.		
+350	scn	alone	Pira fatta, cadi sula.		Quando la pera è matura, casca da sé.		Pira fatta, cadi sula.		
+351	scn	alone	Nun si dici muttu si nun è parti o tuttu.		Non si grida al lupo ch' e' non sia lupo o can bigio.		Nun si dici muttu si nun è parti o tuttu.		
+352	scn	alone	Anda cui voli, cui non voli manda.		Chi và, vuole; chi manda, non se ne cura.		Anda cui voli, cui non voli manda.		
+353	scn	alone	Ogni acqua leva siti.		Ogni acqua spegne fuoco.		Ogni acqua leva siti.		
+354	scn	alone	No arrisbigghiari lu cani ca dormi.		Non istuzzicare il formicaio.		No arrisbigghiari lu cani ca dormi.		
+355	scn	alone	Bona muggheri è la prima ricchizza di la casa.		Chi incontra buona moglie ha gran fortuna.		Bona muggheri è la prima ricchizza di la casa.		
+356	scn	alone	Pisti l'acqua 'ntra lu murtaru.		Far un buco nell' acqua.		Pisti l'acqua 'ntra lu murtaru.		
+357	scn	alone	Cui nun po fari quannu voli, facissi quannu po.		Chi non può fare come vuole, faccia come può.		Cui nun po fari quannu voli, facissi quannu po.		
+358	scn	alone	Cu lu tempu si maturanu li nespuli.		Col tempo e con la paglia si maturan le sorbe.		Cu lu tempu si maturanu li nespuli.		
+359	scn	alone	Amaru cui metti lu jditu 'mmenzu di la porta.		Non entri tra fuso e rocca chi non vuol essere filato.		Amaru cui metti lu jditu 'mmenzu di la porta.		
+360	srd	alone	Biadu quie ischeddat in palas anzenas.	Beato chi scotta (prende esempio, apprende) alle spalle (a spese) altrui.	Beato chi impara a spese d'altri.	23.3	Biadu quie ischeddat in palas anzenas.		
+361	srd	alone	Sa lupu ogni petta s' hat potidu mandìgare, foras de sa sua.		Lupo non mangia mai ciccia di lupo		Sa lupu ogni petta s' hat potidu mandìgare, foras de sa sua.		
+362	srd	alone	Qui si corcat cum cane, cum pùlighe sinde pesat.		Chi va a letto coi cani, si leva colle pulci.		Qui si corcat cum cane, cum pùlighe sinde pesat.		
+363	srd	alone	Est plus sa salza qui non su piscile.		La giunta è più della derrata		Est plus sa salza qui non su piscile.		
+364	srd	alone	Qui furat prò atere, impiccat ad ipse et tota.		Chi ruba per altri è impiccato per sé.		Qui furat prò atere, impiccat ad ipse et tota.		
+365	srd	alone	Dai su malu pagadore, tirande su qui podes.		Dal mal pagatore o aceto o cercone.		Dai su malu pagadore, tirande su qui podes.		
+366	srd	alone	Paraula non battit morte.		Le parole non fanno lividi.		Paraula non battit morte.		
+367	srd	alone	Qui si pesat chifco faghet bona zoronada.		La mattina è la madre dei mestieri, e la notte dei pensieri		Qui si pesat chifco faghet bona zoronada.		
+368	srd	alone	Su pensare ad sa nocte.		La notte è madre de' consigli.		Su pensare ad sa nocte.		
+369	srd	alone	Su cane de s'hortulanu ne mandigat, nen laxat mandigare.		Can dell'ortolano non mangia lattuga, e non lascia mangiare agli altri.		Su cane de s'hortulanu ne mandigat, nen laxat mandigare.		
+370	srd	alone	Ogni die non est Pascila.		Ogni dì non è festa.		Ogni die non est Pascila.		
+371	srd	alone	Sa die mala est prò qui e morit.		Il male è per chi va; chi campa si rifa		Sa die mala est prò qui e morit.		
+372	srd	alone	Qui est fora de su balla, ballat bene.		Fuor del pericolo ognuno è bravo.		Qui est fora de su balla, ballat bene.		
+373	srd	alone	Qui non hat, non dat.		Nessuno dà quel che non ha.		Qui non hat, non dat.		
+374	srd	alone	Ogni cosa a tempus sou.		Di stagione tutto è buono.		Ogni cosa a tempus sou.		
+375	srd	alone	S'amigu provadu tenelu contu.		Amico vecchio e casa nuova.		S'amigu provadu tenelu contu.		
+376	srd	alone	Su poveru mancu sos parentes tenet amigos.		Dove non è roba, anche i cani se ne vanno.		Su poveru mancu sos parentes tenet amigos.		
+377	srd	alone	Su mazzone una bolta ruet in jobu.		Anche delle volpi si piglia.		Su mazzone una bolta ruet in jobu.		
+378	srd	alone	Mezus chivarzu in domo sua, qui non pòddine in domo anzena.		Più vale il fumo di casa mia, che il fuoco dell' altrui.		Mezus chivarzu in domo sua, qui non pòddine in domo anzena.		
+379	srd	alone	Piscamos ed cojuados sunt dai Deus destinados.		Nozze e magistrato dal ciel è destinato.		Piscamos ed cojuados sunt dai Deus destinados.		
+380	srd	alone	Dai su canjigu si connoschet su puzone.		Gli uomini si conoscono al parlare e le campane al sonare.		Dai su canjigu si connoschet su puzone.		
+381	srd	alone	Non alimentes mazzoneddos in domo.		Chi s' allieva la serpe in seno, è pagato di veleno.		Non alimentes mazzoneddos in domo.		
+382	srd	alone	Samuna sa cabitta ad s'ainu, ainu est et ainu istat.		Lavar il capo all' asino.		Samuna sa cabitta ad s'ainu, ainu est et ainu istat.		
+383	srd	alone	Quando su gustu est in sala, Su disgustu est in s' iscala.		La bonnaccia, burrasca minaccia.		Quando su gustu est in sala, Su disgustu est in s' iscala.		
+384	srd	alone	Mezus unu bonu amigu qui non unu malu parente.		Val più un amico che cento parenti.		Mezus unu bonu amigu qui non unu malu parente.		
+385	srd	alone	Minestra iscaldida non est mai bona		Non fidarti di nemico riconciliato.		Minestra iscaldida non est mai bona		
+386	srd	alone	Sa muzere de su ladrone non riet semper.		Le allegrezze de' tristi duran poco.		Sa muzere de su ladrone non riet semper.		
+387	srd	alone	Ricchesas male factas, pagu profectu.		Della roba di mal acquisto non se ne vede allegrezza.		Ricchesas male factas, pagu profectu.		
+388	srd	alone	Mezus est hoe s'ou qui non cras sa pudda.		E meglio oggi un Carlino che domani un Fiorino.		Mezus est hoe s'ou qui non cras sa pudda.		
+389	srd	alone	Qui in janua anzena iscultat, sos males suos intendet.		Chi sta in ascolteria, sente cose che non vorria.		Qui in janua anzena iscultat, sos males suos intendet.		
+390	srd	alone	De ogni herva nde faghet una fascia.		Fa d'ogni lana un peso.		De ogni herva nde faghet una fascia.		
+391	srd	alone	Ognune bajulat sa rughe sua.		Ognuno ha la sua croce.		Ognune bajulat sa rughe sua.		
+392	srd	alone	Ognunu est Paba in domo sua.		In casa sua ciascuno è re.		Ognunu est Paba in domo sua.		
+393	srd	alone	Sa pira cherva tantas boltas nde ruet prima de sa facta		Al macello va più capretti giovani che vecchi.		Sa pira cherva tantas boltas nde ruet prima de sa facta		
+394	srd	alone	Qui dispretiat su pagu, in su meda ruet.		Chi non tien conto del poco, non acquista l'assai.		Qui dispretiat su pagu, in su meda ruet.		
+395	srd	alone	Sa tazza tinniada (chinnida) durat de pitis.		Basta più una conca fessa che una sana.		Sa tazza tinniada (chinnida) durat de pitis.		
+396	srd	alone	Tantos teraccos, tantos inimigos.		Tanti servitori, tanti nemici.		Tantos teraccos, tantos inimigos.		
+397	srd	alone	Qui andat a pianu, andat sanu.		Chi va piano, va sano e chi va sano, va lontano.		Qui andat a pianu, andat sanu.		
+398	srd	alone	Quie su qui queret narat, su qui non queret intendet.		Se dici quel che non devi, sentirai quel che non vuoi.		Quie su qui queret narat, su qui non queret intendet.		
+399	srd	alone	Dai su tantu faeddare nde succedint sos errores.		A molto parlare, molto errare.		Dai su tantu faeddare nde succedint sos errores.		
+400	srd	alone	A su caddu s'isprone, ad sa femina su bastone		Donne, asini e noci voglion le mani atroci.		A su caddu s'isprone, ad sa femina su bastone		
+401	srd	alone	Ispectare sa manna a bucca abberta.		Non attendere i maccheroni in bocca.		Ispectare sa manna a bucca abberta.		
+402	srd	alone	Un iscuja bi queret ad sa morte.		La morte sempre trova qualche scusa.		Un iscuja bi queret ad sa morte.		
+403	srd	alone	Non istighes mai sa espe.		Non istuzzicare il formicaio.		Non istighes mai sa espe.		
+404	srd	alone	Segundu sos superiores sunt sos subditos.		Quel che fa il signore, fanno poi molti.		Segundu sos superiores sunt sos subditos.		
+405	srd	alone	Sa morte de su mazzone est sa salude de sos anzones.		La morte de' lupi e sanità delle pecore.		Sa morte de su mazzone est sa salude de sos anzones.		
+406	srd	alone	Istare tra su marteddu et s' incudine.		Tra di botta e di rugiolone.		Istare tra su marteddu et s' incudine.		
+407	srd	sentence	Sa pira cherva tantas boltas nde ruet prima de sa facta		Al macello va più capretti giovani che vecchi.		Sa pira cherva tantas boltas nde ruet prima de sa facta, (altr.) De sa pira, nende qui nde falat sa facta, nde falat sa cherva.	La pera che non è matura (acerba) sovente ne cade (dall'albero) prima della matura.	train
+408	vec	alone	Chi lavora ga una camisa, chi che no lavora ghe ne ga do	Chi lavora ha una camicia, chi non lavora ne ha due	Chi fila, ha una camiscia, e chi non fila, ne ha due.	46.9	Chi lavora ga una camisa, chi che no lavora ghe ne ga do		
+409	vec	alone	El vin fa bon sangue	Il vino fa bene al sangue (si intende anche l'umore).	Carne fa carne, pan fa sangue, vin mantiene, pesce fa vesce, erba fa merda.	20.0	El vin fa bon sangue		
+410	vec	alone	Le done ghe ne sa una carta più del diavolo.	Le donne ne sanno una più del diavolo.	La donna ne sa un punto più del diavolo.	55.8	Le done ghe ne sa una carta più del diavolo.		
+411	vec	alone	Proverbio no fala.		Proverbio non falla, misura non cala, superbia non dura, pensier non riesce.		Proverbio no fala.		
+412	vec	alone	Bondanza stufa, e carestia fa fame.		L'abbondanza genera fastidio.		Bondanza stufa, e carestia fa fame.		
+413	vec	alone	Chi g' ha la briga, se la destriga.		A chi dole il dente, se lo cavi.		Chi g' ha la briga, se la destriga.		
+414	vec	alone	Cavai che sua, dona che pianze e omo che zura, no crederghe		Lagrime di donna fontana di malizia.		Cavai che sua, dona che pianze e omo che zura, no crederghe		
+415	vec	alone	Quatro lagrimete, quatro candelete, Volta el canton, passa el dolor.		Alla morte del marito, poca cera e molto lucignolo.		Quatro lagrimete, quatro candelete, Volta el canton, passa el dolor.		
+416	vec	alone	Conti spessì, amicizia longa.		Conti spessi, amicizia lunga.		Conti spessì, amicizia longa.		
+417	vec	alone	De chi me fido, me guarda Dio; De chi no me fido, me guarderò io.		Dagli amici mi guardi Dio, Che dai nemici mi guarderò io.		De chi me fido, me guarda Dio; De chi no me fido, me guarderò io.		
+418	vec	alone	Chi perde g'ha sempre torto, chi vince g'ha sempre rason.		Chi perde ha sempre torto.		Chi perde g'ha sempre torto, chi vince g'ha sempre rason.		
+419	vec	alone	Aqua che core xe sempre neta.		Acqua che corre non porta veleno.		Aqua che core xe sempre neta.		
+420	vec	alone	No xe villan chi de vila sia, Ma xe vilan chi dise vilania.		Non è villano perchè in villa stia, Ma villano è chi usa la villania.		No xe villan chi de vila sia, Ma xe vilan chi dise vilania.		
+421	vec	alone	Chi g'ha piegore, g'ha pele; chi g'ha bò, g'ha corni.		Chi ha capre, ha corna		Chi g'ha piegore, g'ha pele; chi g'ha bò, g'ha corni.		
+422	vec	alone	La morte no la sparagna a nissun.		La morte non perdona al forte		La morte no la sparagna a nissun.		
+423	vec	alone	De sicuro no glie xe che la morte.		Di sicuro non c'è che la morte.		De sicuro no glie xe che la morte.		
+424	vec	alone	Tuti i osei no canta.		Ogni uccello non canta.		Tuti i osei no canta.		
+425	vec	alone	Lege veneziana dura 'na setimana.		Legge veneziana, dura una settimana		Lege veneziana dura 'na setimana.		
+426	vec	alone	Chi dorme, no pia pesce.		Chi dorme, non piglia pesci		Chi dorme, no pia pesce.		
+427	vec	alone	Nobile senza soldi xe come un feral senza ogio.		La nobiltà poco si prezza, se vi manca la ricchezza.		Nobile senza soldi xe come un feral senza ogio.		
+428	vec	alone	El vin amaro, te sia caro.		Vino amaro, tienlo caro.		El vin amaro, te sia caro.		
+429	vec	alone	Un falò ghe ne ciama cento.		Un disórdine ne fa cento.		Un falò ghe ne ciama cento.		
+430	vec	alone	Rosso de sera, bon tempo se spera; Rosso de matina, la piova se avicina.		Aria rossa da sera, buon tempo mena.		Rosso de sera, bon tempo se spera; Rosso de matina, la piova se avicina.		
+431	vec	alone	L'aseno xe sempre aseno, anca co una bela gualdrapa		La scimmia è sempre scimmia, anco vestita di seta.		L'aseno xe sempre aseno, anca co una bela gualdrapa		
+432	vec	alone	Una mosca ghe par un caval.		Far d'una pulce un cavallo.		Una mosca ghe par un caval.		
+433	vec	alone	Al medico, al confessor e a l'avocato Bisogna dirghe ogni pecato.		Al confessore, medico e avvocato non tenere il ver celato.		Al medico, al confessor e a l'avocato Bisogna dirghe ogni pecato.		
+434	vec	alone	Xe megio cascar da la fenestra che dai copi.		E meglio cadere dalle finestre che dal tetto.		Xe megio cascar da la fenestra che dai copi.		
+435	vec	alone	El rovere no fa naranze.		Il leccio non fa olive.		El rovere no fa naranze.		
+436	vec	alone	Un diavolo scazza l'altro.		Chiodo con chiodo da se si cava.		Un diavolo scazza l'altro.		
+437	vec	alone	Ose de un, ose de nissun.		Bisogna sentire ambe due le campane innanzi che si dia la sentenza.		Ose de un, ose de nissun.		
+438	vec	alone	Dio no sera una porta che nol averza un porton.		Non si serra mai una porta che non se n'apre un' altra.		Dio no sera una porta che nol averza un porton.		
+439	vec	alone	Del primo amor no sc se scorda mai.		I primi amori sono i migliori.		Del primo amor no sc se scorda mai.		
+440	vec	alone	Dal canto se conosse la galina.		Gli uomini si conoscono al parlare e le campane al sonare.		Dal canto se conosse la galina.		
+441	vec	alone	I asini se conosse dal basto.		Gli uomini si conoscono al parlare e le campane al sonare.		I asini se conosse dal basto.		
+442	vec	alone	Amici de bonazza, in te le burasche i te nega.		Amico di Ventura, Molto briga e poco dura		Amici de bonazza, in te le burasche i te nega.		
+443	vec	alone	Minestra riscaldà, poco dura e poco fa.		Non fidarti di nemico riconciliato.		Minestra riscaldà, poco dura e poco fa.		
+444	vec	alone	La mugier del ladro non ride sempre		Non ride sempre la moglie del ladro.		La mugier del ladro non ride sempre		
+445	vec	alone	Chi stà ben, no se descomoda.		Chi sta bene non si tramuti.		Chi stà ben, no se descomoda.		
+446	vec	alone	Barba ben insaonada xe meza tagiada (fata).		Barba bagnata e mezza rasa		Barba ben insaonada xe meza tagiada (fata).		
+447	vec	alone	Fioi e colombi smerda le case.		Tre cose imbrattan la casa, le galline, le donne, i polli.		Fioi e colombi smerda le case.		
+448	vec	alone	Xe megio un vovo ancuo, che una galina doman.		E meglio oggi un Carlino che domani un Fiorino.		Xe megio un vovo ancuo, che una galina doman.		
+449	vec	alone	I zoveni pol morir, ma i vechi à da morir.		La morte non guarda solamente al libro de' vecchi.		I zoveni pol morir, ma i vechi à da morir.		
+450	vec	alone	San Matia s' el trova giazzo el lo porta via; se nol lo trova, el giazzo se rinova.		A san Mattia la neve per la via.		San Matia s' el trova giazzo el lo porta via; se nol lo trova, el giazzo se rinova.		
+451	vec	alone	Chi se tagia el naso, se insanguena la boca.		Chi si taglia 'l naso, s' insanguina la bocca.		Chi se tagia el naso, se insanguena la boca.		
+452	vec	alone	Scoa nova scoa ben.		Fattor nuovo, tre di buono.		Scoa nova scoa ben.		
+453	vec	alone	Chi tropo parla, spesso fala.		A molto parlare, molto errare.		Chi tropo parla, spesso fala.		
+454	vec	alone	Corpo passùo no crede a dezun.		Corpo satollo non crede al digiuno.		Corpo passùo no crede a dezun.		
+455	vec	alone	Cent' ani de guai (malinconia) no paga un soldo de debito.		Un carro di fastidj non paga un quattrin di debito.		Cent' ani de guai (malinconia) no paga un soldo de debito.		
+456	vec	alone	A chi sparagna, La gata magna		Masseria, massoria, Viene il diavolo e portala via.		A chi sparagna, La gata magna		
+457	vec	alone	A chi tuto sparagna, El diavolo magna		Masseria, massoria, Viene il diavolo e portala via.		A chi tuto sparagna, El diavolo magna		
+458	vec	alone	Le bronze coverte xe quele che scota.		Dio mi guardi da chi ha poche parole.		Le bronze coverte xe quele che scota.		
+459	vec	alone	Chi cerca, cata e chi cerne s' inzavata.		Chi cerca, trova e chi dorme si sogna.		Chi cerca, cata e chi cerne s' inzavata.		
+460	vec	alone	La giozza continua magna la piera.		Goccia morta fossa fa.		La giozza continua magna la piera.		
+461	vec	alone	D' un mal nassi un ben.		Non c'è male senza bene.		D' un mal nassi un ben.		
+462	vec	alone	Chi xe fortùnà in amor, xe desfortunà nel zogo		Chi ha fortuna in amor, non giuochi a carte.		Chi xe fortùnà in amor, xe desfortunà nel zogo		
+463	vec	alone	Chi xe disgrazià, ghe tempesta nel forno.		A chi è disgraziato, gli tempesta nel forno.		Chi xe disgrazià, ghe tempesta nel forno.		
+464	vec	alone	Pare che guadagna, Fio che magna		A padre avaro figliuol prodigo.		Pare che guadagna, Fio che magna		
+465	vec	alone	Chi tuto vol, gnente ga.		Chi tutto vuole, tutto perde.		Chi tuto vol, gnente ga.		
+466	vec	alone	Omo avisà xe mezzo armà.		Uomo avvertito, mezzo munito.		Omo avisà xe mezzo armà.		
+467	vec	alone	Quando la barca va, ogni mincion la para.		Ognuno sa navigare quando e buon vento.		Quando la barca va, ogni mincion la para.		
+468	vec	alone	Fra cani no i se morsega.		Un asino non mangia l'altro.		Fra cani no i se morsega.		
+469	vec	alone	Chi va primo al molin, primo masena.		Chi prima nasce, prima pasce.		Chi va primo al molin, primo masena.		
+470	vec	alone	Do paroni in t' una volta non se pol servir.		Chi due padroni ha da servire Ad uno ha da mentire.		Do paroni in t' una volta non se pol servir.		
