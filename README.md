@@ -13,7 +13,9 @@ source, with its license; the scripts in `fetch/` download and convert the other
 files) into `train`, `valid` and `test` TSV files, and `train.py` fine-tunes
 NLLB-200 on them in both directions with Italian and English, then scores each direction with
 BLEU and chrF. Varieties that NLLB-200 does not cover get a new language token initialised from
-the closest covered one (`vernacvla/varieties.py`).
+the closest covered one (`vernacvla/varieties.py`). With `--split-by-ref` validation and test are drawn by
+the pivot sentence, and with `--frozen <folder>` they are read from files stored once, so that they stay the same
+when the sources change.
 
 ```
 python build.py lij --data <data folder> --out corpus
@@ -23,7 +25,8 @@ python train.py lij --corpus corpus --out runs --flores <FLORES-200 devtest> --z
 `one_model_per_variety.ipynb` runs both steps on Colab for the first varieties. `train_joint.py` trains instead
 one adapter on several varieties together, with the direct pairs between varieties of the OLDI
 Seed, so that one model translates between any two of them (`one_model_all_varieties.ipynb`, NLLB-200 3.3B on an
-A100). With `--hints`, the source of a training pair is followed by the senses that the dictionaries of the site
+A100); since the multiparallel sources give the same Italian sentence in several varieties, it keeps out of training
+every pair whose Italian or English sentence is held out by any variety. With `--hints`, the source of a training pair is followed by the senses that the dictionaries of the site
 give to up to 3 of its words and by the Italian equivalent of a saying it contains (`vernacvla/hints.py`), so
 that the model learns to choose the sense from the context; `hints_tests.py` writes the test sets of polysemy
 and sayings kept out of training (`data/hints-tests`).

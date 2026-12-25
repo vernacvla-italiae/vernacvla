@@ -7,8 +7,10 @@ any two of them, Italian and English, and score every direction.
 Training joins, for each variety, its pairs with Italian and English (at most --cap per
 direction, drawn by a fixed seed) and the direct pairs between varieties of the OLDI Seed,
 whose sentences are aligned across languages; a pair is left out when either side is in the
-validation or test set of its variety. A variety with no direct pairs (Ladin) is translated
-into the others zero-shot.
+validation or test set of its variety, and when its Italian or English sentence is held out by any
+variety in --corpus (or is in the FLORES-200 devtest of --flores), since the multiparallel sources
+give the same Italian sentence in several varieties. A variety with no direct pairs (Ladin) is
+translated into the others zero-shot.
 
 Scores: each variety with its pivots on its own test set (and, with --mt-en, with the English that
 pivot_en.py wrote for the varieties paired with Italian only, as "test-mt"); on the FLORES-200 devtest, for the
@@ -35,7 +37,7 @@ import random
 import shutil
 from pathlib import Path
 
-from build import Near, capital, clean
+from build import Near, capital, clean, drop_held, held_pivots, norm
 from vernacvla.varieties import NEW
 from vernacvla.hints import Hints, Sayings, found, key, words
 from vernacvla.nllb import (ATTN, ATTN_FFN, LANG, DEFAULT_MODEL, attach_lora, average_adapters, build_dataset, chrfpp,
@@ -149,6 +151,13 @@ def main():
     train = {l: read(a.corpus / l / "train.tsv") for l in a.langs}
     test = {l: read(a.corpus / l / "test.tsv") for l in a.langs}
     held = {l: {r[l] for s in ("valid", "test") for r in read(a.corpus / l / f"{s}.tsv")} for l in a.langs}
+    # the pivot sentences held out by any variety, and those of the FLORES-200 devtest scored here, are in no
+    # training pair (nor in the back-translations, the English by machine, the replay and the sayings below)
+    flores_piv = [x for pv in ("it", "en") if a.flores and (a.flores / f"{LANG[pv]}.devtest").exists()
+                  for x in (a.flores / f"{LANG[pv]}.devtest").read_text(encoding="utf-8").splitlines()]
+    piv_held = held_pivots(a.corpus, flores_piv)
+    train, dropped = drop_held(train, piv_held)
+    print("training pairs dropped, their pivot sentence is held out by a variety:", dropped)
     # the targeted test sets: every pair whose variety side has one of their sayings, or is one of their
     # polysemy sentences, is kept out of training
     holdout, poly_held = collections.defaultdict(set), set()
@@ -179,7 +188,7 @@ def main():
     # back-translations: synthetic source, real variety; only into the variety, at most as many as the real pairs
     for l in a.langs if a.bt else []:
         if (a.bt / f"{l}.tsv").exists():
-            bt = [r for r in read(a.bt / f"{l}.tsv") if not out_of(l, r[l])]
+            bt = [r for r in read(a.bt / f"{l}.tsv") if not out_of(l, r[l]) and norm(r["ref"]) not in piv_held]
             for pv in sorted({r["pivot"] for r in bt}):
                 rows = [r for r in bt if r["pivot"] == pv]
                 rows = rng.sample(rows, min(a.cap, count.get(f"{l}-{pv}", 0), len(rows)))
@@ -188,7 +197,8 @@ def main():
     # English by machine (pivot_en.py), both ways, only as many as the real English pairs lack to reach --cap
     mt = {l: read(a.mt_en / f"{l}.tsv") for l in a.langs if a.mt_en and (a.mt_en / f"{l}.tsv").exists()}
     for l, rows in mt.items():
-        rows = [r for r in rows if r["split"] == "train" and r[l] not in held[l] and not out_of(l, r[l])]
+        rows = [r for r in rows if r["split"] == "train" and r[l] not in held[l] and not out_of(l, r[l])
+                and norm(r["ref"]) not in piv_held and norm(r.get("it", "")) not in piv_held]
         rows = rng.sample(rows, max(0, min(a.cap - count.get(f"{l}-en", 0), len(rows))))
         x, y = [r[l] for r in rows], [r["ref"] for r in rows]
         directions += [(x, y, l, "en"), (y, x, "en", l)]
@@ -197,7 +207,8 @@ def main():
     for l in a.langs if a.replay else []:
         if (a.replay / f"{l}.tsv").exists():
             rp = [r for r in read(a.replay / f"{l}.tsv")
-                  if not out_of(l, r["src"] if r["src_lang"] == l else r["tgt"])]
+                  if not out_of(l, r["src"] if r["src_lang"] == l else r["tgt"])
+                  and norm(r["tgt"] if r["src_lang"] == l else r["src"]) not in piv_held]
             for s, t in sorted({(r["src_lang"], r["tgt_lang"]) for r in rp}):
                 pv = t if s == l else s
                 rows = [r for r in rp if (r["src_lang"], r["tgt_lang"]) == (s, t)]
@@ -227,7 +238,7 @@ def main():
         # B: each saying with its Italian equivalent, always with its hint, both ways (the pairs with the literal
         # translation, already in the corpus, teach the translation without the hint)
         for l in a.langs if hints.sayings_on else []:
-            say = [r for r in hints.sayings(l)[0] if not out_of(l, r[0])]
+            say = [r for r in hints.sayings(l)[0] if not out_of(l, r[0]) and norm(r[2]) not in piv_held]
             for src, tgt, s, t in (([r[0] for r in say], [r[2] for r in say], l, "it"),
                                    ([r[2] for r in say], [r[0] for r in say], "it", l)):
                 if src:
