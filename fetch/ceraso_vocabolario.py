@@ -89,6 +89,11 @@ for head, rest in entries:
     if re.match(r"[\[(]?\s*vedi\b", rest, re.I):
         continue
     it = re.split(r"[.;:\[(]|,\s", rest)[0].strip()
+    # headwords that the OCR misreads, checked on the page images: "Casa - Casa" (p. 57), a form spelled as
+    # its gloss, read as Caso, and Milo (melo) read as Mito
+    if (head, it) == ("Caso", "Casa"):
+        continue
+    head = {"Mito": "Milo"}.get(head, head)
     it = re.sub(r"-(at[oa]|it[oa]|ut[oa]|to|so|nso|sso|a)$", "", it).strip(" ,-")
     if not re.fullmatch(r"[A-ZÀ-Ýa-zà-ÿ'’ ]+", it) or not 1 <= len(it.split()) <= 8:
         continue
