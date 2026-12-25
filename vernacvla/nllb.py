@@ -54,14 +54,14 @@ def add_languages(model, tok):
             emb[tok.convert_tokens_to_ids(t)] = emb[tok.convert_tokens_to_ids(NEW[t])]
 
 
-def load_base(model_id: str = DEFAULT_MODEL, adapter: str | None = None):
-    """Load NLLB (fp16 on GPU, OOM-safe), add the missing language tokens, and optionally
-    merge a trained LoRA adapter."""
+def load_base(model_id: str = DEFAULT_MODEL, adapter: str | None = None, dtype=None):
+    """Load NLLB (fp16 on GPU, fp32 on the CPU unless `dtype` says otherwise, OOM-safe), add the
+    missing language tokens, and optionally merge a trained LoRA adapter."""
     os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
     from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
     _free()
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    dtype = torch.float16 if device == "cuda" else torch.float32
+    dtype = torch.float16 if device == "cuda" else (dtype or torch.float32)
     # an adapter saved with its tokenizer keeps the language tokens it was trained with, in
     # its order, even after NEW has changed (the first joint run has 14 of the 19 tokens)
     own = adapter and os.path.exists(os.path.join(adapter, "tokenizer_config.json"))
@@ -132,8 +132,9 @@ def build_dataset(tok, directions, max_len: int = 256, seed: int = 13):
 
 def finetune(ft, tok, dataset, out_dir: str, epochs: int = 2, lr: float = 2e-4,
              batch_size: int = 4, grad_accum: int = 4, save: str = "no", save_steps: int = 2000,
-             max_steps: int = -1, seed: int = 42, keep: int = 2, dev=None):
-    """LoRA fine-tune (fp16, gradient checkpointing). Saves the adapter to out_dir.
+             max_steps: int = -1, seed: int = 42, keep: int = 2, dev=None, bf16: bool = False):
+    """LoRA fine-tune (fp16 on GPU, with `bf16` bf16 autocast on the CPU; gradient checkpointing). Saves the
+    adapter to out_dir.
 
     save="steps" writes a checkpoint every `save_steps` steps (the last `keep` are kept) and
     save="epoch" one per epoch (all kept, for choosing the epoch on validation); in both
@@ -154,7 +155,8 @@ def finetune(ft, tok, dataset, out_dir: str, epochs: int = 2, lr: float = 2e-4,
         output_dir=trainer_dir, num_train_epochs=epochs, max_steps=max_steps,
         per_device_train_batch_size=batch_size, gradient_accumulation_steps=grad_accum,
         gradient_checkpointing=True, gradient_checkpointing_kwargs={"use_reentrant": False},
-        learning_rate=lr, seed=seed, fp16=torch.cuda.is_available(), logging_steps=100,
+        learning_rate=lr, seed=seed, fp16=torch.cuda.is_available(),
+        bf16=bf16 and not torch.cuda.is_available(), use_cpu=not torch.cuda.is_available(), logging_steps=100,
         **group,   # batches of similar lengths: far less padding, more steps per hour
         save_strategy=save, save_steps=save_steps,
         save_total_limit=keep if save == "steps" else None, report_to=[],

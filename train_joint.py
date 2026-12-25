@@ -138,6 +138,10 @@ def main():
     ap.add_argument("--hints-holdout", type=Path, help="folder of hints_tests.py: its polysemy sentences and the pairs with "
                     "one of its sayings are not trained")
     ap.add_argument("--hints-tests", type=Path, help="folder of hints_tests.py: score polysemy and sayings")
+    ap.add_argument("--bf16", action="store_true", help="on the CPU, train with the weights in bf16 and bf16 autocast "
+                    "(fp32 otherwise; on the GPU fp16 in any case)")
+    ap.add_argument("--train-only", action="store_true", help="save the adapter without scoring it (score it later "
+                    "with --eval-only, e.g. on its CTranslate2 export with --ct2)")
     a = ap.parse_args()
     rng = random.Random(a.seed)
     hints = Hints(a.hints, words_on="words" not in a.hints_off, sayings_on="sayings" not in a.hints_off) if a.hints else None
@@ -465,7 +469,8 @@ def main():
         model, tok = load_ct2(str(a.ct2), *a.ct2_threads) if a.ct2 else load_base(a.model, adapter=str(adapter))
         evaluate_all(model, tok, a.eval_only)
         return
-    model, tok = load_base(a.model)
+    import torch
+    model, tok = load_base(a.model, dtype=torch.bfloat16 if a.bf16 else None)
     if a.zero_shot:
         evaluate_all(model, tok, "zero-shot")
     native = [LANG[l] for l in a.langs if a.train_native and l not in ("it", "en") and LANG[l] not in NEW]
@@ -487,7 +492,9 @@ def main():
         dev = build_dataset(tok, pairs, seed=0)
     finetune(ft, tok, build_dataset(tok, directions, seed=a.seed), out_dir=str(out / "adapter"), epochs=a.epochs, lr=a.lr,
              batch_size=a.batch, grad_accum=a.accum, save="steps", save_steps=500, max_steps=a.max_steps,
-             seed=a.seed, keep=a.keep, dev=dev)
+             seed=a.seed, keep=a.keep, dev=dev, bf16=a.bf16)
+    if a.train_only:
+        return
     evaluate_all(ft, tok, "lora")
     if not a.no_pivot:
         samples(ft, tok)
