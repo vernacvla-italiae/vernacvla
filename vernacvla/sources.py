@@ -644,6 +644,7 @@ TABLES = [
     ("lombardo/candiani-inferno", "candiani-inferno", "public domain"),
     ("piemontese/azeglio-ignorante", "azeglio-ignorante", "public domain"),
     ("piemontese/noste-reis", "noste-reis", NC),
+    ("sardo/farina-frasi", "farina-frasi", NC),
 ]
 
 

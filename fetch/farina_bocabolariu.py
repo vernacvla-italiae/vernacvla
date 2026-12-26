@@ -16,8 +16,15 @@ pairs are taken from each entry:
     the other way round ("mettere lo sgambetto a uno, parere s'anca a unu", "Fare a gara, fachere a bínchides de
     pare", "abbéll'abbéllu, pian pianino"), cut at the brackets and at ; and :.
 Abbreviations of place (n., l., c. o., olian., org. ...) are removed from the start of a Sardinian run. The
-dictionary is of Nuoro, with Logudorese and Campidanese forms marked as such; all are srd. Mostly single words:
-clean=0, group = farina-<part>-<headword>.
+dictionary is of Nuoro, with Logudorese and Campidanese forms marked as such; all are srd. clean=0, group =
+farina-<part>-<headword>.
+The phrases that are whole expressions with their translation go to sardo/farina-frasi, for training; the rest
+stays in sardo/farina-bocabolariu, for the dictionaries only. A phrase goes to farina-frasi when it has at least 3
+Sardinian and 2 Italian words, the Italian is closed by the punctuation of the entry (not by a bracket, a colon,
+an ellipsis or an abbreviation such as "opp.", "femm.", "it."), ends in a vowel and not in an article, preposition
+or conjunction, carries no comment of the author ("detto", "cioè", "significa", "nome", "id.", "v.") and, when the
+Italian comes first, follows a ";" (otherwise it is often the tail of a definition: "Per persona molto istruita,
+paret unu ribu bocau").
 --download fetches the PDF and keeps the typed words in raw/, gzipped.
 """
 import gzip, json, os, re, subprocess, sys, tempfile, urllib.request, pathlib, html, unicodedata
@@ -127,7 +134,12 @@ def tidy(t):
     return t.strip(" ,;:.()").strip()
 
 
-rows = []
+# phrases kept for training (see the docstring)
+SENTENCE_END = re.compile(r"[aeiouàèéìíòóù][!?]?$")
+COMMENT = re.compile(r"(?i)\b(?:significa|contr|detto|detta|detti|dette|predett[oaie]|cioè|ossia|ossìa|può|nome|id|"
+                     r"opp|it|ecc|letteralm|pure|anche|v)\b")
+LOOSE_END = re.compile(r"\b(?:o|a|e|di|da|in|con|per|il|lo|la|le|gli|i|un|una|od|ad|che|del|della|al|alla)$")
+rows, frasi = [], []
 for h, body, p in entries:
     second = part2 is not None and p >= part2
     part = 2 if second else 1
@@ -151,12 +163,21 @@ for h, body, p in entries:
         if s1 == "r" and t1.rstrip().endswith(","):
             ita = re.split(r"[;(:)]|\.\s", t1.rstrip()[:-1])[-1]
             srd = re.split(r"[;(:)]", t2)[0]
+            before, after = t1.rstrip()[:-1][:-len(ita)], t2[len(srd):]
+            closed = before.rstrip().endswith(";") and not re.search(r"\b\w{1,4}\.", ita) and \
+                not re.match(r"\s*(?:se|o|od|oppure|cioè|ossia|ossìa|come|pure|anche|v)\b", ita) and \
+                bool(re.match(r"\s*(?:[;.,)!?](?!\S)|$)", after))
         elif s1 == "i" and re.match(r"\s*,\s", t2):
             srd = re.split(r"[;(:)]", t1)[-1]
             ita = re.split(r"[;(:)]|\.\s", t2.lstrip()[1:])[0]
+            after = t2.lstrip()[1:][len(ita):]
+            closed = bool(re.match(r"\s*(?:[.;,)!?](?!\S)|$)", after)) and not re.search(r"\b\w\.\s*$", srd) and \
+                not (re.match(r"\s*che\b", ita) and not re.search(r"[!?]\s*$", srd) and
+                     not re.match(r"\s*(?:chi|ancu|itte|ite)\b", srd, re.I))  # a relative clause: a comment
         else:
             continue
-        srd, ita = tidy(LABEL.sub("", srd.strip())), tidy(ita)
+        closed = closed and "…" not in ita
+        srd, ita = tidy(LABEL.sub("", srd.strip())), re.sub(r" ,", ",", tidy(ita))
         if not srd or not ita or BAD.search(srd) or BAD.search(ita):
             continue
         if re.search(r"(?:^|\s)-", srd + " " + ita) or "." in srd.rstrip("!?") or len(ita.split()) > 12:
@@ -164,6 +185,12 @@ for h, body, p in entries:
         if re.match(r"(?i)(come|cioè|detto|pure|anche|meglio|più)\b", ita) or \
                 re.search(r"(?:^|\s)[^\W\daeio](?:\s|$)", srd + " " + ita):  # comments, cut abbreviations
             continue
-        rows.append(("srd", srd, "it", ita, "", 0, grp))
+        if closed and len(srd.split()) >= 3 and len(ita.split()) >= 2 and SENTENCE_END.search(ita) and \
+                not COMMENT.search(ita) and not LOOSE_END.search(ita):
+            frasi.append(("srd", srd, "it", ita, "", 0, grp))
+        else:
+            rows.append(("srd", srd, "it", ita, "", 0, grp))
 
 write(D, rows)
+(D.parent / "farina-frasi").mkdir(exist_ok=True)
+write(D.parent / "farina-frasi", frasi)
