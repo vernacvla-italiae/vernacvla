@@ -3,6 +3,9 @@ weights, keeping its tokenizer (with the new language tokens) next to it, so tha
 folder is all the server needs.
 
     python serve/export.py <adapter> <out>
+
+<adapter> can also be a model of the Hub (e.g. facebook/nllb-200-distilled-600M), exported with the language
+tokens of varieties.py and no adapter.
 """
 import os, shutil, sys
 
@@ -14,8 +17,11 @@ def export(adapter, out, tmp="/tmp/vernacvla-merged"):
     if os.path.exists(os.path.join(out, "model.bin")):
         return out
     import ctranslate2, json
-    base = json.load(open(os.path.join(adapter, "adapter_config.json")))["base_model_name_or_path"]
-    model, tok = load_base(base, adapter)
+    if os.path.exists(os.path.join(adapter, "adapter_config.json")):
+        base = json.load(open(os.path.join(adapter, "adapter_config.json")))["base_model_name_or_path"]
+        model, tok = load_base(base, adapter)
+    else:   # a model without adapter (the base model, to score it as the adapters are scored)
+        model, tok = load_base(adapter)
     model.save_pretrained(tmp)
     tok.save_pretrained(tmp)
     del model

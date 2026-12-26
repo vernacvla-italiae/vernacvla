@@ -4,7 +4,9 @@
         --fraction 0.5 --seed 13 --corpus-commit f9c4eea --out probe-runs.csv [--zs-dir <run with zero-shot>]
 
 chrF++ is recomputed from the saved translations (sacreBLEU, word order 2), the standard error by 100 bootstrap
-samples of the sentences, and the FLORES scores against the FLORES+ references, as reports/scaling/build.py does.
+samples of the sentences. FLORES is the text of FLORES+ on both sides (the probe translates the FLORES+ devtest, and
+scores it against FLORES+): the rows keep the names of reports/scaling/build.py, where "flores200-devtest" are the
+directions of the FLORES-200 languages in that text, with the same test_id as the rows of the study.
 """
 import argparse
 import csv

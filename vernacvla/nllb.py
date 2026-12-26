@@ -210,12 +210,13 @@ def translate(model, tok, texts, src: str, tgt: str, bs: int = 8, max_len: int =
 
 
 
-def load_ct2(path: str, inter: int = 1, intra: int = 0):
-    """The CTranslate2 export of serve/export.py on the CPU, with int8 weights as the server runs it:
-    inter replicas of the model translate batches in parallel, intra threads each."""
+def load_ct2(path: str, inter: int = 1, intra: int = 0, device: str = "cpu"):
+    """The CTranslate2 export of serve/export.py with int8 weights, on the CPU as the server runs it (or on the
+    GPU with device="cuda", the same int8 weights): inter replicas of the model translate batches in parallel,
+    intra threads each."""
     import ctranslate2
     from transformers import AutoTokenizer
-    return (ctranslate2.Translator(path, device="cpu", compute_type="int8", inter_threads=inter, intra_threads=intra),
+    return (ctranslate2.Translator(path, device=device, compute_type="int8", inter_threads=inter, intra_threads=intra),
             AutoTokenizer.from_pretrained(path))
 
 

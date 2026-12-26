@@ -130,6 +130,7 @@ def main():
                     "(serve/export.py), on the CPU with int8 weights, as the server translates")
     ap.add_argument("--ct2-threads", type=int, nargs=2, default=(1, 0), metavar=("REPLICAS", "THREADS"),
                     help="with --ct2: replicas of the model working in parallel, and threads for each")
+    ap.add_argument("--ct2-device", default="cpu", choices=("cpu", "cuda"), help="with --ct2: where it runs (int8 in both)")
     # lexical hints (vernacvla/hints.py), proposals A and B of "Conoscenza lessicale nel training"
     ap.add_argument("--hints", type=Path, help="tables of python -m vernacvla.hints compile: train with hints, score "
                     "without and with them")
@@ -491,7 +492,7 @@ def main():
         if a.average:
             ckpts = sorted((out / "adapter-trainer").glob("checkpoint-*"), key=lambda p: int(p.name.split("-")[1]))
             adapter = average_adapters([str(c) for c in ckpts[-a.average:]], str(out / f"adapter-avg{a.average}"))
-        model, tok = load_ct2(str(a.ct2), *a.ct2_threads) if a.ct2 else load_base(a.model, adapter=str(adapter))
+        model, tok = load_ct2(str(a.ct2), *a.ct2_threads, device=a.ct2_device) if a.ct2 else load_base(a.model, adapter=str(adapter))
         evaluate_all(model, tok, a.eval_only)
         return
     import torch
