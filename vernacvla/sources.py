@@ -645,6 +645,15 @@ TABLES = [
     ("piemontese/azeglio-ignorante", "azeglio-ignorante", "public domain"),
     ("piemontese/noste-reis", "noste-reis", NC),
     ("sardo/farina-frasi", "farina-frasi", NC),
+    ("lombardo/lmowiktionary", "lmowiktionary", "CC BY-SA 4.0"),
+    ("lombardo/ducato-pontida-voci", "ducato-pontida-voci", NC),
+    ("comuni/chambradoc-archivio", "chambradoc-archivio", NC),
+    ("francoprovenzale/chambradoc-archivio", "chambradoc-archivio", NC),
+    ("francoprovenzale/tapazovaldoten", "tapazovaldoten", NC),
+    ("francoprovenzale/patoisvda-frasi", "patoisvda-frasi", NC),
+    ("comuni/vento-sole-nw", "vento-sole-nw", NC),
+    ("comuni/lfsag-tramontana-nw", "lfsag-tramontana-nw", NC),
+    ("piemontese/lfsag-bagnolo", "lfsag-bagnolo", NC),
 ]
 
 
