@@ -8,7 +8,11 @@
   "enable_gpu": true,
   "enable_internet": true,
   "machine_shape": "NvidiaTeslaT4",
-  "dataset_sources": ["donatomeoli/vernacvla-probe-data"],
-  "kernel_sources": [],
+  "dataset_sources": [
+    "donatomeoli/vernacvla-probe-data"
+  ],
+  "kernel_sources": [
+    "donatomeoli/vernacvla-probe"
+  ],
   "competition_sources": []
 }
