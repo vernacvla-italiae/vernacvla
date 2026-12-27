@@ -11,8 +11,6 @@
   "dataset_sources": [
     "donatomeoli/vernacvla-probe-data"
   ],
-  "kernel_sources": [
-    "donatomeoli/vernacvla-probe"
-  ],
+  "kernel_sources": [],
   "competition_sources": []
 }
