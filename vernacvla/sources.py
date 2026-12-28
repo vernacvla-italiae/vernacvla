@@ -680,6 +680,21 @@ TABLES = [
     ("abruzzese/finamore-1880", "finamore-1880", "public domain"),
     ("comuni/crocioni-arcevia", "crocioni-arcevia", "public domain"),
     ("ligure/deize", "deize", "permission of the holder"),
+    # second round of the word hunt (28/12/2026), checked in the same way
+    ("pugliese/caccia-de-vincentiis-apu", "caccia-de-vincentiis-apu", "public domain"),
+    ("comuni/caccia-avolio-cit", "caccia-avolio-cit", NC),
+    ("comuni/caccia-chierichini-and-cit", "caccia-chierichini-and-cit", NC),
+    ("comuni/caccia-crocioni-cit", "caccia-crocioni-cit", "public domain"),
+    ("comuni/caccia-en-wiktionary-cit", "caccia-en-wiktionary-cit", "CC BY-SA 4.0"),
+    ("comuni/caccia-laziali-cit", "caccia-laziali-cit", NC),
+    ("corso/caccia-wiktionary-cos", "caccia-wiktionary-cos", "CC BY-SA 4.0"),
+    ("griko/caccia-rize-griche-grk", "caccia-rize-griche-grk", NC),
+    ("griko/caccia-s-tommasi-grk", "caccia-s-tommasi-grk", "CC BY-NC 4.0"),
+    ("molisano/caccia-it-wikipedia-mol", "caccia-it-wikipedia-mol", "CC BY-SA 4.0"),
+    ("molisano/caccia-wikibooks-mol", "caccia-wikibooks-mol", "CC BY-SA 4.0"),
+    ("molisano/caccia-ziccardi-mol", "caccia-ziccardi-mol", NC),
+    ("napoletano/caccia-d-ambra-nap", "caccia-d-ambra-nap", "public domain"),
+    ("napoletano/caccia-wiktionary-nap", "caccia-wiktionary-nap", "CC BY-SA 4.0"),
     # forms of 603 basic Italian concepts missing from the dictionaries, hunted online on 28/12 and checked
     # on the source pages by an independent checker (see each README); the holders of the sources that are
     # not open gave their permission by telephone on 28/12/2026
