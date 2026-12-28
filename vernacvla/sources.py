@@ -654,6 +654,31 @@ TABLES = [
     ("comuni/vento-sole-nw", "vento-sole-nw", NC),
     ("comuni/lfsag-tramontana-nw", "lfsag-tramontana-nw", NC),
     ("piemontese/lfsag-bagnolo", "lfsag-bagnolo", NC),
+    # lexicons of the search "come si dice" (28/12), cleaned and checked on two samples of 100 rows
+    # against the scans, at most 3% of wrong rows left (see each README)
+    ("siciliano/traina-lemmi", "traina-lemmi", "CC BY-SA 3.0"),
+    ("siciliano/mortillaro", "mortillaro", "public domain"),
+    ("lombardo/cherubini-voci", "cherubini-voci", "public domain"),
+    ("lombardo/banfi-voci", "banfi-voci", "public domain"),
+    ("lombardo/itwiktionary-equivalenti", "itwiktionary-equivalenti", "CC BY-SA 4.0"),
+    ("friulano/pirona", "pirona", "public domain"),
+    ("friulano/pirona-botanico", "pirona-botanico", "public domain"),
+    ("mocheno/wiktionary-pivot-en", "wiktionary-pivot-en", "CC BY-SA 4.0"),
+    ("cimbro/wiktionary-incubator", "wiktionary-incubator", "CC BY-SA 4.0"),
+    ("friulano/wiktionary-incubator", "wiktionary-incubator", "CC BY-SA 4.0"),
+    ("sardo/spano-italiano-sardo", "spano-italiano-sardo", "public domain"),
+    ("sardo/porru-dizionariu", "porru-dizionariu", "public domain"),
+    ("corso/apertium-cos-ita", "apertium-cos-ita", "GPL-3.0"),
+    ("veneto/ricci-trentino", "ricci-trentino", "public domain"),
+    ("veneto/patuzzi-lemmi", "patuzzi-lemmi", "public domain"),
+    ("veneto/pajello-lemmi", "pajello-lemmi", "public domain"),
+    ("veneto/itwiktionary-glosse", "itwiktionary-glosse", "CC BY-SA 4.0"),
+    ("pugliese/devincentiis-tarantino", "devincentiis-tarantino", "public domain"),
+    ("griko/itwiki-grico-glossario", "itwiki-grico-glossario", "CC BY-SA 4.0"),
+    ("calabrese/malara", "malara", "public domain"),
+    ("calabrese/marzano-lemmi", "marzano-lemmi", "public domain"),
+    ("abruzzese/finamore-1880", "finamore-1880", "public domain"),
+    ("comuni/crocioni-arcevia", "crocioni-arcevia", "public domain"),
 ]
 
 
