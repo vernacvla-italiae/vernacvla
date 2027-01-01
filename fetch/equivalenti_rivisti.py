@@ -1,6 +1,6 @@
 """The dialect sayings with an Italian equivalent of the five converters (duringsfeld_equivalenti, pitre_proverbi_equivalenti,
 raccolte_equivalenti, tiraboschi_equivalenti, wikiquote_equivalenti), reviewed by hand and merged, and the Sicilian
-phrases of Castagnola's Fraseologia sicolo-toscana (castagnola_fraseologia, not reviewed yet: OCR-filtered only), for
+phrases of Castagnola's Fraseologia sicolo-toscana (castagnola_fraseologia, reviewed against the scan on 01/01/2027), for
 the sayings of the site (scripts/idioms.py of vernacvla-italiae.github.io).
 
     python fetch/equivalenti_rivisti.py [<data>]
