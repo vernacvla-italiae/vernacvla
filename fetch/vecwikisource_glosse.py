@@ -64,6 +64,8 @@ def download():
                                 "text": text.decode("utf-8")}, ensure_ascii=False) + "\n")
     print(n, "pages kept", file=sys.stderr)
 
+WRONG = {("avrete", "ed"), ("fa", "come"), ("lì", "ella")}
+
 
 def first_clause(g):
     g = plain(g)
@@ -72,9 +74,26 @@ def first_clause(g):
     return g.strip(" .,:!?«»\"“”'’-—–―=")
 
 
+# glosses that are not Italian equivalents ("''niovo'', per ''nuovo''" names a variant form; "nel senso
+# di", "per non dire" introduce a paraphrase; "verbo", "sost." are labels) and titles of works
+NOT_EQ = re.compile(r"^(?:per|invece di|anziché|anziche|in luogo di|come|o|ossia|cioè|vedi|v)$|^(?:per non dire|"
+                    r"nel senso di|in senso|detto di|detto per|riferito|si riferisce|qui per|qui vale|qui sta|"
+                    r"usato|usata|adoperato|raccolt[io]|pubblicat[oaie]|stampat[oaie]|edit[oaie]|canti popolari|"
+                    r"poesie|nome d|cognome|soprannome|villaggio|paese|frazione|contrada|chiesa|calle|campo|rio)\b", re.I)
+LABEL_TAIL = re.compile(r",?\s*(?:nome proprio|verbo|sost(?:antivo)?\.?|agg(?:ettivo)?\.?|avv(?:erbio)?\.?|s\.\s*[mf]\.?)$", re.I)
+FUNC1 = {"per", "di", "a", "da", "in", "con", "che", "il", "la", "lo", "le", "gli", "i", "e", "o", "un", "una", "del",
+         "nel", "al", "come", "non", "se", "ma", "si"}
+
+
 def good_gloss(g, lemma):
-    return (g and not re.search(r"\d", g) and len(W.findall(g)) <= 12 and not EXPLAIN.match(g)
-            and g.lower() != lemma.lower())
+    if not g or re.search(r"\d", g) or len(W.findall(g)) > 8 or EXPLAIN.match(g) or NOT_EQ.match(g):
+        return False
+    ws = [w.lower() for w in W.findall(g)]
+    if not ws or (len(ws) == 1 and ws[0] in FUNC1) or g.lower() == lemma.lower():
+        return False
+    if len(W.findall(lemma)) == 1 and len(ws) >= 5:
+        return False                          # one word glossed by a sentence: an explanation
+    return True
 
 
 ITEM = re.compile(r"'{2,3}([^'\n]+?)'{2,3}\s*(?:[:,=]|[-–—―]|\s)\s*([^'\n]+?)(?=(?:[;.]\s*)?'{2}|$)", re.S)
@@ -87,8 +106,10 @@ def lemma_notes(note):
         return
     note = re.sub(r"<[^>]*>", " ", note)
     for m in ITEM.finditer(note):
-        lemma = plain(m.group(1)).strip(" .,:;=-—–")
+        lemma = LABEL_TAIL.sub("", plain(m.group(1)).strip(" .,:;=-—–")).strip(" .,:;")
         g = first_clause(m.group(2))
+        if re.match(r"\s*(?:per|invece di|in luogo di|anziché)\s*'{2}", m.group(2)):
+            continue                          # "''niovo'', per ''nuovo''": a variant form, not a gloss
         if not lemma or len(W.findall(lemma)) > 10 or re.search(r"\d", lemma):
             continue
         if all(w[:1].isupper() for w in W.findall(lemma)) and len(W.findall(lemma)) > 0 and lemma.lower() not in g.lower():
@@ -106,10 +127,10 @@ def glossary_rows(text):
     text = re.sub(r"<noinclude>.*?</noinclude>", "", text, flags=re.S)
     text = re.sub(r'\|width="?\d+%"?\s*\|', "|", text)
     for m in ROW.finditer(text):
-        a, b = plain(m.group(1)).strip(" .,:;"), m.group(2)
+        a, b = LABEL_TAIL.sub("", plain(m.group(1)).strip(" .,:;-—–")).strip(" .,:;-—–"), m.group(2)   # "-Dao": the row mark of the wiki table
         b = re.sub(r"<br\s*/?>.*", "", b)
         g = first_clause(b)
-        if a and g and not re.search(r"\d|span|rowspan", a + g) and len(W.findall(a)) <= 10:
+        if a and g and not re.search(r"\d|span|rowspan", a + g) and len(W.findall(a)) <= 10 and good_gloss(g, a):
             yield a, g
 
 
@@ -143,6 +164,10 @@ def main():
             if kind:
                 for a, g in glossary_rows(text):
                     rows.append(("vec", a, "it", g, "", 0, "glossario:" + kind))
+    # "- caro el mio zazzaron": the row mark of a wiki table glued to the form; and the rows that the check of
+    # 01/01/2027 found wrong on the page ("avrete = ed", Italian on both sides; "fa = come" glosses "co fa";
+    # "lì = ella" is said by Raimondo, who speaks Bolognese)
+    rows = [(l, re.sub(r"^[-—–]\s*", "", a), pv, g, *r) for l, a, pv, g, *r in rows if (a, g) not in WRONG]
     n = write(D, rows)
     print(sum(n.values()), "pairs ->", D / "pairs.tsv")
 
